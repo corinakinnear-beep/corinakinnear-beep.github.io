@@ -104,7 +104,7 @@ __WORDMARK__
   <div class="wrap">
     <a href="/designs/">Overview</a>
     <a href="/spaces/">Spaces</a>
-    <a href="/designs/#apps">Apps &amp; tools</a>
+    <a href="/apps/">Apps &amp; tools</a>
     <a href="/current/" aria-current="page">Current<span class="lock-ico">●</span></a>
   </div>
 </nav>
@@ -224,7 +224,7 @@ __WORDMARK__
   <div class="wrap">
     <a href="/designs/">Overview</a>
     <a href="/spaces/">Spaces</a>
-    <a href="/designs/#apps">Apps &amp; tools</a>
+    <a href="/apps/">Apps &amp; tools</a>
     <a href="/current/" aria-current="page">Current<span class="lock-ico">●</span></a>
   </div>
 </nav>

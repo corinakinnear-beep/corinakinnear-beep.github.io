@@ -8,6 +8,7 @@ This one repository is the whole website. GitHub Pages publishes it at **https:/
 index.html              the front door: Parla -> Designs | Moves
 designs/index.html      the design home (Spaces, Apps & tools, Current)   -> /designs/
 spaces/index.html       space-design services and case studies            -> /spaces/
+apps/index.html         Apps & tools: every project folder, newest first  -> /apps/
 moves/…                 the dance portfolio: works, performing, teaching, bio -> /moves/
 about/index.html        the About page -> https://parladesigns.com/about/
 _src/moves.yaml         the words for the front door and the Moves pages — edit this, not the HTML
@@ -32,7 +33,7 @@ beachmap/index.html     -> https://parladesigns.com/beachmap/
 ```
 
 **One folder = one project.** Any top-level folder that contains an `index.html`
-(other than `about/`, `assets/`, `current/`, `designs/`, `moves/` and `spaces/`) appears under Apps & tools on /designs/ within about a minute
+(other than `about/`, `apps/`, `assets/`, `current/`, `designs/`, `moves/` and `spaces/`) appears on /apps/ and under Apps & tools on /designs/ within about a minute
 of being added, with:
 
 - its **title** – taken from the page's `<title>`

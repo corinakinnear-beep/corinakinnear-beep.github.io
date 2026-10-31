@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block head %}
+<style>
+  .ap .hero{padding:96px 0 0}
+  .ap h1{font-family:var(--serif);font-weight:300;font-size:clamp(56px,8vw,104px);line-height:.95;letter-spacing:-.01em;color:var(--ink);margin:0}
+  .ap .lede{font-family:var(--serif);font-weight:300;font-style:normal;font-size:clamp(22px,2.2vw,29px);line-height:1.38;color:var(--ink-2);max-width:32ch;margin:30px 0 0}
+  .ap section{padding:108px 0 0}
+  .ap .band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:40px;align-items:baseline;border-top:1px solid var(--line);padding-top:22px;margin:0}
+  .ap .band h2{font-family:var(--serif);font-weight:300;font-size:clamp(30px,3.6vw,46px);line-height:1.04;color:var(--ink);margin:0}
+  .ap .band p{margin:0;max-width:56ch;color:var(--muted)}
+  .ap .count{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);white-space:nowrap}
+  .ap .list{margin-top:62px;display:grid;gap:84px}
+  .ap .app{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:56px;align-items:start}
+  .ap .app .name{font-family:var(--serif);font-weight:400;font-size:33px;line-height:1.08;color:var(--ink);margin:0 0 10px}
+  .ap .app .when{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+  .ap .app .meta .tag{margin-top:18px;display:inline-block}
+  .ap .app .shot{display:block}
+  .ap .app .shot img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid var(--line-2);transition:opacity .25s}
+  .ap .app .shot:hover img{opacity:.9}
+  .ap .app .shot .placeholder{aspect-ratio:16/10;background:var(--grass);display:flex;align-items:flex-end;padding:22px;font-family:var(--serif);font-weight:300;font-size:60px;line-height:1;color:var(--tangerine)}
+  .ap .app .body p{font-family:var(--serif);font-size:23px;line-height:1.42;color:var(--ink);margin:26px 0 0;font-weight:300;max-width:46ch}
+  .ap .app .open{display:inline-block;margin-top:22px;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--line-2)}
+  .ap .app .open:hover{color:var(--tangerine);border-color:var(--tangerine)}
+  .ap .note{margin-top:40px;color:var(--muted)}
+  @media(max-width:900px){.ap .app{grid-template-columns:1fr;gap:22px}}
+  @media(max-width:860px){.ap .band{grid-template-columns:1fr;gap:12px}}
+  @media(max-width:700px){.ap .hero{padding-top:56px}.ap section{padding-top:64px}.ap .list{gap:64px}}
+</style>
+{% endblock %}
+{% block main %}
+<div class="ap wrap">
+  <div class="hero">
+    <h1>Apps &amp; tools</h1>
+    <p class="lede">Small, useful things, each at its own address — a scheduling tool for rehearsals, a neighbourhood guide, a daily brief.</p>
+  </div>
+
+  <section>
+    <div class="band">
+      <h2>The apps</h2>
+      <p>Newest first. Each one opens in the browser at its own address on this site, and new ones appear here as they're made.</p>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="list" id="list" aria-live="polite"></div>
+    <p class="note" id="note" hidden></p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const list = document.getElementById('list'), note = document.getElementById('note'), count = document.getElementById('count');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const when = iso => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('en-US', {month:'short', year:'numeric'}); };
+  const pathLabel = url => { try { const u = new URL(url, location.origin); return u.origin === location.origin ? u.pathname.replace(/\/$/, '') || '/' : u.host; } catch { return url; } };
+  const words = n => ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][n] || String(n);
+  function item(p){
+    const el = document.createElement('article'); el.className = 'app';
+    const added = when(p.added), updated = when(p.updated);
+    const dates = added && updated && added !== updated ? `Made ${added} · Updated ${updated}` : (added ? `Made ${added}` : (updated ? `Updated ${updated}` : ''));
+    const visual = p.cover ? `<img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy">` : `<div class="placeholder" aria-hidden="true">${esc((p.title || '?').trim().charAt(0))}</div>`;
+    el.innerHTML = `<div class="meta"><h2 class="name">${esc(p.title)}</h2>${dates ? `<span class="when">${esc(dates)}</span>` : ''}<span class="tag">${esc(pathLabel(p.url))}</span></div>`
+      + `<div class="body"><a class="shot" href="${esc(p.url)}">${visual}</a>${p.description ? `<p>${esc(p.description)}</p>` : ''}<a class="open" href="${esc(p.url)}">Open ${esc(p.title)} →</a></div>`;
+    return el;
+  }
+  fetch('/projects.json', {cache: 'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(data => { const items = (data && data.projects) || []; count.textContent = items.length ? `${words(items.length)} so far` : ''; if (!items.length) { note.textContent = 'Nothing here yet.'; note.hidden = false; return; } items.forEach(p => list.appendChild(item(p))); })
+    .catch(() => { note.textContent = 'The list is on its way — try again in a minute.'; note.hidden = false; });
+</script>
+{% endblock %}

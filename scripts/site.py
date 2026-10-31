@@ -116,6 +116,10 @@ def main():
         **base, section="designs", sub="spaces", title="Spaces — Parla Designs",
         description="Space design alongside the architect: design intent, circulation and finish specification by Corina Kinnear."))
 
+    write("apps/index.html", env.get_template("apps.html").render(
+        **base, section="designs", sub="apps", title="Apps & tools — Parla Designs",
+        description="Small apps and tools by Corina Kinnear, each at its own address on parladesigns.com."))
+
     write("moves/index.html", env.get_template("moves.html").render(
         **base, section="moves", sub="home", title="Moves — Parla", hero=hero,
         description="Parla Moves — choreography, direction and performance by Corina Kinnear.",
