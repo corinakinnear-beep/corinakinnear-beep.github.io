@@ -129,7 +129,7 @@ td small{display:block;font-size:14.5px;color:var(--muted);margin-top:6px;max-wi
 .chart{margin-top:64px}
 .chart tbody th{width:20%;font-size:13px;color:var(--ink)}
 .chart tbody th{white-space:nowrap}
-.chart tbody th .tag{display:inline-block;margin:0 0 0 10px;vertical-align:middle;font-size:10.5px}
+.chart tbody th .tag{display:inline;margin:0;padding:0;font-size:11px}
 .chart td{font-size:16.5px}
 .chart td .price{white-space:nowrap}
 .layouts .lead{max-width:62ch;margin:0 0 22px;color:var(--ink-2)}
@@ -145,8 +145,7 @@ td small{display:block;font-size:14.5px;color:var(--muted);margin-top:6px;max-wi
 .changes p+p{margin-top:10px}
 .changes .price{margin-bottom:8px}
 .changes small{display:block;font-size:14.5px;color:var(--muted);margin-top:6px;max-width:52ch}
-.tag{display:inline-block;justify-self:end;border:1px solid var(--line);border-radius:2px;background:var(--surface);padding:5px 10px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
-.tag:hover{border-color:var(--accent);color:var(--accent)}
+.tag{display:inline-block;justify-self:end;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;padding-top:6px}
 
 .mockups li{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);align-items:start}
 .mockups h3{margin-bottom:12px}
@@ -659,19 +658,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
         </thead>
         <tbody>
           <tr>
-            <th scope="row">Version 1 <span class="tag">Proposed</span></th>
+            <th scope="row">Version 1<br><span class="tag">Proposed</span></th>
             <td>Loft</td>
             <td><span class="price">1</span></td>
             <td><span class="price">$3,000 to $6,000</span></td>
           </tr>
           <tr>
-            <th scope="row">Version 2 <span class="tag">Potential</span></th>
+            <th scope="row">Version 2<br><span class="tag">Potential</span></th>
             <td>Loft<br>Kitchen and living room, one shared unit<br>Master bedroom</td>
             <td><span class="price">3</span></td>
             <td><span class="price">$9,000 to $15,000</span></td>
           </tr>
           <tr>
-            <th scope="row">Version 3 <span class="tag">Potential</span></th>
+            <th scope="row">Version 3<br><span class="tag">Potential</span></th>
             <td>Loft<br>Kitchen and living room, one shared unit<br>Both bedrooms</td>
             <td><span class="price">4</span></td>
             <td><span class="price">$12,000 to $18,000</span></td>
