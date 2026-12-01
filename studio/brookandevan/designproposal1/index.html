@@ -77,11 +77,6 @@ section[data-page]{scroll-margin-top:140px}
 .feel-s:empty{display:none}
 .lead-in{margin:56px 0 0;max-width:62ch;color:var(--ink-2)}
 .lead-in+.refs{margin-top:56px}
-.draftbar{margin:36px 0 0;padding:16px 18px;border:1px dashed var(--accent-2);border-radius:2px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
-.draftbar .opts{display:flex;flex-wrap:wrap;gap:8px}
-.draftbar button{cursor:pointer;font-family:inherit;white-space:normal;text-align:left}
-.draftbar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
-.draftbar input{flex:1 1 220px;min-width:0;font:inherit;font-size:15px;padding:7px 10px;border:1px solid var(--line);border-radius:2px;background:var(--surface);color:var(--ink)}
 /* a proposal inside a room page */
 .part{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:40px;align-items:baseline;border-top:1px solid var(--line);padding-top:26px;margin-top:96px}
 .part h3{font-family:var(--display);font-weight:300;font-size:clamp(32px,3.4vw,46px);line-height:1.05;margin:0}
@@ -323,15 +318,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <div class="band">
       <h2>Living room</h2>
       <div class="feel">
-        <p class="feel-h" data-feel="living">Room to breathe</p>
-        <p class="feel-s" data-feelsub="living">Airy, welcoming and clean.</p>
+        <p class="feel-h">Light, airy, welcoming entry to the whole house</p>
+        <p class="feel-s">Spacious and clean.</p>
       </div>
       <span class="label">03</span>
-    </div>
-    <div class="draftbar" data-draft data-room="living" data-full="Airy, spacious, welcoming and clean.">
-      <span class="label">Draft only. Choose the heading</span>
-      <div class="opts"><button type="button" class="tag" data-sub="Airy, welcoming and clean.">Room to breathe</button><button type="button" class="tag" data-sub="Airy, spacious and clean.">Light, open, and glad you&#x27;re here</button><button type="button" class="tag" data-sub="Airy, spacious, welcoming and clean.">An easy exhale as you walk in</button></div>
-      <input type="text" id="own-living" aria-label="Write your own heading" placeholder="Or write your own">
     </div>
     <div class="part">
       <h3>Floor</h3>
@@ -501,15 +491,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <div class="band">
       <h2>Kitchen</h2>
       <div class="feel">
-        <p class="feel-h" data-feel="kitchen">Where everyone ends up</p>
-        <p class="feel-s" data-feelsub="kitchen">The heart of the home, with easy seating and a dedicated cooking area, in the spirit of a California bungalow.</p>
+        <p class="feel-h">The warm heart of the California bungalow</p>
+        <p class="feel-s">Easy seating and a dedicated cooking area.</p>
       </div>
       <span class="label">04</span>
-    </div>
-    <div class="draftbar" data-draft data-room="kitchen" data-full="The heart of the home, with easy seating and a dedicated cooking area, in the spirit of a California bungalow.">
-      <span class="label">Draft only. Choose the heading</span>
-      <div class="opts"><button type="button" class="tag" data-sub="The heart of the home, with easy seating and a dedicated cooking area, in the spirit of a California bungalow.">Where everyone ends up</button><button type="button" class="tag" data-sub="The heart of the home, with a dedicated cooking area, in the spirit of a California bungalow.">Pull up a seat while dinner comes together</button><button type="button" class="tag" data-sub="Easy seating and a dedicated cooking area.">The warm heart of a California bungalow</button></div>
-      <input type="text" id="own-kitchen" aria-label="Write your own heading" placeholder="Or write your own">
     </div>
     <ul class="changes">
       <li>
@@ -545,15 +530,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <div class="band">
       <h2>Outside space</h2>
       <div class="feel">
-        <p class="feel-h" data-feel="outside">The doors are open, come on out</p>
-        <p class="feel-s" data-feelsub="outside">Ready to host, with indoor-outdoor living.</p>
+        <p class="feel-h">Always room for one more at the table</p>
+        <p class="feel-s">Indoor-outdoor living.</p>
       </div>
       <span class="label">05</span>
-    </div>
-    <div class="draftbar" data-draft data-room="outside" data-full="Ready to host, with indoor-outdoor living.">
-      <span class="label">Draft only. Choose the heading</span>
-      <div class="opts"><button type="button" class="tag" data-sub="Ready to host, with indoor-outdoor living.">The doors are open, come on out</button><button type="button" class="tag" data-sub="Indoor-outdoor living.">Always room for one more at the table</button><button type="button" class="tag" data-sub="Ready to host.">Where the house keeps going</button></div>
-      <input type="text" id="own-outside" aria-label="Write your own heading" placeholder="Or write your own">
     </div>
     <p class="empty">Proposals for this space will be added here.</p>
     <p class="note">The tile that carries from the kitchen to the outside is described under <a href="#living">Living room</a>, in the floor proposal.</p>
@@ -563,15 +543,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <div class="band">
       <h2>Master bedroom</h2>
       <div class="feel">
-        <p class="feel-h" data-feel="master-bedroom">Nothing here but rest</p>
-        <p class="feel-s" data-feelsub="master-bedroom">Calm and minimal.</p>
+        <p class="feel-h">A calm, quiet, private place</p>
+        <p class="feel-s">Minimal and focused on sleep.</p>
       </div>
       <span class="label">06</span>
-    </div>
-    <div class="draftbar" data-draft data-room="master-bedroom" data-full="Calm, minimal and focused on sleep.">
-      <span class="label">Draft only. Choose the heading</span>
-      <div class="opts"><button type="button" class="tag" data-sub="Calm and minimal.">Nothing here but rest</button><button type="button" class="tag" data-sub="Minimal.">Calm enough to sleep deeply</button><button type="button" class="tag" data-sub="Minimal and focused on sleep.">A quiet place to close the day</button></div>
-      <input type="text" id="own-master-bedroom" aria-label="Write your own heading" placeholder="Or write your own">
     </div>
     <p class="lead-in">Reference images for the bedroom. Each shows a wall behind the bed with the closet or dressing area on the other side.</p>    <div class="refs">
       <h3>References</h3>
@@ -602,15 +577,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <div class="band">
       <h2>Master bath</h2>
       <div class="feel">
-        <p class="feel-h" data-feel="master-bath">Quiet as an old stone bathhouse</p>
-        <p class="feel-s" data-feelsub="master-bath">Minimalist and neutral.</p>
+        <p class="feel-h">Simple, minimal bathhouse feel</p>
+        <p class="feel-s">Neutral, with an old-world feel.</p>
       </div>
       <span class="label">07</span>
-    </div>
-    <div class="draftbar" data-draft data-room="master-bath" data-full="Minimalist and neutral, with an old-world feel.">
-      <span class="label">Draft only. Choose the heading</span>
-      <div class="opts"><button type="button" class="tag" data-sub="Minimalist and neutral.">Quiet as an old stone bathhouse</button><button type="button" class="tag" data-sub="Minimalist and neutral.">Simple, soft, and timeworn</button><button type="button" class="tag" data-sub="Minimalist and neutral, with an old-world feel.">A slow, unhurried start to the day</button></div>
-      <input type="text" id="own-master-bath" aria-label="Write your own heading" placeholder="Or write your own">
     </div>
     <p class="empty">Proposals for this space will be added here.</p>
   </section>
@@ -619,15 +589,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <div class="band">
       <h2>Guest and Zoe's bath</h2>
       <div class="feel">
-        <p class="feel-h" data-feel="zoe-bath">Guests feel expected, Zoe feels at home</p>
-        <p class="feel-s" data-feelsub="zoe-bath">A bath area for guests and storage for Zoe.</p>
+        <p class="feel-h">Guests feel expected, Zoe feels at home</p>
+        <p class="feel-s">A bath area for guests and storage for Zoe.</p>
       </div>
       <span class="label">08</span>
-    </div>
-    <div class="draftbar" data-draft data-room="zoe-bath" data-full="Ready for guests, with a bath area and storage for Zoe.">
-      <span class="label">Draft only. Choose the heading</span>
-      <div class="opts"><button type="button" class="tag" data-sub="A bath area for guests and storage for Zoe.">Guests feel expected, Zoe feels at home</button><button type="button" class="tag" data-sub="Ready for guests, with a bath area and storage for Zoe.">Easy to share</button><button type="button" class="tag" data-sub="A bath area for guests and storage for Zoe.">A place for everything, a welcome for everyone</button></div>
-      <input type="text" id="own-zoe-bath" aria-label="Write your own heading" placeholder="Or write your own">
     </div>
     <p class="empty">Proposals for this space will be added here.</p>
   </section>
@@ -636,15 +601,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <div class="band">
       <h2>Zoe's bedroom</h2>
       <div class="feel">
-        <p class="feel-h" data-feel="zoe-bedroom">Room to grow into</p>
-        <p class="feel-s" data-feelsub="zoe-bedroom"></p>
+        <p class="feel-h">A room that changes as she does</p>
+        <p class="feel-s"></p>
       </div>
       <span class="label">09</span>
-    </div>
-    <div class="draftbar" data-draft data-room="zoe-bedroom" data-full="Ready to adapt as she grows and changes.">
-      <span class="label">Draft only. Choose the heading</span>
-      <div class="opts"><button type="button" class="tag" data-sub="">Room to grow into</button><button type="button" class="tag" data-sub="Ready to adapt as she grows and changes.">Hers at every age</button><button type="button" class="tag" data-sub="">A room that changes as she does</button></div>
-      <input type="text" id="own-zoe-bedroom" aria-label="Write your own heading" placeholder="Or write your own">
     </div>
     <p class="empty">Proposals for this space will be added here.</p>
   </section>
@@ -653,15 +613,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <div class="band">
       <h2>Loft</h2>
       <div class="feel">
-        <p class="feel-h" data-feel="loft">Shoes off, movie on</p>
-        <p class="feel-s" data-feelsub="loft">A cozy, casual area for movies and play.</p>
+        <p class="feel-h">Cozy and casual for movies and play</p>
+        <p class="feel-s"></p>
       </div>
       <span class="label">10</span>
-    </div>
-    <div class="draftbar" data-draft data-room="loft" data-full="A cozy, casual area for movies and play.">
-      <span class="label">Draft only. Choose the heading</span>
-      <div class="opts"><button type="button" class="tag" data-sub="A cozy, casual area for movies and play.">Shoes off, movie on</button><button type="button" class="tag" data-sub="A casual area for movies and play.">Curl up and stay a while</button><button type="button" class="tag" data-sub="Casual, for movies and play.">The cozy corner where play happens</button></div>
-      <input type="text" id="own-loft" aria-label="Write your own heading" placeholder="Or write your own">
     </div>
     <p class="empty">Proposals for this space will be added here.</p>
   </section>
@@ -670,15 +625,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <div class="band">
       <h2>Brook's office</h2>
       <div class="feel">
-        <p class="feel-h" data-feel="office">Surrounded by books and old wood</p>
-        <p class="feel-s" data-feelsub="office">An old-world feel.</p>
+        <p class="feel-h">Dedicated and grounding space for focus</p>
+        <p class="feel-s">Old-world, with books and exposed wood.</p>
       </div>
       <span class="label">11</span>
-    </div>
-    <div class="draftbar" data-draft data-room="office" data-full="Old-world, with books and exposed wood.">
-      <span class="label">Draft only. Choose the heading</span>
-      <div class="opts"><button type="button" class="tag" data-sub="An old-world feel.">Surrounded by books and old wood</button><button type="button" class="tag" data-sub="Books and exposed wood.">A study with a sense of history</button><button type="button" class="tag" data-sub="Old-world, with books and exposed wood.">Quiet, warm, and deep in thought</button></div>
-      <input type="text" id="own-office" aria-label="Write your own heading" placeholder="Or write your own">
     </div>
     <p class="empty">Proposals for this space will be added here.</p>
   </section>
@@ -770,16 +720,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   document.addEventListener('click',function(e){if(rooms.open&&!rooms.contains(e.target))rooms.open=false});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')rooms.open=false});
   show(true);
-  /* draft-only heading chooser */
-  [].forEach.call(document.querySelectorAll('.draftbar'),function(bar){
-    var id=bar.getAttribute('data-room'), h=document.querySelector('[data-feel="'+id+'"]'), s=document.querySelector('[data-feelsub="'+id+'"]');
-    var btns=[].slice.call(bar.querySelectorAll('button')), own=bar.querySelector('input'), key='bne-feel-'+id;
-    function set(text,sub,save){h.textContent=text;s.textContent=sub;btns.forEach(function(b){b.setAttribute('aria-pressed',b.textContent===text?'true':'false')}); if(save){try{localStorage.setItem(key,JSON.stringify([text,sub]))}catch(e){}}}
-    btns.forEach(function(b){b.addEventListener('click',function(){own.value='';set(b.textContent,b.getAttribute('data-sub'),true)})});
-    own.addEventListener('input',function(){var v=own.value.trim(); if(v)set(v,bar.getAttribute('data-full'),true)});
-    var saved=null; try{saved=JSON.parse(localStorage.getItem(key))}catch(e){}
-    if(saved&&saved[0]){set(saved[0],saved[1]||'',false); if(!btns.some(function(b){return b.textContent===saved[0]}))own.value=saved[0]} else set(h.textContent,s.textContent,false);
-  });
 })();
 </script>
 
