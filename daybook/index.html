@@ -154,6 +154,18 @@ details[open] summary h2::after{content:" –"}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .gate{max-width:520px;margin:0 auto;padding-block:22px 110px}
 .gate .dump{margin-top:28px}
+.gform{display:grid;gap:10px;margin-top:28px}
+.gform .field{font-size:17.5px;padding:13px 14px}
+.gform .btn{justify-self:start}
+.gform .pin{width:8.5em;letter-spacing:.35em;font-variant-numeric:tabular-nums}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkbtn:hover{color:var(--ink)}
+.gate .fine{margin-top:16px}
+.dayrow{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line-2);cursor:pointer}
+.dayrow:last-child{border-bottom:0}
+.dayrow input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.dayrow select.field{width:auto;padding:6px 10px}
+.dayrow select:disabled{opacity:.4}
 a.chip{text-decoration:none}
 .setrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .setrow .field{flex:1;min-width:150px}
@@ -166,12 +178,7 @@ a.chip{text-decoration:none}
   <header class="mast"><span class="label"><b>Daybook</b></span></header>
   <h1>Daybook</h1>
   <p class="lede">A calm place for everything on your mind.</p>
-  <form class="dump" id="signForm" autocomplete="on">
-    <label for="signEmail" class="label" style="position:absolute;left:-9999px">Your email</label>
-    <input id="signEmail" type="email" inputmode="email" autocomplete="email" placeholder="Your email" required>
-    <button class="btn" type="submit">Sign in</button>
-  </form>
-  <p class="fine" id="signMsg">We'll email you a sign-in link. No password.</p>
+  <div id="gateBody"></div>
 </div>
 
 <div class="wrap" id="app" hidden>
@@ -283,7 +290,7 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show"
 const SB_URL="https://mkdauihycnsmyewwytxh.supabase.co", SB_KEY="sb_publishable_CGlDGpmkYAWINK3YAp5e_Q_nVJEu4IW", FN=SB_URL+"/functions/v1";
 /* Daybook keeps its own sign-in, separate from the other apps on this site that share the same backend. */
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:"daybook-auth"}});
-let profile={name:"",voice:"narrator",morning_email:true,morning_hour:7}, uid=null, setOpen=false;
+let profile={name:"",voice:"narrator",morning_email:true,morning_hour:7,email_days:null}, uid=null, setOpen=false;
 const owner=true;
 const fbDoc={get:async()=>({exists:false}),set:async d=>{ const it=d.items[d.items.length-1]; const {error}=await sb.from("daybook_feedback").insert({text:it.text}); if(error) throw error }};
 const WHO=()=>profile.name||"the user";
@@ -1003,20 +1010,31 @@ function makeCol(){
 }
 
 /* ---------- settings ---------- */
+const DAY_ORDER=[1,2,3,4,5,6,0], DAY_NAME=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+/* which days the list email goes out, and the hour for each: {"1":7,"3":18}. Keys are 0 (Sunday) to 6. */
+function emailDays(){
+  const d=profile.email_days;
+  if(d&&typeof d==="object") return d;
+  return profile.morning_email?Object.fromEntries([0,1,2,3,4,5,6].map(k=>[k,profile.morning_hour??7])):{};
+}
 function renderSet(){
   const el=$("#setp"); $("#setBtn").setAttribute("aria-expanded",String(setOpen));
   if(!setOpen){ el.hidden=true; el.innerHTML=""; return }
   el.hidden=false;
-  const hours=[5,6,7,8,9,10].map(h=>`<option value="${h}"${(profile.morning_hour??7)===h?" selected":""}>${h} am</option>`).join("");
+  const days=emailDays();
+  const hourOpts=sel=>Array.from({length:18},(_,i)=>i+5).map(h=>`<option value="${h}"${sel===h?" selected":""}>${h%12||12} ${h<12?"am":"pm"}</option>`).join("");
+  const dayRows=DAY_ORDER.map(d=>{ const on=typeof days[d]==="number";
+    return `<label class="dayrow"><input type="checkbox" data-day="${d}"${on?" checked":""}><span>${DAY_NAME[d]}</span><select class="field" data-hour="${d}" aria-label="${DAY_NAME[d]} email time"${on?"":" disabled"}>${hourOpts(on?days[d]:7)}</select></label>` }).join("");
   el.innerHTML=`<span class="label">Your name</span>
     <div class="setrow"><input class="field" id="setName" value="${esc(profile.name)}" maxlength="40" placeholder="What should I call you?" aria-label="Your name"></div>
     <span class="label" style="display:block;margin-top:18px">Voice</span>
     <div class="chips">${VOICES.map(([k,n,d])=>`<button type="button" class="chip" data-s="voice" data-v="${k}" aria-pressed="${(profile.voice||"narrator")===k}">${n} · ${d}</button>`).join("")}</div>
-    <span class="label" style="display:block;margin-top:18px">Morning email</span>
-    <div class="setrow"><button type="button" class="chip" data-s="mail" aria-pressed="${!!profile.morning_email}">${profile.morning_email?"On":"Off"}</button>
-      <select class="field" id="setHour" aria-label="Morning email time">${hours}</select></div>
+    <span class="label" style="display:block;margin-top:18px">Email me my list</span>
+    <div class="chips"><button type="button" class="chip" data-s="preset" data-p="all">Every day</button><button type="button" class="chip" data-s="preset" data-p="week">Weekdays</button><button type="button" class="chip" data-s="preset" data-p="none">Never</button></div>
+    <div id="dayRows" style="margin-top:8px">${dayRows}</div>
+    <p class="fine">Tick the days you want it and pick a time for each. No days ticked means no email.</p>
     <p class="fine">Emails go to ${esc(profile.email||"your sign-in address")}. Coach me, the briefing and sorting send your task text to Google's Gemini AI.</p>
-    <div class="chips"><button type="button" class="btn small" data-s="save">Save</button><button type="button" class="chip" data-s="close">Close</button><button type="button" class="chip" data-s="out">Sign out</button></div>`;
+    <div class="chips"><button type="button" class="btn small" data-s="save">Save</button><button type="button" class="chip" data-s="close">Close</button><button type="button" class="chip" data-s="pin">Change my PIN</button><button type="button" class="chip" data-s="out">Sign out</button></div>`;
 }
 async function saveProfile(patch,msg){
   const {error}=await sb.from("daybook_profiles").update(patch).eq("user_id",uid);
@@ -1029,22 +1047,110 @@ $("#setp").addEventListener("click",async e=>{
   switch(b.dataset.s){
     case "close": setOpen=false; renderSet(); break;
     case "voice": if(await saveProfile({voice:b.dataset.v})){ renderSet(); hush(); primeAudio(); say("Hello"+(profile.name?", "+profile.name:"")+". This is how I sound.") } break;
-    case "mail": if(await saveProfile({morning_email:!profile.morning_email})) renderSet(); break;
-    case "save": { const name=($("#setName")?.value||"").trim().slice(0,40), hour=+($("#setHour")?.value||7);
+    case "preset": { const on=d=>b.dataset.p==="all"||(b.dataset.p==="week"&&d>=1&&d<=5);
+      document.querySelectorAll("#dayRows [data-day]").forEach(c=>{ c.checked=on(+c.dataset.day); syncDay(c) }); break }
+    case "save": { const name=($("#setName")?.value||"").trim().slice(0,40);
       const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles";
-      if(await saveProfile({name,morning_hour:hour,tz},"Saved")){ setOpen=false; renderSet(); header() } break }
+      const email_days={}; document.querySelectorAll("#dayRows [data-day]").forEach(c=>{ if(c.checked) email_days[c.dataset.day]=+document.querySelector(`#dayRows [data-hour="${c.dataset.day}"]`).value });
+      if(await saveProfile({name,tz,email_days,morning_email:Object.keys(email_days).length>0},"Saved")){ setOpen=false; renderSet(); header() } break }
+    case "pin": setOpen=false; renderSet(); changePin(); break;
     case "out": await sb.auth.signOut(); location.reload(); break;
   }
 });
 
+const syncDay=c=>{ const sel=document.querySelector(`#dayRows [data-hour="${c.dataset.day}"]`); if(sel) sel.disabled=!c.checked };
+$("#setp").addEventListener("change",e=>{ if(e.target.matches("[data-day]")) syncDay(e.target) });
+
 /* ---------- sign in + start ---------- */
-$("#signForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const email=$("#signEmail").value.trim(); if(!email) return;
-  const btn=e.target.querySelector("button"); btn.disabled=true; $("#signMsg").textContent="Sending…";
-  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
-  btn.disabled=false;
-  $("#signMsg").textContent=error?(error.status===429?"Too many tries. Wait a minute and try again.":"That didn't send. Check the address and try again."):"Check your email and tap the sign-in link.";
+/* Sign-in is an email plus a 4-digit PIN the person chose. First time, or after forgetting the PIN, they prove the
+   email with a one-time emailed code and then choose a PIN. The PIN is checked on the server, which locks after 5 wrong tries. */
+let gate={step:"signin",email:"",msg:"",busy:false,change:false}, pendingSession=null;
+const PIN_FLAG="daybook-pin-set";
+const pinKnown=id=>{ try{ return localStorage.getItem(PIN_FLAG)===id }catch(e){ return false } };
+const pinMark=id=>{ try{ localStorage.setItem(PIN_FLAG,id) }catch(e){} };
+async function pinCall(body,token){
+  const r=await fetch(FN+"/daybook-pin",{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY,...(token?{"Authorization":"Bearer "+token}:{})},body:JSON.stringify(body)});
+  let d={}; try{ d=await r.json() }catch(e){}
+  return {ok:r.ok,status:r.status,...d};
+}
+function renderGate(){
+  const el=$("#gateBody"), g=gate, dis=g.busy?" disabled":"";
+  const msg=g.msg?`<p class="fine" role="status">${esc(g.msg)}</p>`:"";
+  if(g.step==="signin") el.innerHTML=`<form class="gform" data-g="signin" autocomplete="on">
+      <label class="label" for="gEmail">Your email</label><input class="field" id="gEmail" type="email" inputmode="email" autocomplete="username" value="${esc(g.email)}" required>
+      <label class="label" for="gPin">Your 4-digit PIN</label><input class="field pin" id="gPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
+      <button class="btn" type="submit"${dis}>Sign in</button></form>${msg}
+      <p class="fine"><button type="button" class="linkbtn" data-g="go-email">New here, or forgot your PIN?</button></p>`;
+  else if(g.step==="email") el.innerHTML=`<form class="gform" data-g="email" autocomplete="on">
+      <label class="label" for="gEmail">Your email</label><input class="field" id="gEmail" type="email" inputmode="email" autocomplete="email" value="${esc(g.email)}" required>
+      <button class="btn" type="submit"${dis}>Email me a code</button></form>${msg||`<p class="fine">We'll email you a code. Then you choose your PIN.</p>`}
+      <p class="fine"><button type="button" class="linkbtn" data-g="go-signin">Back to sign in</button></p>`;
+  else if(g.step==="code") el.innerHTML=`<form class="gform" data-g="code">
+      <label class="label" for="gCode">The code we emailed to ${esc(g.email)}</label><input class="field pin" id="gCode" inputmode="numeric" pattern="[0-9]{6,10}" maxlength="10" autocomplete="one-time-code" required>
+      <button class="btn" type="submit"${dis}>Continue</button></form>${msg}
+      <p class="fine"><button type="button" class="linkbtn" data-g="resend">Send a new code</button> · <button type="button" class="linkbtn" data-g="go-signin">Back to sign in</button></p>`;
+  else el.innerHTML=`<form class="gform" data-g="pin">
+      <label class="label" for="gNew">Choose a 4-digit PIN</label><input class="field pin" id="gNew" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required>
+      <label class="label" for="gNew2">Type it again</label><input class="field pin" id="gNew2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required>
+      <button class="btn" type="submit"${dis}>Save my PIN</button></form>${msg||`<p class="fine">You'll use this PIN with your email to sign in.</p>`}
+      ${g.change?`<p class="fine"><button type="button" class="linkbtn" data-g="cancel-pin">Cancel</button></p>`:""}`;
+  const f=el.querySelector(g.step==="signin"&&g.email?"#gPin":"input"); if(f&&!g.busy) try{ f.focus({preventScroll:true}) }catch(e){}
+}
+const gateSet=patch=>{ Object.assign(gate,patch); renderGate() };
+async function sendCode(email){
+  gateSet({email,busy:true,msg:"Sending…"});
+  let r; try{ r=await pinCall({action:"code",email}) }catch(err){ r={ok:false,status:0} }
+  if(!r.ok) gateSet({busy:false,msg:r.status===429?"A code was just sent. Check your email, or wait a minute and try again.":r.status===400?"That doesn't look like an email address.":"That didn't send. Try again in a moment."});
+  else gateSet({step:"code",busy:false,msg:""});
+}
+function changePin(){ gate={step:"pin",email:profile.email||"",msg:"",busy:false,change:true}; $("#app").hidden=true; $("#gate").hidden=false; renderGate(); window.scrollTo(0,0) }
+$("#gateBody").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-g]"); if(!b) return;
+  const email=($("#gEmail")?.value||gate.email).trim();
+  switch(b.dataset.g){
+    case "go-email": gateSet({step:"email",email,msg:""}); break;
+    case "go-signin": gateSet({step:"signin",msg:""}); break;
+    case "resend": sendCode(gate.email); break;
+    case "cancel-pin": $("#gate").hidden=true; $("#app").hidden=false; break;
+  }
+});
+$("#gateBody").addEventListener("submit",async e=>{
+  e.preventDefault(); if(gate.busy) return;
+  const kind=e.target.dataset.g;
+  if(kind==="signin"){
+    const email=$("#gEmail").value.trim(), pin=$("#gPin").value.trim();
+    if(!/^\d{4}$/.test(pin)){ gateSet({email,msg:"Your PIN is 4 digits."}); return }
+    gateSet({email,busy:true,msg:"Signing in…"});
+    let r; try{ r=await pinCall({action:"signin",email,pin}) }catch(err){ r={ok:false,status:0} }
+    if(r.ok&&r.access_token){
+      const {data,error}=await sb.auth.setSession({access_token:r.access_token,refresh_token:r.refresh_token});
+      if(error||!data.session){ gateSet({busy:false,msg:"Couldn't sign in. Try again."}); return }
+      pinMark(data.session.user.id); gate.busy=false; start(data.session); return;
+    }
+    gateSet({busy:false,msg:r.error==="locked"?`Too many wrong tries. Wait ${r.minutes||15} minutes, or reset your PIN below.`
+      :r.status===401?"That email and PIN don't match."+(r.left&&r.left<=2?` ${r.left} ${r.left===1?"try":"tries"} left.`:"")
+      :"Couldn't sign in. Try again."});
+  }
+  else if(kind==="email"){ const email=$("#gEmail").value.trim(); if(email) sendCode(email) }
+  else if(kind==="code"){
+    const token=$("#gCode").value.replace(/\D/g,""); if(token.length<6){ gateSet({msg:"Type the whole code from the email."}); return }
+    gateSet({busy:true,msg:"Checking…"});
+    const {data,error}=await sb.auth.verifyOtp({email:gate.email,token,type:"email"});
+    if(error||!data.session){ gateSet({busy:false,msg:"That code didn't work. Check it, or send a new one."}); return }
+    pendingSession=data.session; gateSet({step:"pin",busy:false,msg:"",change:false});
+  }
+  else if(kind==="pin"){
+    const a=$("#gNew").value.trim(), b=$("#gNew2").value.trim();
+    if(!/^\d{4}$/.test(a)){ gateSet({msg:"Use exactly 4 digits."}); return }
+    if(a!==b){ gateSet({msg:"Those two didn't match. Try again."}); return }
+    gateSet({busy:true,msg:"Saving…"});
+    const sess=pendingSession||(await sb.auth.getSession()).data.session;
+    let r; try{ r=sess?await pinCall({action:"set",pin:a},sess.access_token):{ok:false} }catch(err){ r={ok:false} }
+    if(!r.ok){ gateSet({busy:false,msg:"Couldn't save your PIN. Try again."}); return }
+    pinMark(sess.user.id); pendingSession=null;
+    if(gate.change){ gate.busy=false; $("#gate").hidden=true; $("#app").hidden=false; toast("PIN changed") }
+    else { gate.busy=false; start(sess) }
+  }
 });
 let started=false;
 async function start(session){
@@ -1064,8 +1170,12 @@ async function start(session){
 }
 (async()=>{
   const {data:{session}}=await sb.auth.getSession();
-  if(session) start(session); else $("#gate").hidden=false;
-  sb.auth.onAuthStateChange((ev,sess)=>{ if(sess&&!started) start(sess) });
+  if(!session){ $("#gate").hidden=false; renderGate(); return }
+  /* signed in already (for example by an older sign-in link): make sure this person has a PIN before going on */
+  let has=pinKnown(session.user.id);
+  if(!has){ try{ const r=await pinCall({action:"has"},session.access_token); has=r.ok?!!r.has:true }catch(e){ has=true } }
+  if(has){ pinMark(session.user.id); start(session) }
+  else { pendingSession=session; gate.step="pin"; gate.email=session.user.email||""; $("#gate").hidden=false; renderGate() }
 })();
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&col&&col.age()>60000&&!typing()) col.load().catch(()=>{}) });
 setInterval(header,6e4);
