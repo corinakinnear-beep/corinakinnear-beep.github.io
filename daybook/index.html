@@ -281,7 +281,8 @@ function parseDue(s){
 
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2400)}
 const SB_URL="https://mkdauihycnsmyewwytxh.supabase.co", SB_KEY="sb_publishable_CGlDGpmkYAWINK3YAp5e_Q_nVJEu4IW", FN=SB_URL+"/functions/v1";
-const sb=supabase.createClient(SB_URL,SB_KEY);
+/* Daybook keeps its own sign-in, separate from the other apps on this site that share the same backend. */
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:"daybook-auth"}});
 let profile={name:"",voice:"narrator",morning_email:true,morning_hour:7}, uid=null, setOpen=false;
 const owner=true;
 const fbDoc={get:async()=>({exists:false}),set:async d=>{ const it=d.items[d.items.length-1]; const {error}=await sb.from("daybook_feedback").insert({text:it.text}); if(error) throw error }};
