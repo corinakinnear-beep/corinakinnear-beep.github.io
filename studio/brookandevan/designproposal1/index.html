@@ -78,6 +78,12 @@ section[data-page]{scroll-margin-top:140px}
 .lead-in{margin:56px 0 0;max-width:62ch;color:var(--ink-2)}
 .lead-in+.refs{margin-top:56px}
 .band>.label:last-child{align-self:start;padding-top:6px}
+.roomlist li{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+.roomlist h3{margin:0;font-size:34px}
+.roomlist .feel-h{font-size:clamp(24px,2.4vw,30px);margin-bottom:12px;max-width:none}
+.roomlist figure{margin:24px 0 0}
+.roomlist img{width:100%}
+.roomlist figcaption{margin-top:10px}
 /* a proposal inside a room page */
 .part{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:40px;align-items:baseline;border-top:1px solid var(--line);padding-top:26px;margin-top:96px}
 .part h3{font-family:var(--display);font-weight:300;font-size:clamp(32px,3.4vw,46px);line-height:1.05;margin:0}
@@ -186,7 +192,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   .toc{columns:1}
   .intro{grid-template-columns:1fr;gap:48px;padding-bottom:64px}
   .moves{grid-template-columns:1fr;gap:44px;margin-top:56px}
-  .changes li,.mockups li{grid-template-columns:1fr;gap:14px}
+  .changes li,.mockups li,.roomlist li{grid-template-columns:1fr;gap:14px}
   .tag{justify-self:start}
   .masonry{columns:2}
 }
@@ -222,12 +228,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
           <a href="#kitchen">Kitchen</a>
           <a href="#outside">Outside space</a>
           <a href="#master-bedroom">Master bedroom</a>
-          <a href="#master-bath">Master bath</a>
-          <a href="#zoe-bath">Guest and Zoe's bath</a>
-          <a href="#zoe-bedroom">Zoe's bedroom</a>
-          <a href="#loft">Loft</a>
-          <a href="#office">Brook's office</a>
-          <a href="#attic">Attic storage</a>
+          <a href="#other-rooms">Other rooms</a>
         </div>
       </details>
       <a href="#other">Other decisions</a>
@@ -261,13 +262,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
         <li><a href="#kitchen"><span class="label">04</span><span class="t">Kitchen</span></a></li>
         <li><a href="#outside"><span class="label">05</span><span class="t">Outside space</span></a></li>
         <li><a href="#master-bedroom"><span class="label">06</span><span class="t">Master bedroom</span></a></li>
-        <li><a href="#master-bath"><span class="label">07</span><span class="t">Master bath</span></a></li>
-        <li><a href="#zoe-bath"><span class="label">08</span><span class="t">Guest and Zoe's bath</span></a></li>
-        <li><a href="#zoe-bedroom"><span class="label">09</span><span class="t">Zoe's bedroom</span></a></li>
-        <li><a href="#loft"><span class="label">10</span><span class="t">Loft</span></a></li>
-        <li><a href="#office"><span class="label">11</span><span class="t">Brook's office</span></a></li>
-        <li><a href="#attic"><span class="label">12</span><span class="t">Attic storage</span></a></li>
-        <li><a href="#other"><span class="label">13</span><span class="t">Other decisions</span></a></li>
+        <li><a href="#other-rooms"><span class="label">07</span><span class="t">Other rooms</span></a></li>
+        <li><a href="#other"><span class="label">08</span><span class="t">Other decisions</span></a></li>
     </ol>
   </section>
   <section data-page id="3d">
@@ -734,95 +730,78 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     </div>
   </section>
 
-  <section data-page id="master-bath">
+  <section data-page id="other-rooms">
     <div class="band">
-      <h2>Master bath</h2>
-      <div class="feel">
-        <p class="feel-h">Simple, minimal bathhouse feel</p>
-        <p class="feel-s">Neutral, with an old-world feel.</p>
-      </div>
+      <h2>Rooms with fewer layout choices</h2>
+      <p>These rooms don't have as many layout choices that need to be made.</p>
       <span class="label">07</span>
     </div>
-    <p class="empty">Proposals for this space will be added here.</p>
-  </section>
-
-  <section data-page id="zoe-bath">
-    <div class="band">
-      <h2>Guest and Zoe's bath</h2>
-      <div class="feel">
-        <p class="feel-h">Guests feel expected, Zoe feels at home</p>
-        <p class="feel-s">A bath area for guests and storage for Zoe.</p>
-      </div>
-      <span class="label">08</span>
-    </div>
-    <p class="empty">Proposals for this space will be added here.</p>
-  </section>
-
-  <section data-page id="zoe-bedroom">
-    <div class="band">
-      <h2>Zoe's bedroom</h2>
-      <div class="feel">
-        <p class="feel-h">A room that changes as she does</p>
-        <p class="feel-s"></p>
-      </div>
-      <span class="label">09</span>
-    </div>
-    <figure class="view">
-      <img src="img/zoe-bedroom-view.jpg" alt="A child's bedroom with a raised bed over drawers and steps, an L-shaped desk under the windows, a rug for play and a loveseat." width="1700" height="1225" loading="lazy">
-      <figcaption class="label">Zoe's bedroom, with the bed raised</figcaption>
-    </figure>
-    <ul class="changes">
+    <ul class="changes roomlist">
       <li>
         <div>
-          <div class="label">Layout</div>
-          <h3>Room for a desk, a play area and a bed</h3>
+          <h3>Master bath</h3>
         </div>
         <div>
-          <p>The bedroom has enough room for a desk, a play area and a bed, especially if we raise the bed a bit.</p>
+          <p class="feel-h">Simple, minimal bathhouse feel</p>
+          <p>The master bathroom will depend on the bedroom floor plan.</p>
         </div>
-        <span class="tag">Layout</span>
+      </li>
+      <li>
+        <div>
+          <h3>Guest and Zoe's bath</h3>
+        </div>
+        <div>
+          <p class="feel-h">Guests feel expected, Zoe feels at home</p>
+          <p>The guest bathroom could be a really fun place for some personality. I will show you some samples for inspiration.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Zoe's bedroom</h3>
+        </div>
+        <div>
+          <p class="feel-h">A room that changes as she does</p>
+          <p>The bedroom has enough room for a desk, a play area and a bed, especially if we raise the bed a bit.</p>
+          <figure>
+            <img src="img/zoe-bedroom-view.jpg" alt="A child's bedroom with a raised bed over drawers and steps, an L-shaped desk under the windows, a rug for play and a loveseat." width="1700" height="1225" loading="lazy">
+            <figcaption class="label">Zoe's bedroom, with the bed raised</figcaption>
+          </figure>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Loft</h3>
+        </div>
+        <div>
+          <p class="feel-h">Cozy and casual for movies and play</p>
+          <p>How much built-in storage would you like here?</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Brook's office</h3>
+        </div>
+        <div>
+          <p class="feel-h">Dedicated and grounding space for focus</p>
+          <p>This room needs some more questions answered about feeling and function before I design it.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Attic storage</h3>
+        </div>
+        <div>
+          <p>The attic entrance could be a fun place for design.</p>
+        </div>
       </li>
     </ul>
-  </section>
-
-  <section data-page id="loft">
-    <div class="band">
-      <h2>Loft</h2>
-      <div class="feel">
-        <p class="feel-h">Cozy and casual for movies and play</p>
-        <p class="feel-s"></p>
-      </div>
-      <span class="label">10</span>
-    </div>
-    <p class="empty">Proposals for this space will be added here.</p>
-  </section>
-
-  <section data-page id="office">
-    <div class="band">
-      <h2>Brook's office</h2>
-      <div class="feel">
-        <p class="feel-h">Dedicated and grounding space for focus</p>
-        <p class="feel-s">Old-world, with books and exposed wood.</p>
-      </div>
-      <span class="label">11</span>
-    </div>
-    <p class="empty">Proposals for this space will be added here.</p>
-  </section>
-
-  <section data-page id="attic">
-    <div class="band">
-      <h2>Attic storage</h2>
-      <p>Storage in the attic.</p>
-      <span class="label">12</span>
-    </div>
-    <p class="empty">Proposals for this space will be added here.</p>
   </section>
 
   <section data-page id="other">
     <div class="band">
       <h2>Other decisions</h2>
       <p>Decisions that are not tied to one room.</p>
-      <span class="label">13</span>
+      <span class="label">08</span>
     </div>
     <div class="part" id="climate">
       <h3>Heating and cooling</h3>
