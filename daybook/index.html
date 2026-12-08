@@ -679,7 +679,7 @@ const oldTasks=()=>{ const cut=Date.now()-14*DAY;
 function startReview(){
   const q=oldTasks().map(t=>t.id);
   if(!q.length){ toast("Nothing has waited over two weeks"); return false }
-  review={queue:q,i:0,undo:null,who:false}; renderReview();
+  review={queue:q,i:0,undo:null,who:false,seen:new Set(),busy:false,shown:null,shownAt:0}; renderReview();
   $("#review").scrollIntoView({behavior:"smooth",block:"start"});
   return true;
 }
@@ -727,8 +727,10 @@ $("#catp").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id==="ca
 function renderReview(fromSnap){
   const el=$("#review"); if(!review){ el.innerHTML=""; return }
   if(fromSnap&&document.activeElement&&["whoIn","revAt","revMin"].includes(document.activeElement.id)) return;
-  while(review.i<review.queue.length){ const x=byId(review.queue[review.i]); if(x&&!x.done&&!isLater(x)&&!x.today) break; review.i++ }
+  if(fromSnap&&review.busy) return;      /* an action is still saving: don't swap the card under the person's finger */
+  while(review.i<review.queue.length){ const x=byId(review.queue[review.i]); if(x&&!review.seen.has(x.id)&&!x.done&&!isLater(x)&&!x.today&&!isPlanned(x)) break; review.i++ }
   const t=byId(review.queue[review.i]);
+  if((t&&t.id)!==review.shown){ review.shown=t&&t.id; review.shownAt=Date.now() }
   const undo=review.undo?`<button type="button" class="chip" data-r="undo">Undo delete</button>`:"";
   if(!t||review.i>=review.queue.length){
     el.innerHTML=`<section class="rev"><div class="sh"><h2>All sorted</h2></div><div class="chips">${undo}<button type="button" class="btn small" data-r="close">Close</button></div></section>`; return }
@@ -745,8 +747,13 @@ function renderReview(fromSnap){
 }
 $("#review").addEventListener("click",async e=>{
   const b=e.target.closest("[data-r]"); if(!b||!review) return;
+  if(review.busy||Date.now()-review.shownAt<400) return;   /* a double tap must never act on the next task */
   const t=byId(review.queue[review.i]); const ref=t&&col&&col.doc(t.id);
-  const next=()=>{ review.i++; review.who=false; review.pick=false; renderReview() };
+  const next=()=>{ if(t) review.seen.add(t.id); review.who=false; review.pick=false; renderReview() };
+  review.busy=true;
+  try{ await reviewAct(b,t,ref,next) } finally { if(review) review.busy=false }
+});
+async function reviewAct(b,t,ref,next){
   switch(b.dataset.r){
     case "close": review=null; renderReview(); break;
     case "skip": next(); break;
@@ -761,9 +768,9 @@ $("#review").addEventListener("click",async e=>{
       review.who=false;
       await write(()=>ref.update({delegatedTo:who,cat:"people"}),`With ${who}`); next() } break;
     case "delete": if(t){ const {id,...data}=t; review.undo={id,data}; dropEvent(t); await write(()=>ref.delete(),"Deleted"); next() } break;
-    case "undo": if(review.undo){ const u=review.undo; review.undo=null; await write(()=>col.doc(u.id).set({...u.data,eventId:null}),"Restored"); renderReview() } break;
+    case "undo": if(review.undo){ const u=review.undo; review.undo=null; review.seen.delete(u.id); { const k=review.queue.indexOf(u.id); if(k>=0) review.i=Math.min(review.i,k) } await write(()=>col.doc(u.id).set({...u.data,eventId:null}),"Restored"); renderReview() } break;
   }
-});
+}
 
 /* ---------- audio briefing ---------- */
 const canSpeak=("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window);
