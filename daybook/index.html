@@ -56,6 +56,10 @@ h1{font:300 clamp(54px,10vw,100px)/.95 var(--fd);letter-spacing:-.01em;margin:64
 .tip:last-child{border-bottom:0}
 .tip span{min-width:0;overflow-wrap:anywhere}
 .tip .chip{flex:none}
+.tip .tipbtns{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.pickrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0 12px}
+.pickrow .field{flex:1;min-width:150px}
+.pickrow select.field{flex:0 0 auto;width:auto;min-width:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 .chip{font:500 11px/1 var(--fb);letter-spacing:.1em;text-transform:uppercase;padding:8px 10px;border:1px solid var(--line);
   border-radius:2px;background:var(--surface);color:var(--ink-2);cursor:pointer;transition:border-color .2s,color .2s;display:inline-flex;align-items:center;gap:7px}
@@ -722,7 +726,7 @@ $("#catp").addEventListener("click",async e=>{
 $("#catp").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id==="catNew"){ e.preventDefault(); $('#catp [data-c="add"]')?.click() } });
 function renderReview(fromSnap){
   const el=$("#review"); if(!review){ el.innerHTML=""; return }
-  if(fromSnap&&document.activeElement&&document.activeElement.id==="whoIn") return;
+  if(fromSnap&&document.activeElement&&["whoIn","revAt","revMin"].includes(document.activeElement.id)) return;
   while(review.i<review.queue.length){ const x=byId(review.queue[review.i]); if(x&&!x.done&&!isLater(x)&&!x.today) break; review.i++ }
   const t=byId(review.queue[review.i]);
   const undo=review.undo?`<button type="button" class="chip" data-r="undo">Undo delete</button>`:"";
@@ -732,21 +736,26 @@ function renderReview(fromSnap){
   el.innerHTML=`<section class="rev"><div class="sh"><h2>Old tasks</h2><span class="label count">${review.i+1} of ${review.queue.length}</span></div>
     <p class="revtask">${esc(t.text)}</p><span class="label">Waiting ${days} days</span>
     ${review.who?`<div class="say"><input class="field" id="whoIn" placeholder="Who will do it?" aria-label="Who will do it?"><button type="button" class="btn small" data-r="who-ok">OK</button><button type="button" class="chip" data-r="who-no">Back</button></div>`
-    :`<div class="chips"><button type="button" class="btn small" data-r="do">Do today</button><button type="button" class="chip" data-r="defer7">Defer a week</button><button type="button" class="chip" data-r="defer30">Defer a month</button><button type="button" class="chip" data-r="delegate">Delegate</button><button type="button" class="chip warn" data-r="delete">Delete</button></div>
+    :review.pick?pickRow("rev",nextSlot(),t.schedMin||60,'data-r="plan"','data-r="pick-no"')
+    :`<div class="chips"><button type="button" class="btn small" data-r="do">Do today</button><button type="button" class="chip" data-r="pick">Pick a time</button><button type="button" class="chip" data-r="defer7">Defer a week</button><button type="button" class="chip" data-r="defer30">Defer a month</button><button type="button" class="chip" data-r="delegate">Delegate</button><button type="button" class="chip warn" data-r="delete">Delete</button></div>
       <div class="chips"><button type="button" class="chip" data-r="skip">Skip</button>${undo}<button type="button" class="chip" data-r="close">Stop</button></div>`}
   </section>`;
   if(review.who) $("#whoIn")?.focus();
+  if(review.pick) $("#revAt")?.focus();
 }
 $("#review").addEventListener("click",async e=>{
   const b=e.target.closest("[data-r]"); if(!b||!review) return;
   const t=byId(review.queue[review.i]); const ref=t&&col&&col.doc(t.id);
-  const next=()=>{ review.i++; review.who=false; renderReview() };
+  const next=()=>{ review.i++; review.who=false; review.pick=false; renderReview() };
   switch(b.dataset.r){
     case "close": review=null; renderReview(); break;
     case "skip": next(); break;
     case "do": if(t){ await write(()=>ref.update({today:true}),"On today"); next() } break;
     case "defer7": case "defer30": if(t){ const d=b.dataset.r==="defer7"?7:30; await write(()=>ref.update({deferUntil:sod()+d*DAY,today:false}),`Back in ${d===7?"a week":"a month"}`); next() } break;
     case "delegate": review.who=true; renderReview(); break;
+    case "pick": review.pick=true; renderReview(); break;
+    case "pick-no": review.pick=false; renderReview(); break;
+    case "plan": if(t){ const v=readPick("rev"); if(!v) break; b.disabled=true; review.pick=false; if(await scheduleTask(t,v.ms,v.mins)) next(); else { toast("Couldn't plan that one"); renderReview() } } break;
     case "who-no": review.who=false; renderReview(); break;
     case "who-ok": if(t){ const who=($("#whoIn")?.value||"").trim(); if(!who){toast("Type a name first");break}
       review.who=false;
@@ -906,6 +915,19 @@ async function applyAction(a,open){
   return false;
 }
 
+/* ---------- pick a time (used by Coach me and the old-task sorter) ---------- */
+/* a sensible first guess: the next full hour, or 10 am tomorrow once the day is nearly over */
+function nextSlot(){ const d=new Date(); d.setMinutes(0,0,0); d.setHours(d.getHours()+1); if(d.getHours()>=19||d.getHours()<7){ if(d.getHours()>=19) d.setDate(d.getDate()+1); d.setHours(10) } return d.getTime() }
+const pickRow=(key,at,mins,okAttr,noAttr)=>`<div class="pickrow"><input class="field" type="datetime-local" id="${key}At" value="${localDT(at)}" aria-label="Day and time">
+  <select class="field" id="${key}Min" aria-label="How long">${[[30,"30 min"],[60,"1 hour"],[120,"2 hours"]].map(([v,n])=>`<option value="${v}"${(mins||60)===v?" selected":""}>${n}</option>`).join("")}</select>
+  <button type="button" class="btn small" ${okAttr}>Plan it</button><button type="button" class="chip" ${noAttr}>Cancel</button></div>`;
+function readPick(key){
+  const ms=new Date($("#"+key+"At")?.value||"").getTime();
+  if(isNaN(ms)){ toast("Pick a day and time first"); return null }
+  if(ms<Date.now()){ toast("That time has passed"); return null }
+  return {ms,mins:+($("#"+key+"Min")?.value)||60};
+}
+
 /* ---------- coaching, only when she taps it ---------- */
 let coach={state:"idle",tips:[],open:[]};
 function renderCoach(){
@@ -914,10 +936,14 @@ function renderCoach(){
   if(coach.state==="idle"){ el.hidden=true; return }
   el.hidden=false;
   if(coach.state==="loading"){ el.innerHTML='<p class="status">Looking at your list…</p>'; return }
-  el.innerHTML=(coach.tips.length?`<div class="tips">${coach.tips.map((t,i)=>`<div class="tip"><span>${esc(t.text)}</span>${t.done?'<span class="label">Done</span>':t.action?`<button type="button" class="chip" data-tip="${i}">${esc(t.label)}</button>`:""}</div>`).join("")}</div>`
+  el.innerHTML=(coach.tips.length?`<div class="tips">${coach.tips.map((t,i)=>{ const task=tipTask(t);
+      return `<div class="tip"><span>${esc(t.text)}</span>${t.done?'<span class="label">Done</span>':t.action?`<span class="tipbtns"><button type="button" class="chip" data-tip="${i}">${esc(t.label)}</button>${task&&!t.pick?`<button type="button" class="chip" data-tip-pick="${i}">Pick a time</button>`:""}</span>`:""}</div>
+      ${t.pick&&!t.done&&task?pickRow("tp",t.action.op==="schedule"&&new Date(t.action.at).getTime()>Date.now()?new Date(t.action.at).getTime():nextSlot(),+t.action.minutes||task.schedMin||60,`data-tip-plan="${i}"`,`data-tip-cancel="${i}"`):""}` }).join("")}</div>`
     :`<p class="status">${esc(coach.msg||"Your list looks in good shape.")}</p>`)
     +`<div class="chips"><button type="button" class="chip" data-tip="say">Read aloud</button><button type="button" class="chip" data-tip="close">Close</button></div>`;
 }
+/* the one task a tip is about, if it is about one */
+const tipTask=t=>{ const a=t&&t.action; if(!a||!Number.isInteger(+a.n)) return null; const x=coach.open[(+a.n)-1]; return (x&&byId(x.id))||null };
 const coachSpeech=()=>coach.tips.length?"Here are a few ideas. "+coach.tips.map(t=>t.text).join(" "):(coach.msg||"Your list looks in good shape.");
 $("#coachBtn").addEventListener("click",async()=>{
   if(coach.state==="loading") return;
@@ -952,6 +978,16 @@ Reply with JSON only: {"tips":[{"text":"...","label":"...","action":{...}}],"msg
   renderCoach();
 });
 $("#cp").addEventListener("click",async e=>{
+  const pb=e.target.closest("[data-tip-pick],[data-tip-plan],[data-tip-cancel]");
+  if(pb){
+    const i=+(pb.dataset.tipPick??pb.dataset.tipPlan??pb.dataset.tipCancel), tip=coach.tips[i]; if(!tip||tip.done) return;
+    if(pb.dataset.tipPick!==undefined){ coach.tips.forEach(x=>x.pick=false); tip.pick=true; renderCoach(); $("#tpAt")?.focus(); return }
+    if(pb.dataset.tipCancel!==undefined){ tip.pick=false; renderCoach(); return }
+    const task=tipTask(tip), v=readPick("tp"); if(!task||!v) return;
+    hush(); pb.disabled=true;
+    if(await scheduleTask(task,v.ms,v.mins)){ tip.done=true; tip.pick=false } else toast("Couldn't plan that one");
+    renderCoach(); return;
+  }
   const b=e.target.closest("[data-tip]"); if(!b) return;
   const k=b.dataset.tip;
   if(k==="close"){ hush(); coach={state:"idle",tips:[],open:[]}; renderCoach(); return }
