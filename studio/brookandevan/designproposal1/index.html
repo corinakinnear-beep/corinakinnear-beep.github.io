@@ -77,6 +77,11 @@ section[data-page]{scroll-margin-top:140px}
 .feel-s:empty{display:none}
 .lead-in{margin:56px 0 0;max-width:62ch;color:var(--ink-2)}
 .lead-in+.refs{margin-top:56px}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px;margin:40px 0 0}
+.grid4 figure{margin:0}
+.grid4 img{width:100%}
+.grid4 figcaption{margin-top:10px}
+.grid4+.changes{margin-top:56px}
 .band>.label:last-child{align-self:start;padding-top:6px}
 .roomlist li{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
 .roomlist h3{margin:0;font-size:34px}
@@ -198,6 +203,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 }
 @media (max-width:560px){
   .wrap{padding:0 22px}
+  .grid4{grid-template-columns:1fr}
   .wordmark{font-size:11px;letter-spacing:.1em}
   .mast{position:static}
   .sections{gap:0 20px}
@@ -770,10 +776,25 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
       </div>
       <span class="label">08</span>
     </div>
-    <figure class="view">
-      <img src="img/loft-view.jpg" alt="The loft as a movie room: a deep red modular couch facing a large TV set into built-in storage under the sloped roof, dark walls and carpet, red curtains at the glass doors to the balcony." width="1700" height="1267" loading="lazy">
-      <figcaption class="label">The loft as a movie room, with built-in storage under the roof</figcaption>
-    </figure>
+    <p class="lead-in">I would like more conversation about your preferences for this room. These four versions of the same loft are a place to start.</p>
+    <div class="grid4">
+      <figure>
+        <img src="img/loft-view.jpg" alt="The loft as a movie room with a deep red modular couch, red curtains and dark storage around the TV." width="1300" height="969" loading="lazy">
+        <figcaption class="label">Deep red</figcaption>
+      </figure>
+      <figure>
+        <img src="img/loft-view-rust.jpg" alt="The loft as a movie room with a rust-orange rounded couch, dark grey curtains and walnut storage." width="1300" height="969" loading="lazy">
+        <figcaption class="label">Rust couch, walnut storage</figcaption>
+      </figure>
+      <figure>
+        <img src="img/loft-view-green.jpg" alt="The loft as a movie room with a deep green rounded couch, green curtains and walnut storage." width="1300" height="969" loading="lazy">
+        <figcaption class="label">Deep green</figcaption>
+      </figure>
+      <figure>
+        <img src="img/loft-view-leather.jpg" alt="The loft as a movie room with a brown leather couch, dark navy curtains and walnut storage." width="1300" height="969" loading="lazy">
+        <figcaption class="label">Brown leather, dark curtains</figcaption>
+      </figure>
+    </div>
     <ul class="changes">
       <li>
         <div>
