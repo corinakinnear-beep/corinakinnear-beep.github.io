@@ -6,8 +6,9 @@
 <title>Daybook</title>
 <meta name="description" content="A calm to-do journal: drop in thoughts, plan a time, hear a short briefing, and get a morning email.">
 <meta name="theme-color" content="#EDE8DF">
+<script>try{var L=localStorage.getItem("daybook-look");if(L)document.documentElement.dataset.look=L}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Outfit:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Outfit:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Fraunces:opsz,wght@9..144,300;9..144,400&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 html{color-scheme:light}
@@ -24,6 +25,30 @@ body{margin:0}
   --fb:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;
   color-scheme:light;
 }
+/* Looks. "Plaster" is the default above. Each one only swaps colours and type. */
+:root[data-look="stone"]{
+  --ground:#EBEAE6; --surface:#F6F5F2; --frame:#FFFFFF;
+  --ink:#1C1D1B; --ink-2:#3F413D; --muted:#5F625C;
+  --line:#D6D5CF; --line-2:#E3E2DD;
+  --accent:#4E5F57; --accent-2:#8A9A92;
+  --fd:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --fb:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+:root[data-look="stone"] h1{font-weight:400;font-size:clamp(32px,7.4vw,64px);line-height:1.05;letter-spacing:-.03em}
+:root[data-look="stone"] h2,:root[data-look="stone"] .setup-h{font-weight:500;font-size:clamp(19px,3vw,24px);letter-spacing:-.015em}
+:root[data-look="stone"] .lede{font-weight:400;font-size:clamp(16.5px,2vw,19px)}
+:root[data-look="stone"] .revtask,:root[data-look="stone"] .fbq{font-weight:400;font-size:clamp(19px,2.6vw,23px);letter-spacing:-.01em}
+:root[data-look="clay"]{
+  --ground:#F2EAE0; --surface:#FAF5EE; --frame:#FFFFFF;
+  --ink:#2A2420; --ink-2:#4A403A; --muted:#6B5F57;
+  --line:#DFD2C4; --line-2:#EADFD3;
+  --accent:#8F5540; --accent-2:#B98F7C;
+  --fd:'Fraunces',Georgia,'Times New Roman',serif;
+  --fb:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+:root[data-look="clay"] h1{font-size:clamp(36px,8.4vw,76px);letter-spacing:-.02em}
+:root[data-look="clay"] h2,:root[data-look="clay"] .setup-h{font-size:clamp(23px,3.6vw,30px)}
+:root[data-look="clay"] .lede{font-size:clamp(17.5px,2.1vw,21px)}
 *{box-sizing:border-box}
 body{background:var(--ground);color:var(--ink);font:400 16.5px/1.72 var(--fb);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
@@ -112,10 +137,11 @@ h1{font:300 clamp(40px,9vw,84px)/1 var(--fd);letter-spacing:-.01em;margin:30px 0
 /* energy dots */
 .dot{flex:none;width:10px;height:10px;border-radius:50%;display:inline-block}
 .dot.e-light{background:var(--e-light)} .dot.e-med{background:var(--e-med)} .dot.e-heavy{background:var(--e-heavy)}
-.item>.dot{margin-top:10px;margin-left:-6px}
+.item>.dot{width:8px;height:8px;margin-top:10px;margin-left:-4px}
 
 /* sections */
-section{margin-top:40px}
+section{margin-top:36px}
+#main>section:first-child{margin-top:64px}
 .sh{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-top:12px;border-top:1px solid var(--line)}
 h2{font:300 clamp(25px,4vw,34px)/1.1 var(--fd);margin:0;letter-spacing:-.005em}
 .count{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -124,11 +150,13 @@ h2{font:300 clamp(25px,4vw,34px)/1.1 var(--fd);margin:0;letter-spacing:-.005em}
 .hint{color:var(--muted);margin:10px 0 0;max-width:56ch}
 .hint.small{font-size:14px;margin:2px 0 0}
 ul{list-style:none;margin:4px 0 0;padding:0}
-.item{display:flex;gap:14px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line-2)}
-.check{flex:none;width:26px;height:26px;margin-top:1px;border:1.5px solid var(--muted);border-radius:50%;background:transparent;
+.item{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line-2)}
+.item .txt{line-height:1.42;padding:2px 0}
+.check{flex:none;position:relative;width:20px;height:20px;margin-top:4px;border:1.4px solid var(--muted);border-radius:50%;background:transparent;
   cursor:pointer;display:grid;place-items:center;padding:0;transition:background .25s,border-color .25s,transform .25s}
+.check::after{content:"";position:absolute;inset:-11px}   /* the tap area stays finger-sized */
 .check:hover{border-color:var(--accent)}
-.check svg{width:15px;height:15px;stroke:var(--frame);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none;
+.check svg{width:12px;height:12px;stroke:var(--frame);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none;
   stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .3s .1s}
 .item.done .check,.step.done .check{background:var(--accent);border-color:var(--accent)}
 .item.done .check svg,.step.done .check svg{stroke-dashoffset:0}
@@ -159,8 +187,8 @@ ul{list-style:none;margin:4px 0 0;padding:0}
 .row select.field{flex:0 0 auto;width:auto;min-width:0}
 .steps{margin:0 0 8px}
 .step{display:flex;gap:12px;align-items:center;padding:7px 0;background:none;border:0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.step .check{width:20px;height:20px;margin:0}
-.step .check svg{width:12px;height:12px}
+.step .check{width:18px;height:18px;margin:0}
+.step .check svg{width:11px;height:11px}
 .step.done span:last-child{color:var(--muted);text-decoration:line-through}
 .prop{margin:8px 0 0;padding:0 0 0 18px;list-style:disc;color:var(--ink-2)}
 
@@ -228,6 +256,7 @@ a.chip{text-decoration:none}
         <button type="button" data-m="cats">Edit categories</button>
         <button type="button" data-m="review">Sort through old tasks</button>
         <hr>
+        <button type="button" data-m="look">Change the look</button>
         <button type="button" data-m="fb">Give feedback</button>
         <hr>
         <button type="button" data-m="out">Sign out</button>
@@ -249,7 +278,7 @@ a.chip{text-decoration:none}
 
   <form class="dump" id="dump" autocomplete="off">
     <label for="newText" class="label" style="position:absolute;left:-9999px">New item</label>
-    <input id="newText" placeholder="What just came to mind?" enterkeyhint="done">
+    <input id="newText" placeholder="What came to mind?" enterkeyhint="done">
     <button type="button" class="btn icon" id="shotBtn" hidden aria-label="Add a screenshot" title="Add a screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></button>
     <button class="btn" type="submit">Add</button>
   </form>
@@ -578,7 +607,6 @@ const shotMsg=m=>{ const el=$("#shotMsg"); el.textContent=m; el.hidden=!m };
   const l=await sample.limits().catch(()=>null); if(!l||!l.images) return;
   shotLimits=l.images; $("#shotBtn").hidden=false;
   $("#shotFile").accept=l.images.mediaTypes.join(",");
-  $("#newText").placeholder="What just came to mind? Or drop a screenshot";
 })();
 /* phone screenshots can be large: shrink anything big or in an odd format to a JPEG */
 async function fitImage(file){
@@ -1236,6 +1264,7 @@ async function saveProfile(patch,msg){
   Object.assign(profile,patch); if(msg) toast(msg); return true;
 }
 /* the menu at the top: email schedule, name and voice, PIN, feedback, sign out */
+const LOOKS=[["plaster","Plaster"],["stone","Stone"],["clay","Clay"]];
 const menuShow=on=>{ $("#menu").hidden=!on; $("#menuBtn").setAttribute("aria-expanded",String(on)) };
 $("#menuBtn").addEventListener("click",e=>{ e.stopPropagation(); menuShow($("#menu").hidden) });
 document.addEventListener("click",e=>{ if(!$("#menu").hidden&&!e.target.closest("#menu")) menuShow(false) });
@@ -1254,6 +1283,10 @@ $("#menu").addEventListener("click",async e=>{
     case "email": case "profile": case "fb": case "cats": openPanel(b.dataset.m); break;
     case "review": openPanel(null); startReview(); break;
     case "pin": openPanel(null); changePin(); break;
+    case "look": { const i=(LOOKS.findIndex(l=>l[0]===(document.documentElement.dataset.look||"plaster"))+1)%LOOKS.length, [k,n]=LOOKS[i];
+      if(k==="plaster") delete document.documentElement.dataset.look; else document.documentElement.dataset.look=k;
+      try{ localStorage.setItem("daybook-look",k) }catch(err){}
+      toast("Look: "+n+". Tap again for the next"); menuShow(true); break }
     case "out": await sb.auth.signOut(); location.reload(); break;
   }
 });
