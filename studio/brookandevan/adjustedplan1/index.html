@@ -164,7 +164,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
       <dl class="facts">
         <dt>Kitchen</dt><dd>Door 02 becomes a five-panel glass wall, 12'-3&frac12;" &times; 6'-8". The panels slide north and stack over the first one; the Panoramic doors open switch under Show opens and closes them. The tall storage beside it is removed, and the counter continues 5'-6" south along the west wall, in front of the glass. The island is 8'-8" long and 3'-6" deep, sits 4'-0" from the counters and has a cooktop set off-centre to the west and five stools, two on the north side and three on the south. The sink is centred on the window, and a 32" refrigerator stands on the north wall west of it, 8" clear of the west counter. A dishwasher sits east of the sink, and high cabinets fill the north wall either side of the window. A floor-to-ceiling closet, 1'-6" deep, replaces the bench on the dining wall; its west 2'-0", beside the glass wall, is shoe cubbies under a table top.</dd>
         <dt>Master bedroom</dt><dd>Layout B from the bedroom layouts page. Windows 07 and 08 become one pair of French doors, 6'-0" &times; 6'-8", centred on the bedroom's west wall. The two south windows become one high ribbon window, 10'-0" &times; 1'-6", with its sill at 5'-5". A dressing room, 5'-7" deep, runs across the north end with 2'-0" hanging on the north wall, behind a wall 7'-2" long with a rounded end, an arched reeded-glass panel and a floating desk. The king bed is on the east wall facing the French doors, with a bedside table and pendant on each side. The bedroom is 12'-2" &times; 10'-2". The bedroom door is 2'-8" wide.
-        <dt>Arch</dt><dd>A wall with an arched opening now sits between kitchen and living. The arch is 10'-0" wide and 7'-10" at its crown.</dd>
+        <dt>Arch</dt><dd>A wall with an arched opening now sits between kitchen and living. The arch is 10'-0" wide and rises to the ceiling: its crown meets the kitchen ceiling at 8'-4" with no wall left above it.</dd>
         <dt>Ceilings</dt><dd>Exposed rafters in the living room and exposed joists over the kitchen and dining, 2'-0" apart. Two skylights over the living room, each 2'-0" &times; 4'-0", set between the rafters.</dd>
         <dt>Shelving</dt><dd>The wall north of the arch is opened up as open shelving, 2'-3" wide, 1'-0" deep, up to the kitchen ceiling at 8'-4". A potted olive tree stands on the second shelf.</dd>
         <dt>Stair</dt><dd>A storage box under the stair, 2'-6" wide, 3'-0" deep, 1'-6" high.</dd>
@@ -436,12 +436,18 @@ function iwall(axis,c,a,b,h,ops,tag){
   });
 }
 function archWall(c,a,b,h,o1,o2,spring,crown){
-  var t=.4, s=new THREE.Shape();
+  var t=.4, mid=(o1+o2)/2, rx=(o2-o1)/2, ry=crown-spring, m;
+  function put(s){ m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:false,curveSegments:36}),M.int);
+    m.rotation.y=-Math.PI/2; m.position.x=c+t/2; m.castShadow=true; m.receiveShadow=true; G.interior.add(m); }
+  if(crown>=h-.01){   /* the crown meets the ceiling: no wall is left above the arch, so the wall is two pieces that meet at the crown */
+    var L=new THREE.Shape(); L.moveTo(a,0); L.lineTo(o1,0); L.lineTo(o1,spring); L.absellipse(mid,spring,rx,ry,Math.PI,Math.PI/2,true); L.lineTo(a,h); L.lineTo(a,0); put(L);
+    var R=new THREE.Shape(); R.moveTo(mid,h); R.absellipse(mid,spring,rx,ry,Math.PI/2,0,true); R.lineTo(o2,0); R.lineTo(b,0); R.lineTo(b,h); R.lineTo(mid,h); put(R);
+    return m; }
+  var s=new THREE.Shape();
   s.moveTo(a,0); s.lineTo(o1,0); s.lineTo(o1,spring);
-  s.absellipse((o1+o2)/2,spring,(o2-o1)/2,crown-spring,Math.PI,0,true);
+  s.absellipse(mid,spring,rx,ry,Math.PI,0,true);
   s.lineTo(o2,0); s.lineTo(b,0); s.lineTo(b,h); s.lineTo(a,h); s.lineTo(a,0);
-  var m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:false,curveSegments:36}),M.int);
-  m.rotation.y=-Math.PI/2; m.position.x=c+t/2; m.castShadow=true; m.receiveShadow=true; G.interior.add(m); return m;
+  put(s); return m;
 }
 (function(){
   var H=8.33, I=BD-T;
@@ -456,7 +462,7 @@ function archWall(c,a,b,h,o1,o2,spring,crown){
                            /* north bath, west wall south of the passage */
   iwall('x',21.2,21.1,27.3,H,[[21.35,24]]);
   iwall('x',25.47,13,20.7,H,[[13.17,15.84]]);  /* with the south bath's door, 2'-8" wide, at the end of the alcove */                           /* between the baths. The strip that was unused now belongs to the south bath. */
-  archWall(20.9,6.25,21,H,6.4,16.4,5.25,7.85);           /* kitchen / living wall with an arched opening; it closes the old hall. North of the arch the wall is opened up for shelving. */
+  archWall(20.9,6.25,21,H,6.4,16.4,5.25,H);           /* kitchen / living wall with an arched opening; it closes the old hall. North of the arch the wall is opened up for shelving. */
   /* open shelving in place of the wall north of the arch: 2'-3" wide with its south side, 1'-0" deep, floor to the loft floor; open to both rooms */
   (function(){
     var x1=20.7,x2=21.7,n1=NN+T,n2=6.25;
