@@ -98,7 +98,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         <button class="tag" type="button" data-lay="a" aria-pressed="true">A &middot; Two-sided walk-in, north</button>
         <button class="tag" type="button" data-lay="b" aria-pressed="false">B &middot; Arched glass wall, bed on the east wall</button>
         <button class="tag" type="button" data-lay="d" aria-pressed="false">C &middot; Shelf-wall dressing room, fireplace</button>
-        <button class="tag" type="button" data-lay="c" aria-pressed="false">D &middot; Walk-in, south</button>
+        <button class="tag" type="button" data-lay="c" aria-pressed="false">D &middot; Walk-through closet, bed on the east wall</button>
         <button class="tag" type="button" data-lay="e" aria-pressed="false">E &middot; Shelf-wall dressing room, south</button>
         <button class="tag" type="button" data-lay="cur" aria-pressed="false">F &middot; Reach-in closet, bed on the east wall</button>
       </div>
@@ -279,7 +279,7 @@ function hD(x){ return RH-(XR-x)*SD; }
   /* south wall: one high ribbon window, 10'-0" x 1'-6" with its sill at 5'-5", in the west bedroom in place of its two windows; a 3'-0" x 2'-6" window over the south bath vanity */
   var sH=[[1.5,11.5,5.4,6.9],[15.5,18.5,4.4,6.9],[25.7,28.7,2.9,6.9],[15.46,18.46,LOFT+2.5,LOFT+6]];   /* the last is the new office window, 3'-0" x 3'-6", under the ridge */
   /* the south bath window by layout: over the vanity as drawn, or, where the bath's west door is closed up and the vanity slides to the west wall, moved 2'-0" west to stay centred over it */
-  [['c,e',sH[1]],['a,b,d',[13.5,16.5,4.4,6.9]],['cur',[13.25,15.75,4.4,6.9]]].forEach(function(v){ inS(v[0],function(){
+  [['e',sH[1]],['a,b,c,d',[13.5,16.5,4.4,6.9]],['cur',[13.25,15.75,4.4,6.9]]].forEach(function(v){ inS(v[0],function(){
     shapeWall('x',BD-T,T,[[0,GR],[BW,GR],[BW,he],[XR,RH-.3],[0,hw]],[sH[0],v[1],sH[2],sH[3]],M.ext,G.shell);
     fill('x',BD-T,T,v[1][0],v[1][1],v[1][2],v[1][3],'win'); }); });
   [[1.5,4,5.4,6.9],[4,6.5,5.4,6.9],[6.5,9,5.4,6.9],[9,11.5,5.4,6.9],sH[2],sH[3]].forEach(function(h){ fill('x',BD-T,T,h[0],h[1],h[2],h[3],'win'); });
@@ -298,7 +298,7 @@ function hD(x){ return RH-(XR-x)*SD; }
   var PW=9.8333/4, NP=5, GW1=5.5-PW, wG=[[GW1,GW1+NP*PW,0,6.7]], wF=[[23.4,29.4,0,6.7],[8.6,14.7,LOFT,LOFT+6.7]];
   function steps(a,b,d){ box(-d,0,GR,-.5,a,b,M.step,G.shell); box(-d-1.5,-d,GR,-1,a,b,M.step,G.shell); }
   /* the bedroom French doors by layout: as drawn; A and B, moved south to sit on the centre of the bedroom's west wall; C, 2'-10" north, clear of the south walk-in's wall */
-  var WF=[['cur,d',wF[0]],['a',[25.8,31.8,0,6.7]],['b',[25.2,31.2,0,6.7]],['c',[20.6,26.6,0,6.7]],['e',[21.7,27.7,0,6.7]]];
+  var WF=[['cur,d',wF[0]],['a',[25.8,31.8,0,6.7]],['b',[25.2,31.2,0,6.7]],['c',[25.67,31.67,0,6.7]],['e',[21.7,27.7,0,6.7]]];
   WF.forEach(function(v){ inS(v[0],function(){
     shapeWall('n',0,T,[[0,GR],[BD,GR],[BD,hw],[D2,hw],[D2,hd],[D1,hd],[D1,hw],[0,hw]],wG.concat([v[1],wF[1]]),M.ext,G.shell);
     /* the bedroom French doors, drawn closed and open. Open: each leaf stands at a right angle to the house, on the top step */
@@ -437,21 +437,23 @@ function archWall(c,a,b,h,o1,o2,spring,crown){
   /* west of the bath strip, by layout. Plan 1: bedroom door, door to the closet beside the baths, south bath door.
      C: as plan 1, with the bath door set on the closet aisle.
      A, B and D: bedroom door, then the old closet opened up as an alcove; the south bath door is closed up. */
-  [['b',[[17.8,20.3],[20.85,23.6]]],['a',[[17.8,20.3],[20.85,25.25]]]].forEach(function(v){
+  [['b',[[17.8,20.47],[21.1,23.77]]],['a',[[17.8,20.47],[21.1,25.25]]]].forEach(function(v){
     inI(v[0],function(){ iwall('n',12.8,17.6,I,H,v[1],'likely'); }); });
   /* south walk-in layout: the old closet is an alcove behind an archway, 4'-1" wide and 7'-0" at its crown; the bath door stays, set on the closet aisle */
-  [['c',[21,25.1,5.2,7],[[28.65,31.3]]],['e',[21,25.1,5.2,7],[[28.9,31.3]]],['d',[21,25.1,5.2,7],null],['cur',[20.9,23.6,5.4,6.75],null]].forEach(function(v){ inI(v[0],function(){
-    iwall('n',12.8,17.6,20.6,H,[[17.8,20.3]],'likely'); archWall(12.8,20.6,25.5,H,v[1][0],v[1][1],v[1][2],v[1][3]); iwall('n',12.8,25.5,I,H,v[2],'likely'); }); });   /* C and F: the same archway, with the bath door closed up; F's is 2'-8" wide so the bedside table clears it */
+  [['e',[21.15,25.1,5.2,7],[[28.5,31.17]]],['d',[21.15,25.1,5.2,7],null],['cur',[21.1,23.77,5.42,6.75],null]].forEach(function(v){ inI(v[0],function(){
+    iwall('n',12.8,17.6,20.6,H,[[17.8,20.47]],'likely'); archWall(12.8,20.6,25.5,H,v[1][0],v[1][1],v[1][2],v[1][3]); iwall('n',12.8,25.5,I,H,v[2],'likely'); }); });   /* C and F: the same archway, with the bath door closed up; F's is 2'-8" wide so the bedside table clears it */
   iwall('n',20.9,21.2,I,H,null,'likely');               /* east of bath strip */
   /* north bath turned a quarter turn clockwise, moved 4'-4" north and set against the east wall of the bath strip. Door on its north wall.
      A passage 3'-0" wide runs along its west side to the west bedroom door, so the bath is 4'-4" wide beside the passage and 5'-0" wide south of it. */
-  iwall('x',17.4,16,20.7,H,[[18.1,20.5]]);               /* north bath, north wall and door, in line with the west bedroom's north wall */
-  iwall('n',16.2,17.2,20.6,H);                          /* north bath, west wall beside the passage */
-  iwall('x',20.6,13,16.4,H);                             /* end of the passage, and the jog where the bath widens */
-  iwall('n',15.45,20.4,25.67,H);                         /* north bath, west wall south of the passage */
+  iwall('x',17.4,16,20.7,H,[[17.9,20.57]]);               /* north bath, north wall and door, 2'-8" wide, in line with the west bedroom's north wall */
+  iwall('n',16.2,17.2,25.67,H);                         /* north bath west wall, one straight line: south of the passage it moved 9" east so the alcove is 3'-0" wide */
+  iwall('x',20.85,13,16.4,H);                            /* end of the passage, moved 3" south for the 2'-8" bedroom door */
   iwall('x',21.2,21.1,27.3,H,[[21.35,24]]);
-  inI('c,e',function(){ iwall('x',25.47,13,20.7,H); });   /* between the baths. The strip that was unused now belongs to the south bath. */
-  inI('cur,a,b,d',function(){ iwall('x',25.47,13,20.7,H,[[13.05,15.25]]); });   /* with the south bath's new door, 2'-2" wide, at the end of the walkway */
+  /* D: no alcove. The bath door, 2'-8" wide, is on the north side of the closet wall, at the closet's east end, and the old alcove is part of the bath */
+  inI('c',function(){ iwall('n',12.8,17.6,I,H,[[17.8,20.47],[21.1,23.77]],'likely'); });
+  inI('e',function(){ iwall('x',25.47,13,20.7,H); });   /* between the baths. The strip that was unused now belongs to the south bath. */
+  inI('cur,a,b,d',function(){ iwall('x',25.47,13,20.7,H,[[13.17,15.84]]); });
+  inI('c',function(){ iwall('x',25.47,16,20.7,H); });   /* D: the old alcove opens into the bath */   /* with the south bath's new door, 2'-2" wide, at the end of the walkway */
   archWall(20.9,6.25,21,H,6.4,16.4,5.25,7.85);           /* kitchen / living wall with an arched opening; it closes the old hall. North of the arch the wall is opened up for shelving. */
   /* open shelving in place of the wall north of the arch: 2'-3" wide with its south side, 1'-0" deep, floor to the loft floor; open to both rooms */
   (function(){
@@ -548,8 +550,9 @@ function archWall(c,a,b,h,o1,o2,spring,crown){
   /* B: one-sided walk-in across the north end, 5'-0" deep. Storage on the north wall, 2'-0" deep (3'-0" of shelving, then hanging), and a 3'-0" aisle */
   /* C: double-sided walk-in across the south end, 6'-3" deep. 2'-0" hanging on the south wall, kept below the ribbon window; a 2'-9" aisle
      that the bath door opens onto; 1'-6" shelving on the bedroom side */
-  inI('c',function(){ says(['South side · hanging, below the window','2\'-0" deep × 12\'-2" long, rod at 5\'-0", one shelf above'],function(){ wardrobe(T,12.6,31.34,I,true); });
-    says(['North side · open shelving','1\'-6" deep × 9\'-2" long, six shelves'],function(){ shelves(T,R,27.09,28.59,7.95); }); iwall('x',26.89,T,R,H); });
+  inI('c',function(){ says(['North side · hanging','2\'-0" deep × 9\'-2" long, rod at 5\'-5", two shelves above'],function(){ wardrobe(T,R,17.6,19.6); });
+    says(['South side · open shelving','1\'-1" deep × 6\'-2" long, six shelves; its back is the bedroom wall'],function(){ shelves(3.45,R,22.9,24,H,'s'); });
+    box(R,12.6,0,H,23.8,24,M.int,G.interior); });   /* D: C's storage, with the shelf wall set against the east wall so the way into the bedroom is at the west end */
   /* D: dressing room across the north end, 5'-7" deep. 2'-0" hanging on the north wall, a 2'-6" aisle, and open shelving 1'-1" deep
      whose solid back is the bedroom wall, so no depth goes to a separate partition */
   inI('d',function(){ says(['North side · hanging','2\'-0" deep × 9\'-2" long, rod at 5\'-5", two shelves above'],function(){ wardrobe(T,R,17.6,19.6); });
@@ -574,12 +577,12 @@ function archWall(c,a,b,h,o1,o2,spring,crown){
   inI('e',function(){ box(2.8,8,1.15,2.85,27.7,27.74,M.frame,G.interior,true); box(2.9,7.9,1.25,2.75,27.67,27.74,M.dark,G.interior,true); box(3.2,7.6,1.38,1.62,27.65,27.67,M.bulb,G.interior,true); });   /* E: electric fireplace in the bedroom face of the shelf wall, across from the foot of the bed */
   inI('e',function(){ says(['South side · hanging, below the window','2\'-0" deep × 12\'-2" long, rod at 5\'-0", one shelf above'],function(){ wardrobe(T,12.6,31.34,I,true); });
     says(['North side · open shelving','1\'-1" deep × 9\'-2" long, six shelves; its back is the bedroom wall'],function(){ shelves(T,R,27.74,28.84,H,'n'); }); });
-  inI('cur,a,b,c,d,e',function(){
-    box(15.17,15.25,5.5,5.62,21.3,24.6,M.beam,G.interior,true); [21.7,22.5,23.3,24.1].forEach(function(n){ box(15.02,15.17,5.5,5.58,n-.03,n+.03,M.steel,G.interior,true); });   /* robe hooks in the alcove */
+  inI('cur,a,b,d,e',function(){
+    box(15.92,16,5.5,5.62,21.3,24.6,M.beam,G.interior,true); [21.7,22.5,23.3,24.1].forEach(function(n){ box(15.77,15.92,5.5,5.58,n-.03,n+.03,M.steel,G.interior,true); });   /* robe hooks in the alcove */
   });
   /* king bed, 6'-4" x 6'-8", with a bedside table (1'-8" wide x 1'-6" deep x 2'-0" high) and a pendant light hung to 5'-0" on each side.
      x1 = west edge, nh = the wall the headboard is on, s = -1 if the bed runs north from it, +1 if south */
-  function bed(axis,x1,nh,s,tables){   /* axis 'n': headboard on a north or south wall, x1 = west edge. axis 'x': headboard on an east or west wall, x1 = north edge */
+  function bed(axis,x1,nh,s,tables,tw){ tw=tw||.83;   /* axis 'n': headboard on a north or south wall, x1 = west edge. axis 'x': headboard on an east or west wall, x1 = north edge */
     var x2=x1+6.34;
     function bx(xa,xb,ya,yb,d1,d2,m,ns){ var p=nh+s*d1, q=nh+s*d2, lo=Math.min(p,q), hi=Math.max(p,q);
       return axis==='n' ? box(xa,xb,ya,yb,lo,hi,m,G.interior,ns) : box(lo,hi,ya,yb,xa,xb,m,G.interior,ns); }
@@ -587,14 +590,15 @@ function archWall(c,a,b,h,o1,o2,spring,crown){
     bx(x1,x2,0,1.1,0,6.74,M.built); bx(x1+.05,x2-.05,1.1,1.95,.25,6.69,M.white); bx(x1-.1,x2+.1,0,3.6,0,.25,M.built);
     bx(x1+.47,x1+2.87,1.95,2.4,.4,2,M.white); bx(x1+3.47,x1+5.87,1.95,2.4,.4,2,M.white);
     tables.forEach(function(tx){
-      bx(tx-.83,tx+.83,0,1.9,.1,1.6,M.built); bx(tx-.86,tx+.86,1.9,2,.1,1.63,M.beam); bx(tx-.012,tx+.012,5.5,8,.838,.862,M.dark,true);
+      bx(tx-tw,tx+tw,0,1.9,.1,1.6,M.built); bx(tx-tw-.03,tx+tw+.03,1.9,2,.1,1.63,M.beam); bx(tx-.012,tx+.012,5.5,8,.838,.862,M.dark,true);
       var sh=new THREE.Mesh(new THREE.CylinderGeometry(.1,.36,.5,20,1,true),M.brass); sh.castShadow=true; at(sh,tx,5.25,.85);
       at(new THREE.Mesh(new THREE.SphereGeometry(.11,12,8),M.bulb),tx,5.1,.85);
     });
   }
   inI('a,d',function(){ bed('n',3.33,I,-1,[2.33,10.67]); });   /* headboard on the south wall under the ribbon window */
   inI('cur,b',function(){ bed('x',25.33,12.6,-1,[24.5,32.5]); });   /* E: headboard on the east wall, where the bath door was, facing the French doors */
-  inI('c,e',function(){ bed('n',2.2,17.6,1,[1.28,9.43]); });           /* C: headboard on the north wall, set west so the door from the passage is clear */
+  inI('e',function(){ bed('n',2.2,17.6,1,[1.28,9.43]); });
+  inI('c',function(){ bed('x',25.5,12.6,-1,[24.75,32.59],.75); });   /* D: bed on the east wall as in B, with no north bedside table, which would stand in the alcove opening */           /* C: headboard on the north wall, set west so the door from the passage is clear */
   /* living room: a couch facing the fireplace and two chairs, one under the east windows and one set cater-corner beside the shelving */
   (function(){
     function seat(x1,x2,n1,n2,back,g){ var a=.4; g=g||G.interior;   /* back: 's', 'n' or 'e' = which side the backrest is on */
@@ -611,19 +615,17 @@ function archWall(c,a,b,h,o1,o2,spring,crown){
     var cf=new THREE.Group(); seat(-1.165,1.165,-1.165,1.165,'n',cf); cf.position.set(2.35,0,31.45); cf.rotation.y=Math.PI*3/4; lg('cur').i.add(cf);
   })();
   /* baths */
-  box(16.4,20.7,0,.03,17.6,20.8,M.tile,G.interior,true); box(15.65,20.7,0,.03,20.4,25.27,M.tile,G.interior,true); box(13,20.7,0,.03,25.67,I,M.tile,G.interior,true);
+  box(16.4,20.7,0,.03,17.6,25.27,M.tile,G.interior,true); inI('c',function(){ box(13,16,0,.03,21.05,25.67,M.tile,G.interior,true); }); box(13,20.7,0,.03,25.67,I,M.tile,G.interior,true);
   /* north bath. Toilet set for clearances: 30" clear width (15" each side of its centre) and more than 24" clear in front. */
-  box(16.45,18.35,0,1.4,18.2,19.6,M.white,G.interior);      /* toilet, on the west wall of the narrow part, centre 22" from the north wall */
-  box(19.3,20.65,2.45,2.85,20.6,22.3,M.white,G.interior);   /* pedestal sink on the east wall, moved 3" toward the tub */
-  (function(){ var c=new THREE.Mesh(new THREE.CylinderGeometry(.2,.26,2.45,16),M.white); c.position.set(20.2,1.225,21.45); c.castShadow=true; G.interior.add(c); })();
-  box(15.8,20.5,0,1.7,22.67,25.17,M.white,G.interior);      /* tub, across the south end */
-  [.3,1.8,3.3,4.8,6.3].forEach(function(y){ box(15.65,16.4,y,y+.08,20.8,22.67,M.beam,G.interior); });   /* open shelving in the recess between the tub and the wall jog */
+  box(16.45,18.35,0,1.4,19.17,20.57,M.white,G.interior);    /* toilet on the west wall, moved 1'-0" south so the 2'-8" door can swing in */
+  box(19.7,20.65,2.45,2.85,21.15,22.5,M.white,G.interior);   /* small wall-hung basin, 16" wide x 12" deep, on the east wall */
+  box(16.5,20.6,0,1.7,22.5,25.17,M.white,G.interior);      /* compact tub, 4'-0" long, across the south end */
   /* south bath, 7'-8" x 7'-8", one sink */
-  inI('c,e',function(){ box(13.8,15.2,0,1.4,25.7,27.6,M.white,G.interior); });        /* toilet, north-west corner, centre 18" from the west wall */
-  inI('a,b,d',function(){ box(18.75,20.65,0,1.4,30.3,31.7,M.white,G.interior); });    /* A, B, D: the new door takes the north-west corner, so the toilet moves to the east wall, centre 2'-4" from the shower and from the south wall */
+  inI('e',function(){ box(13.8,15.2,0,1.4,25.7,27.6,M.white,G.interior); });        /* toilet, north-west corner, centre 18" from the west wall */
+  inI('a,b,c,d',function(){ box(18.75,20.65,0,1.4,30.3,31.7,M.white,G.interior); });    /* A, B, D: the new door takes the north-west corner, so the toilet moves to the east wall, centre 2'-4" from the shower and from the south wall */
   inI('a,b,c,d,e',function(){ box(16,20.65,0,7,25.7,28.7,M.glass,G.interior,true); });      /* shower, across the north end */
-  inI('c,e',function(){ box(15,19,0,2.8,31.75,I,M.built,G.interior); });
-  inI('a,b,d',function(){ box(13,17,0,2.8,31.75,I,M.built,G.interior); });
+  inI('e',function(){ box(15,19,0,2.8,31.75,I,M.built,G.interior); });
+  inI('a,b,c,d',function(){ box(13,17,0,2.8,31.75,I,M.built,G.interior); });
   /* F: a different bath layout. A single vanity, 3'-0" wide, on the north wall, centred between the door and the east wall; the toilet on the south wall across from the door,
      centre 15" from the west wall, under the window; a shower in the south-east corner, 4'-6" x 3'-6" */
   inI('cur',function(){ box(16.68,19.68,0,2.8,25.7,27.45,M.built,G.interior); box(16.63,19.73,2.8,2.9,25.7,27.5,M.top,G.interior); box(17.58,18.78,2.9,2.93,26,27.1,M.white,G.interior,true);
@@ -695,8 +697,8 @@ label('Master bedroom',4,2,24.5,1,false,'12\'-2" × 15\'-9"'); lay('cur'); label
 label('Master bedroom',6.5,2.6,25.4,1,false,'12\'-2" × 9\'-1"'); lay('a'); label('Walk-in closet',5,2,20.9,1,false,'12\'-2" × 6\'-3"'); lay('a');
 label('Master bedroom',3.6,2.6,24.6,1,false,'12\'-2" × 10\'-2"'); lay('b'); label('Dressing room',5,2,20.6,1,false,'12\'-2" × 5\'-7"'); lay('b');
 label('Master bedroom',6.5,2.6,26.2,1,false,'12\'-2" × 10\'-2"'); lay('e'); label('Dressing room',5,2,30.6,1,false,'12\'-2" × 5\'-7"'); lay('e');
-label('Alcove',14.1,2,23,1,false,'2\'-3" × 4\'-6"');
-label('Master bedroom',6.5,2.6,25.6,1,false,'12\'-2" × 9\'-1"'); lay('c'); label('Walk-in closet',5,2,30.2,1,false,'12\'-2" × 6\'-3"'); lay('c');
+label('Alcove',14.5,2,23,1,false,'3\'-0" × 4\'-3"'); lay('a,b,d,e,cur');
+label('Master bedroom',3.6,2.6,25.4,1,false,'12\'-2" × 9\'-4"'); lay('c'); label('Dressing room',5,2,20.9,1,false,'12\'-2" × 6\'-5"'); lay('c');
 label('Master bedroom',6.5,2.6,24.9,1,false,'12\'-2" × 10\'-2"'); lay('d'); label('Dressing room',5,2,20.6,1,false,'12\'-2" × 5\'-7"'); lay('d');
 label('Bedroom',27.2,2,27.5,1,false,'12\'-2½" × ~12\'-0"'); label('Bath',18.7,2,21,1,false,'5\'-0" × 7\'-8", 4\'-4" wide at the door'); label('Bath',16.2,2,30,1,false,'7\'-8" × 7\'-8"');
 label('Loft',9.5,LOFT+1.5,12,2,false,'~20\'-3" × 14\'-0"'); label('Office',18,LOFT+1.5,27,2,false,'~10\'-2" × 13\'-10"'); label('Attic',28.3,LOFT+1,27,2,false,'under 5\'-0" headroom'); label('Closet / Storage',9.3,LOFT+1,3.4,2); label('Porch',36.2,.5,12,0,false,'~5\' × 14\''); label('Existing garage',-34.5,11.5,6.9,0,false,'20\'-10" wide');
@@ -735,7 +737,7 @@ function dim(group,a,b,off,text,cond){
    the south bath, the passage from the dining area, and the private garden */
 var veil=new THREE.Group(); scene.add(veil);
 (function(){ var vm=new THREE.MeshBasicMaterial({color:0x9a9993,transparent:true,opacity:.82,depthWrite:false});
-  [[-.3,BW+.3,-.3,15.7],[-.3,12.8,15.7,17.4],[16.2,BW+.3,15.7,20.6],[15.45,BW+.3,20.6,25.47],[20.9,BW+.3,25.47,BD+.3]].forEach(function(r){
+  [[-.3,BW+.3,-.3,15.7],[-.3,12.8,15.7,17.4],[16.2,BW+.3,15.7,25.47],[20.9,BW+.3,25.47,BD+.3]].forEach(function(r){
     var m=new THREE.Mesh(new THREE.BoxGeometry(r[1]-r[0],8.5,r[3]-r[2]),vm); m.position.set((r[0]+r[1])/2,4.1,(r[2]+r[3])/2); m.renderOrder=5; veil.add(m); }); })();
 /* master bedroom measurements, by layout: lines on the floor (or on the bed), each labelled with its length read from the model */
 var bdims={g:new THREE.Group(),by:{}}; scene.add(bdims.g);
@@ -752,12 +754,13 @@ function bdim(keys,x1,n1,x2,n2,y,text){
   function v(k,x,n1,n2,y,t){ bdim(k,x,n1,x,n2,y||F,t); }
   function chain(k,x,ns){ for(var i=1;i<ns.length;i++) v(k,x,ns[i-1],ns[i]); }
   /* the alcove, and its opening on the bedroom's east wall */
-  h('a,b,c,d,e,cur',13,15.25,22.2); v('a,b,c,d,e,cur',14.7,20.8,25.27,F,'4\'-6"');
-  v('a',12.25,20.85,25.25); v('b',12.25,20.85,23.6); v('c,d,e',12.25,21,25.1); v('cur',12.25,20.9,23.6);
+  h('a,b,d,e,cur',13,16,22.2); v('a,b,d,e,cur',15.2,21.05,25.27);
+  v('a',12.25,21.1,25.25); v('b,cur',12.25,21.1,23.77); v('d,e',12.25,21.15,25.1);
   /* beds with the headboard on the south wall (A, C), the north wall (D, E) and the east wall (B, F): size, and the space on each side and at the foot */
   h('a,d',3.33,9.67,29.6,B2); v('a,d',8.9,26.67,I,B2,'6\'-8"'); h('a,d',T,3.33,29.6); h('a,d',9.67,E,29.6);
-  h('c,e',2.2,8.53,21.4,B2); v('c,e',7.8,17.6,24.27,B2,'6\'-8"'); h('c,e',T,2.2,22.4); h('c,e',8.53,E,22.4);
-  v('b,cur',9.2,25.33,31.67,B2); h('b,cur',5.93,E,26.9,B2,'6\'-8"'); h('b,cur',T,5.86,28.5); v('b,cur',8,31.67,I);
+  h('e',2.2,8.53,21.4,B2); v('e',7.8,17.6,24.27,B2,'6\'-8"'); h('e',T,2.2,22.4); h('e',8.53,E,22.4);
+  v('b,cur',9.2,25.33,31.67,B2); h('b,cur',5.93,E,26.9,B2,'6\'-8"'); h('b,c,cur',T,5.86,28.8); v('b,cur',8,31.67,I);
+  v('c',9.2,25.5,31.84,B2); h('c',5.93,E,27.2,B2,'6\'-8"'); v('c',12.25,21.1,23.77);
   /* A */
   h('a',T,E,25.4); v('a',11.95,24.25,I); v('a',4.5,24.25,26.6); chain('a',10,[17.6,19.6,22.35,23.85]); v('a',12.1,17.6,23.85); h('a',T,9.6,20.3); h('a',9.6,E,17.9);
   /* B */
@@ -765,7 +768,7 @@ function bdim(keys,x1,n1,x2,n2,y,text){
   /* C */
   h('d',T,E,24.4); v('d',11.95,23.2,I); v('d',4.5,23.2,26.6); chain('d',10,[17.6,19.6,22.1,23.2]); v('d',12.1,17.6,23.2); h('d',T,9.6,20.3); h('d',9.6,E,17.9);
   /* D */
-  h('c',T,E,25.6); v('c',11.6,17.6,26.69); v('c',3.5,24.34,26.69); chain('c',10,[27.09,28.59,31.34,I]); v('c',12.1,27.09,I); h('c',T,9.6,28.9); h('c',T,E,31); h('c',9.6,E,26.9);
+  h('c',T,E,24.5); v('c',1.2,24,I); chain('c',10.6,[17.6,19.6,23.8]); v('c',2.2,19.6,22.9); v('c',2.9,22.9,24); h('c',T,9.6,20.3); h('c',9.6,E,17.9); h('c',T,3.45,23.5); h('c',3.45,9.6,23.45,8.06);
   /* E */
   h('e',T,E,26.4); v('e',11.6,17.6,27.74); v('e',3.5,24.34,27.74); chain('e',10,[27.74,28.84,31.34,I]); v('e',12.1,27.74,I); h('e',T,9.6,29.1); h('e',T,E,31); h('e',9.6,E,27.2);
   /* F */
@@ -786,7 +789,7 @@ var ROOMS={
   kitchen:{p:[12.5,5.3,13.5],yaw:-1.0},
   bedw:{p:[6.5,3.8,30.2],yaw:0},   /* seated at the centre of the bed, looking toward its foot */
   closet:{p:[11.6,5.3,20.98],yaw:-1.57},
-  bath:{p:[14.6,5.3,25.9],yaw:2.9},
+  bath:{p:[14.8,5.3,25.9],yaw:2.9},
   doors:{p:[-9,GR+5.3,26.4],yaw:1.5708,out:true},   /* standing in the private garden, looking back at the bedroom French doors */
   alcove:{p:[10.2,5.3,22.9],yaw:1.57},
   bede:{p:[31,5.3,31.5],yaw:-.75},
@@ -798,29 +801,29 @@ var ROOMS={
   loftpatio:{p:[-1.5,8.7+5.3,18.6],yaw:-.75,out:true}
 };
 /* cameras that differ by layout: [x, n, yaw, eye height if not 5'-4"] */
-var ROOMV={doors:{a:[-9,28.8,1.5708,3.8],b:[-9,28.2,1.5708,3.8],c:[-9,23.6,1.5708,3.8],e:[-9,24.7,1.5708,3.8]}, closet:{cur:[10.6,22.6,-.9],b:[11.6,20.85,-1.57],c:[11.6,29.97,-1.57],d:[11.6,20.85,-1.57],e:[11.6,30.09,-1.57]},
-  bedw:{c:[5.37,20.8,3.1416,3.8],e:[5.37,20.8,3.1416,3.8],cur:[9.5,28.5,-1.5708,3.8],b:[9.5,28.5,-1.5708,3.8]}, bath:{c:[13.6,29.9,1.3],e:[13.6,29.9,1.3],cur:[13.5,26,2.45,5.3,-.42]}, alcove:{c:[7.6,25.6,1.15],e:[7.6,25.6,1.15],cur:[5,22.6,1.57]}};
+var ROOMV={doors:{a:[-9,28.8,1.5708,3.8],b:[-9,28.2,1.5708,3.8],c:[-9,28.67,1.5708,3.8],e:[-9,24.7,1.5708,3.8]}, closet:{cur:[10.6,22.6,-.9],b:[11.6,20.85,-1.57],c:[1.6,21.25,1.5708],d:[11.6,20.85,-1.57],e:[11.6,30.09,-1.57]},
+  bedw:{c:[9.5,28.67,-1.5708,3.8],e:[5.37,20.8,3.1416,3.8],cur:[9.5,28.5,-1.5708,3.8],b:[9.5,28.5,-1.5708,3.8]}, bath:{c:[14.4,24.3,2.75],e:[13.6,29.9,1.3],cur:[13.5,26,2.45,5.3,-.42]}, alcove:{c:[10,22.4,1.5708],e:[7.6,25.6,1.15],cur:[5,22.6,1.57]}};
 var el={open:document.getElementById('c-open'),labels:document.getElementById('c-labels'),dims:document.getElementById('c-dims'),
   cut:document.getElementById('cut'),cutv:document.getElementById('cutv'),tape:document.getElementById('b-tape'),tapeClear:document.getElementById('b-tapeclear'),hint:document.getElementById('hint'),pad:document.getElementById('pad')};
 function ftin(h){ var f=Math.floor(h), i=Math.round((h-f)*12); if(i===12){f++;i=0;} return f+"'-"+i+'"'; }
 var LAYINFO={
   a:{c:['Closet 6\'-3" deep','2\'-0" hanging on the north wall, 9\'-2" long','2\'-9" aisle','1\'-6" shelving on the bedroom side, 9\'-2" long'],
-     o:['Alcove opening 4\'-5" wide','2\'-4" between bed foot and the closet wall']},
+     o:['Alcove 3\'-0" wide, opening 4\'-2" wide','Doors to the bedroom and bath 2\'-8" wide','2\'-4" between bed foot and the closet wall']},
   b:{c:['Closet 5\'-7" deep','2\'-0" hanging on the north wall, 9\'-2" long','3\'-2" aisle, 1\'-10" at the desk','Wall on the bedroom side, 7\'-2" long, with a desk 5\'-0" long and 1\'-4" deep'],
-     o:['Alcove opening 2\'-9" wide','5\'-5" between bed foot and the doors']},
+     o:['Alcove 3\'-0" wide, opening 2\'-8" wide','Doors to the bedroom and bath 2\'-8" wide','5\'-5" between bed foot and the doors']},
   d:{c:['Closet 5\'-7" deep','2\'-0" hanging on the north wall, 9\'-2" long','2\'-6" aisle','1\'-1" shelving on the bedroom side, 9\'-2" long'],
-     o:['Alcove archway 4\'-1" wide','3\'-5" between bed foot and the closet wall']},
-  c:{c:['Closet 6\'-3" deep','2\'-0" hanging on the south wall, 12\'-2" long','2\'-9" aisle','1\'-6" shelving on the bedroom side, 9\'-2" long'],
-     o:['Alcove archway 4\'-1" wide','2\'-4" between bed foot and the closet wall']},
+     o:['Alcove 3\'-0" wide, archway 3\'-11" wide','Doors to the bedroom and bath 2\'-8" wide','3\'-5" between bed foot and the closet wall']},
+  c:{c:['Closet 6\'-5" deep','2\'-0" hanging on the north wall, 9\'-2" long','3\'-4" aisle','1\'-1" shelving on the bedroom side, 6\'-2" long','3\'-0" opening to the bedroom at the west end'],
+     o:['No alcove: the bath door, 2\'-8" wide, opens off the east end of the closet','Door to the bedroom 2\'-8" wide','5\'-5" between bed foot and the doors']},
   e:{c:['Closet 5\'-7" deep','2\'-0" hanging on the south wall, 12\'-2" long','2\'-6" aisle','1\'-1" shelving on the bedroom side, 9\'-2" long'],
-     o:['Alcove archway 4\'-1" wide','3\'-5" between bed foot and the closet wall']},
+     o:['Alcove 3\'-0" wide, archway 3\'-11" wide','Doors to the bedroom and bath 2\'-8" wide','3\'-5" between bed foot and the closet wall']},
   cur:{c:['Closet 3\'-6" deep and about 8\'-5" long'],
-     o:['Alcove archway 2\'-8" wide','5\'-5" between bed foot and the doors']}};
+     o:['Alcove 3\'-0" wide, archway 2\'-8" wide','Doors to the bedroom and bath 2\'-8" wide','5\'-5" between bed foot and the doors']}};
 var LAYDESC={
   a:'This design includes a large walk-in closet with one side 2 feet deep and the other 1.5 feet deep. The entrance to the bathroom is an alcove where you can hang towels and potentially have a laundry bin.',
   b:'This design includes a vanity area potentially, or this could be more storage and closet space, or a combination. This vanity area could also be integrated into other designs, but I wanted to show that option. This design most notably has the bed facing the glass doors, so when those curtains open, you will see straight to the backyard.',
   d:'This option includes a walk-in closet with one side for hanging and one side for storage. And because of the depth, there would be room for an electric fireplace and some nooks on the side that faces the bed. In this version, the bed is facing the wall, so you also have the possibility of a television or projector.',
-  c:'This is similar to A in that you have a full walk-in closet. The predominant difference is the walk-in closet is connected to the bathroom. This gives the potential for Evan, after outdoor showering, to walk through straight to the bathroom without tracking a lot of water throughout the room, and dressing and bed preparation to not wake a partner.',
+  c:'This design pairs the bed facing the glass doors with a walk-in closet that has one side for hanging and one side for storage. You come in through the closet and step into the bedroom at its west end, so the sleeping area feels more tucked away. The bathroom door is at the far end of the closet, so there is no alcove in this one and the bed sits centred with a table on each side.',
   e:'This design has the walk-in closet on the south wall connected to the bathroom, but with a smaller storage area in case you would like an electric fireplace or television on the other side of the wall and more space in the sleeping area.',
   cur:'This option includes a large reach-in closet and has the least amount of built-in storage, but the largest bedroom area. There would be room for additional furniture, such as a chair for indoor reading.'};
 var layShown=null;
@@ -867,13 +870,13 @@ function setRoom(name){
 /* ---------- walk-through: a played walk through the chosen layout. Each stop is [x, n, look-at x, look-at n, pause in seconds, eye height];
    stops with no look-at are just points on the way, walked facing forward. The bedroom doors are opened for it. ---------- */
 var PY=GR+1+5.3;   /* eye height standing on the bedroom patio */
-function bathLeg(){ return [[14.15,24.8],[14.15,26.7,17.5,30.5,2.2],[14.15,24.8]]; }
+function bathLeg(){ return [[14.5,24.8],[14.5,26.7,17.5,30.5,2.2],[14.5,24.8]]; }
 var TOURS={
   a:[[11.2,25.4,6.5,30,2],[11,23],[11,21],[7,21,2,21,2],[11,21],[11.4,23],[13.8,23,14.15,26,1.6]].concat(bathLeg(),[[13.8,23.4],[11.3,23.5],[11.2,25.4],[2,25.4],[1.8,28.8],[-2.2,28.8,-14,28.8,2.5,PY],[-3,28.8,6.5,30,3,PY]]),
   b:[[3,24.6,9.5,28.5,2],[8.8,24.2],[8.8,20.9,3,20.7,2],[11.3,22.2],[13.9,22.2,14.15,26,1.6]].concat(bathLeg(),[[13.9,22.2],[10.5,22.4],[8.8,24.2],[3,24.4],[3,28.2],[-2.2,28.2,-14,28.2,2.5,PY],[-3,28.2,9,28.5,3,PY]]),
   d:[[11.2,24.6,6.5,30,2],[11,22.8],[11,20.85],[7,20.85,2,20.85,2],[11,20.85],[11.4,23],[13.8,23,14.15,26,1.6]].concat(bathLeg(),[[13.8,23.2],[11.3,23.6],[11,24.8],[2,24.8],[2,26.4],[-2.2,26.4,-14,26.4,2.5,PY],[-3,26.4,6.5,30,3,PY]]),
   cur:[[3,24,9.5,28.5,2],[5,23.3,4.7,18,2],[10.5,22.2],[13.9,22.2,14.15,26,1.6]].concat(bathLeg(),[[13.9,22.2],[10.5,22.4],[3,24],[2.5,26.4],[-2.2,26.4,-14,26.4,2.5,PY],[-3,26.4,9,28.5,3,PY]]),
-  c:[[10.8,25.6,5.4,20.5,2],[11.3,23.2],[13.6,23.2,14.2,21,1.6],[11.3,23.2],[11,26],[11,29.97],[6,29.97,2,29.97,2],[11,29.97],[14.2,29.97,18,30.6,2.2],[11,29.97],[11,26],[9.5,25.6],[1.4,25.3],[-2.2,25.3,-14,24,2.5,PY],[-3,24.5,5.4,21,3,PY]],
+  c:[[3,25.2,9.5,28.67,2],[2,24.8],[2,21.25],[7.5,21.25,5,18.5,2],[11,21.6],[11.3,22.4],[14.3,22.4,14.5,26,1.6],[14.5,24.6],[14.5,26.8,17.5,30.5,2.2],[14.5,24.6],[14.3,22.4],[11,22],[2,21.25],[2,25],[3,28.67],[-2.2,28.67,-14,28.67,2.5,PY],[-3,28.67,9,28.67,3,PY]],
   e:[[10.8,26.3,5.4,20.5,2],[11.3,23.2],[13.6,23.2,14.2,21,1.6],[11.3,23.2],[11,27],[11,30.1],[6,30.1,2,30.1,2],[11,30.1],[14.2,30.1,18,30.6,2.2],[11,30.1],[11,27],[9.5,26.2],[1.4,26],[-2.2,26,-14,25,2.5,PY],[-3,25,5.4,21,3,PY]]
 };
 var tour=null, tourBtn=document.getElementById('b-tour');
