@@ -622,7 +622,7 @@ $("#main").addEventListener("click",e=>{
         const d=parseDue(due);
         if(d!==null&&d!==sod()){ patch.today=false; msg="Saved · moved off Today" }
       }
-      if(r){ const ms=new Date(r).getTime(); if(!isNaN(ms)&&ms!==t.remindAt){ patch.remindAt=ms; patch.reminded=false; msg=ms<Date.now()?"Saved. That time has passed":"Reminder set" } }
+      if(r){ const ms=new Date(r).getTime(); if(!isNaN(ms)&&ms!==t.remindAt){ patch.remindAt=ms; patch.reminded=false; msg=ms<Date.now()?"Saved. That time has passed":verified?"Reminder set":"Saved. Confirm your email in Settings to get reminders" } }
       openId=null; proposal=null;
       write(()=>ref.update(patch),msg);
       break;
@@ -1033,8 +1033,37 @@ function renderSet(){
     <div class="chips"><button type="button" class="chip" data-s="preset" data-p="all">Every day</button><button type="button" class="chip" data-s="preset" data-p="week">Weekdays</button><button type="button" class="chip" data-s="preset" data-p="none">Never</button></div>
     <div id="dayRows" style="margin-top:8px">${dayRows}</div>
     <p class="fine">Tick the days you want it and pick a time for each. No days ticked means no email.</p>
-    <p class="fine">Emails go to ${esc(profile.email||"your sign-in address")}. Coach me, the briefing and sorting send your task text to Google's Gemini AI.</p>
+    <div id="vBox"></div>
+    <p class="fine">Coach me, the briefing and sorting send your task text to Google's Gemini AI.</p>
     <div class="chips"><button type="button" class="btn small" data-s="save">Save</button><button type="button" class="chip" data-s="close">Close</button><button type="button" class="chip" data-s="pin">Change my PIN</button><button type="button" class="chip" data-s="out">Sign out</button></div>`;
+  renderVerify();
+}
+/* Emails (the list email and reminders) only go out once the address is confirmed with a one-time code. */
+let myEmail="", verified=true, vState={sent:false,busy:false,msg:""};
+function renderVerify(){
+  const el=$("#vBox"); if(!el) return;
+  if(verified){ el.innerHTML=`<p class="fine">Emails go to ${esc(myEmail)}.</p>`; return }
+  const dis=vState.busy?" disabled":"";
+  el.innerHTML=`<p class="fine" style="color:var(--ink)">Emails are off until you confirm ${esc(myEmail)}.</p>
+    ${vState.sent?`<div class="setrow"><input class="field" id="vCode" inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="Code from the email" aria-label="Code from the email"><button type="button" class="btn small" data-s="vok"${dis}>Confirm</button></div>
+      <p class="fine"><button type="button" class="linkbtn" data-s="vsend">Send a new code</button></p>`
+    :`<div class="chips"><button type="button" class="btn small" data-s="vsend"${dis}>Email me a code</button></div>`}
+    ${vState.msg?`<p class="fine" role="status">${esc(vState.msg)}</p>`:""}`;
+}
+async function verifySend(){
+  vState={sent:vState.sent,busy:true,msg:"Sending…"}; renderVerify();
+  let r; try{ r=await pinCall({action:"code",email:myEmail}) }catch(e){ r={ok:false,status:0} }
+  vState=r.ok?{sent:true,busy:false,msg:"Code sent. Check your email."}
+    :{sent:vState.sent||r.status===429,busy:false,msg:r.status===429?"A code was just sent. Check your email, or wait a minute.":"That didn't send. Try again in a moment."};
+  renderVerify(); if(vState.sent) $("#vCode")?.focus();
+}
+async function verifyCheck(){
+  const code=($("#vCode")?.value||"").replace(/\D/g,""); if(code.length<6){ vState.msg="Type the whole code from the email."; renderVerify(); return }
+  vState.busy=true; vState.msg="Checking…"; renderVerify();
+  let r; try{ r=await pinCall({action:"confirm",email:myEmail,code}) }catch(e){ r={ok:false} }
+  if(!r.ok){ vState={sent:true,busy:false,msg:"That code didn't work. Check it, or send a new one."}; renderVerify(); return }
+  if(r.access_token) await sb.auth.setSession({access_token:r.access_token,refresh_token:r.refresh_token}).catch(()=>{});
+  verified=true; vState={sent:false,busy:false,msg:""}; renderVerify(); toast("Email confirmed. Your emails are on");
 }
 async function saveProfile(patch,msg){
   const {error}=await sb.from("daybook_profiles").update(patch).eq("user_id",uid);
@@ -1054,6 +1083,8 @@ $("#setp").addEventListener("click",async e=>{
       const email_days={}; document.querySelectorAll("#dayRows [data-day]").forEach(c=>{ if(c.checked) email_days[c.dataset.day]=+document.querySelector(`#dayRows [data-hour="${c.dataset.day}"]`).value });
       if(await saveProfile({name,tz,email_days,morning_email:Object.keys(email_days).length>0},"Saved")){ setOpen=false; renderSet(); header() } break }
     case "pin": setOpen=false; renderSet(); changePin(); break;
+    case "vsend": verifySend(); break;
+    case "vok": verifyCheck(); break;
     case "out": await sb.auth.signOut(); location.reload(); break;
   }
 });
@@ -1064,7 +1095,7 @@ $("#setp").addEventListener("change",e=>{ if(e.target.matches("[data-day]")) syn
 /* ---------- sign in + start ---------- */
 /* Sign-in is an email plus a 4-digit PIN the person chose. First time, or after forgetting the PIN, they prove the
    email with a one-time emailed code and then choose a PIN. The PIN is checked on the server, which locks after 5 wrong tries. */
-let gate={step:"signin",email:"",msg:"",busy:false,change:false}, pendingSession=null;
+let gate={step:"signin",email:"",msg:"",busy:false,change:false}, pendingSession=null, justJoined=false;
 const PIN_FLAG="daybook-pin-set";
 const pinKnown=id=>{ try{ return localStorage.getItem(PIN_FLAG)===id }catch(e){ return false } };
 const pinMark=id=>{ try{ localStorage.setItem(PIN_FLAG,id) }catch(e){} };
@@ -1080,10 +1111,16 @@ function renderGate(){
       <label class="label" for="gEmail">Your email</label><input class="field" id="gEmail" type="email" inputmode="email" autocomplete="username" value="${esc(g.email)}" required>
       <label class="label" for="gPin">Your 4-digit PIN</label><input class="field pin" id="gPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
       <button class="btn" type="submit"${dis}>Sign in</button></form>${msg}
-      <p class="fine"><button type="button" class="linkbtn" data-g="go-email">New here, or forgot your PIN?</button></p>`;
+      <p class="fine"><button type="button" class="linkbtn" data-g="go-new">New here? Start your Daybook</button> · <button type="button" class="linkbtn" data-g="go-email">Forgot your PIN?</button></p>`;
+  else if(g.step==="new") el.innerHTML=`<form class="gform" data-g="new" autocomplete="on">
+      <label class="label" for="gEmail">Your email</label><input class="field" id="gEmail" type="email" inputmode="email" autocomplete="username" value="${esc(g.email)}" required>
+      <label class="label" for="gNew">Choose a 4-digit PIN</label><input class="field pin" id="gNew" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required>
+      <label class="label" for="gNew2">Type it again</label><input class="field pin" id="gNew2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required>
+      <button class="btn" type="submit"${dis}>Start my Daybook</button></form>${msg||`<p class="fine">Check your email is spelled right. It's how you reset your PIN, and where your list emails go.</p>`}
+      <p class="fine"><button type="button" class="linkbtn" data-g="go-signin">Back to sign in</button></p>`;
   else if(g.step==="email") el.innerHTML=`<form class="gform" data-g="email" autocomplete="on">
       <label class="label" for="gEmail">Your email</label><input class="field" id="gEmail" type="email" inputmode="email" autocomplete="email" value="${esc(g.email)}" required>
-      <button class="btn" type="submit"${dis}>Email me a code</button></form>${msg||`<p class="fine">We'll email you a code. Then you choose your PIN.</p>`}
+      <button class="btn" type="submit"${dis}>Email me a code</button></form>${msg||`<p class="fine">We'll email you a code. Then you choose a new PIN.</p>`}
       <p class="fine"><button type="button" class="linkbtn" data-g="go-signin">Back to sign in</button></p>`;
   else if(g.step==="code") el.innerHTML=`<form class="gform" data-g="code">
       <label class="label" for="gCode">The code we emailed to ${esc(g.email)}</label><input class="field pin" id="gCode" inputmode="numeric" pattern="[0-9]{6,10}" maxlength="10" autocomplete="one-time-code" required>
@@ -1097,18 +1134,19 @@ function renderGate(){
   const f=el.querySelector(g.step==="signin"&&g.email?"#gPin":"input"); if(f&&!g.busy) try{ f.focus({preventScroll:true}) }catch(e){}
 }
 const gateSet=patch=>{ Object.assign(gate,patch); renderGate() };
-async function sendCode(email){
+async function sendCode(email,note){
   gateSet({email,busy:true,msg:"Sending…"});
   let r; try{ r=await pinCall({action:"code",email}) }catch(err){ r={ok:false,status:0} }
   if(!r.ok) gateSet({busy:false,msg:r.status===429?"A code was just sent. Check your email, or wait a minute and try again.":r.status===400?"That doesn't look like an email address.":"That didn't send. Try again in a moment."});
-  else gateSet({step:"code",busy:false,msg:""});
+  else gateSet({step:"code",busy:false,msg:note||""});
 }
-function changePin(){ gate={step:"pin",email:profile.email||"",msg:"",busy:false,change:true}; $("#app").hidden=true; $("#gate").hidden=false; renderGate(); window.scrollTo(0,0) }
+function changePin(){ gate={step:"pin",email:myEmail,msg:"",busy:false,change:true}; $("#app").hidden=true; $("#gate").hidden=false; renderGate(); window.scrollTo(0,0) }
 $("#gateBody").addEventListener("click",e=>{
   const b=e.target.closest("button[data-g]"); if(!b) return;
   const email=($("#gEmail")?.value||gate.email).trim();
   switch(b.dataset.g){
     case "go-email": gateSet({step:"email",email,msg:""}); break;
+    case "go-new": gateSet({step:"new",email,msg:""}); break;
     case "go-signin": gateSet({step:"signin",msg:""}); break;
     case "resend": sendCode(gate.email); break;
     case "cancel-pin": $("#gate").hidden=true; $("#app").hidden=false; break;
@@ -1132,10 +1170,26 @@ $("#gateBody").addEventListener("submit",async e=>{
       :"Couldn't sign in. Try again."});
   }
   else if(kind==="email"){ const email=$("#gEmail").value.trim(); if(email) sendCode(email) }
+  else if(kind==="new"){
+    const email=$("#gEmail").value.trim(), a=$("#gNew").value.trim(), b=$("#gNew2").value.trim();
+    if(!/^\d{4}$/.test(a)){ gateSet({email,msg:"Use exactly 4 digits for your PIN."}); return }
+    if(a!==b){ gateSet({email,msg:"Those two PINs didn't match. Try again."}); return }
+    gateSet({email,busy:true,msg:"Setting up…"});
+    let r; try{ r=await pinCall({action:"signup",email,pin:a}) }catch(err){ r={ok:false,status:0} }
+    if(r.ok&&r.access_token){
+      const {data,error}=await sb.auth.setSession({access_token:r.access_token,refresh_token:r.refresh_token});
+      if(error||!data.session){ gateSet({busy:false,msg:"Couldn't finish. Try signing in."}); return }
+      pinMark(data.session.user.id); gate.busy=false; justJoined=true; start(data.session); return;
+    }
+    if(r.error==="exists") gateSet({step:"signin",busy:false,msg:"That email already has a Daybook. Sign in, or reset your PIN below."});
+    else if(r.error==="confirm") sendCode(email,"That email has been used here before, so we emailed a code to confirm it's you.");
+    else gateSet({busy:false,msg:r.status===400?"That doesn't look like an email address.":r.status===429?"Too many new sign-ups right now. Try again later.":"Couldn't set that up. Try again."});
+  }
   else if(kind==="code"){
     const token=$("#gCode").value.replace(/\D/g,""); if(token.length<6){ gateSet({msg:"Type the whole code from the email."}); return }
     gateSet({busy:true,msg:"Checking…"});
-    const {data,error}=await sb.auth.verifyOtp({email:gate.email,token,type:"email"});
+    let r; try{ r=await pinCall({action:"confirm",email:gate.email,code:token}) }catch(err){ r={ok:false} }
+    const {data,error}=r.ok&&r.access_token?await sb.auth.setSession({access_token:r.access_token,refresh_token:r.refresh_token}):{data:{},error:true};
     if(error||!data.session){ gateSet({busy:false,msg:"That code didn't work. Check it, or send a new one."}); return }
     pendingSession=data.session; gateSet({step:"pin",busy:false,msg:"",change:false});
   }
@@ -1154,18 +1208,20 @@ $("#gateBody").addEventListener("submit",async e=>{
 });
 let started=false;
 async function start(session){
-  if(started) return; started=true; uid=session.user.id;
+  if(started) return; started=true; uid=session.user.id; myEmail=session.user.email||"";
   $("#gate").hidden=true; $("#app").hidden=false;
   try{
     let r=await sb.from("daybook_profiles").select("*").eq("user_id",uid).maybeSingle();
     if(r.error) throw r.error;
     if(!r.data){ const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles";
-      r=await sb.from("daybook_profiles").insert({user_id:uid,email:session.user.email,tz}).select("*").single(); if(r.error) throw r.error }
+      r=await sb.from("daybook_profiles").insert({user_id:uid,tz}).select("*").single(); if(r.error) throw r.error }
+    { const v=await sb.from("daybook_verified").select("user_id").eq("user_id",uid).maybeSingle(); verified=!!v.error||!!v.data }
     profile={...profile,...r.data};
     if(profile.cats&&Array.isArray(profile.cats.list)) setCats(profile.cats.list);
     header(); renderPick();
     col=makeCol(); await col.load();
     if(!profile.name){ setOpen=true; renderSet() }
+    if(justJoined&&!verified){ justJoined=false; toast("You're in. Confirm your email in Settings to turn on emails") }
   }catch(e){ $("#lede").textContent="Your lists couldn't load. Reload the page to try again." }
 }
 (async()=>{
