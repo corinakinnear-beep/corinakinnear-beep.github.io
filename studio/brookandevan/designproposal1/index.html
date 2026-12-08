@@ -156,6 +156,11 @@ td small{display:block;font-size:14.5px;color:var(--muted);margin-top:6px;max-wi
 .mockups figure{margin:0;width:100%}
 .mockups img{width:100%}
 .mockups figcaption{margin-top:10px}
+.mockups .stack{display:grid;gap:34px}
+.view{margin:64px 0 0}
+.view img{width:100%}
+.view figcaption{margin-top:10px}
+.view+.changes{margin-top:56px}
 .mockups .ref{margin-top:28px;max-width:260px}
 
 .jumps{display:flex;flex-wrap:wrap;gap:10px;margin:40px 0 0}
@@ -510,8 +515,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     </div>
     <div class="part">
       <h3>Focal point</h3>
-      <p>The tall wall above the archway, under the ceiling, is where the eye lands in the living room. It needs one focal point. Three choices are recommended, each mocked up below.</p>
+      <p>The tall wall above the archway, under the ceiling, is where the eye lands in the living room. It needs one focal point. Three choices are recommended, each shown below.</p>
     </div>
+    <figure class="view">
+      <img src="img/living-structure.jpg" alt="The living room looking toward the kitchen: a tall plaster wall above the archway, exposed rafters and two skylights, with nothing on the wall." width="1700" height="1428" loading="lazy">
+      <figcaption class="label">The structure on its own, with nothing added</figcaption>
+    </figure>
     <ul class="changes mockups">
       <li>
         <div>
@@ -524,20 +533,30 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
           </figure>
         </div>
         <figure>
-          <img src="img/living-choice-light.jpg" alt="Mock-up of the living room with a cluster of woven pendant lights hanging at different heights in front of the wall above the archway." width="1600" height="1345" loading="lazy">
-          <figcaption class="label">Mock-up, a cluster of woven pendants</figcaption>
+          <img src="img/living-choice-light.jpg" alt="The living room with four woven pendant lights hanging at different heights in front of the wall above the archway." width="1700" height="1428" loading="lazy">
+          <figcaption class="label">A cluster of woven pendants</figcaption>
         </figure>
       </li>
       <li>
         <div>
           <div class="label">Choice 2</div>
           <h3>A large piece of art</h3>
-          <p>One large piece on the wall above the archway.</p>
+          <p>One large piece on the wall above the archway. Three examples show how different kinds of art would sit there.</p>
         </div>
-        <figure>
-          <img src="img/living-choice-art.jpg" alt="Mock-up of the living room with one large artwork on the wall above the archway." width="1600" height="1345" loading="lazy">
-          <figcaption class="label">Mock-up, the artwork is a placeholder</figcaption>
-        </figure>
+        <div class="stack">
+          <figure>
+            <img src="img/living-choice-art-1.jpg" alt="The living room with a large grid of soft coloured spheres hung on the wall above the archway." width="1700" height="1428" loading="lazy">
+            <figcaption class="label">Art example 1</figcaption>
+          </figure>
+          <figure>
+            <img src="img/living-choice-art-2.jpg" alt="The living room with a large bold, colourful painting of two figures around a fire hung above the archway." width="1700" height="1428" loading="lazy">
+            <figcaption class="label">Art example 2</figcaption>
+          </figure>
+          <figure>
+            <img src="img/living-choice-art-3.jpg" alt="The living room with a large botanical textile hanging from branches above the archway." width="1700" height="1428" loading="lazy">
+            <figcaption class="label">Art example 3</figcaption>
+          </figure>
+        </div>
       </li>
       <li>
         <div>
@@ -550,12 +569,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
           </figure>
         </div>
         <figure>
-          <img src="img/living-choice-texture.jpg" alt="Mock-up of the living room with a soft limestone wash covering the whole wall around the archway from floor to ceiling." width="1600" height="1345" loading="lazy">
-          <figcaption class="label">Mock-up, a limestone wash from floor to ceiling</figcaption>
+          <img src="img/living-choice-texture.jpg" alt="The living room with a warm limestone wash over the whole wall around the archway, floor to ceiling." width="1700" height="1428" loading="lazy">
+          <figcaption class="label">A limestone wash from floor to ceiling</figcaption>
         </figure>
       </li>
     </ul>
-    <p class="note">These are quick mock-ups on the model view to compare the three ideas. They show the idea, not final selections.</p>
+    <p class="note">These images compare the three ideas. They show the idea, not final selections.</p>
   </section>
 
   <section data-page id="kitchen">
