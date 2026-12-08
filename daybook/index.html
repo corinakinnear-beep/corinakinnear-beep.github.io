@@ -47,8 +47,15 @@ h1{font:300 clamp(54px,10vw,100px)/.95 var(--fd);letter-spacing:-.01em;margin:64
   padding:6px 6px 6px 18px;display:flex;gap:8px;align-items:center;transition:border-color .2s}
 .dump:focus-within{border-color:var(--accent)}
 .dump.drop{border-color:var(--accent);background:var(--frame)}
-#shotRow{margin-top:10px}
-#shotMsg{color:var(--muted);font-size:14.5px}
+.btn.icon{padding:11px 12px;display:inline-grid;place-items:center}
+.btn.icon svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#shotMsg{color:var(--muted);font-size:14.5px;margin:10px 0 0}
+.qbtn{width:22px;height:22px;border-radius:50%;border:1px solid var(--muted);background:transparent;color:var(--muted);font:500 12px/1 var(--fb);cursor:pointer;padding:0;margin-left:2px}
+.qbtn:hover,.qbtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.pickin{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pickin .field{width:11em;padding:7px 10px;font-size:15px}
+.setup-h{font:300 clamp(30px,4.4vw,40px)/1.05 var(--fd);margin:6px 0 4px}
+.setup-s{display:block;margin-top:22px}
 .dump input{flex:1;min-width:0;border:0;background:transparent;font:400 17.5px/1.4 var(--fb);color:var(--ink);padding:13px 0;outline:none}
 .dump input::placeholder{color:var(--muted);opacity:.85}
 .btn{font:500 12px/1 var(--fb);letter-spacing:.11em;text-transform:uppercase;background:var(--ink);color:var(--surface);
@@ -202,6 +209,9 @@ a.chip{text-decoration:none}
         <button type="button" data-m="profile">Name and voice</button>
         <button type="button" data-m="pin">Change my PIN</button>
         <hr>
+        <button type="button" data-m="cats">Edit categories</button>
+        <button type="button" data-m="review">Sort through old tasks</button>
+        <hr>
         <button type="button" data-m="fb">Give feedback</button>
         <hr>
         <button type="button" data-m="out">Sign out</button>
@@ -209,6 +219,7 @@ a.chip{text-decoration:none}
   </header>
   <div id="panels">
     <div class="bp" id="setp" hidden></div>
+    <div class="bp" id="catp" hidden></div>
     <div class="bp" id="fbp" hidden><span class="label">Help shape this app</span>
       <p class="fbq">You're using an early version of Daybook, and you're one of the first people invited in.</p>
       <p class="hint" style="margin:0 0 14px">Your feedback really helps. Tell me what's confusing, what's missing, or what you'd love it to do.</p>
@@ -223,11 +234,14 @@ a.chip{text-decoration:none}
   <form class="dump" id="dump" autocomplete="off">
     <label for="newText" class="label" style="position:absolute;left:-9999px">New item</label>
     <input id="newText" placeholder="What just came to mind?" enterkeyhint="done">
+    <button type="button" class="btn icon" id="shotBtn" hidden aria-label="Add a screenshot" title="Add a screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></button>
     <button class="btn" type="submit">Add</button>
   </form>
   <div class="chips" id="pick" role="group" aria-label="Category for the new item"></div>
-  <div class="chips" id="shotRow" hidden><button type="button" class="chip" id="shotBtn">+ Screenshot</button><span id="shotMsg" role="status" aria-live="polite">Or paste or drop one into the box.</span>
-    <input type="file" id="shotFile" multiple hidden aria-label="Choose a screenshot"></div>
+  <div class="chips" id="pickEn" role="group" aria-label="Energy for the new item"></div>
+  <p class="fine" id="pickHelp" hidden>Daybook will try to sort each task and give it an energy level. You can also choose them yourself when you write a task, or change them later.</p>
+  <p id="shotMsg" role="status" aria-live="polite" hidden></p>
+  <input type="file" id="shotFile" multiple hidden aria-label="Choose a screenshot">
 
   <div class="tools">
     <div class="row"><button type="button" class="btn play" id="playBtn"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg><span id="playLbl">Play my briefing</span></button>
@@ -240,14 +254,11 @@ a.chip{text-decoration:none}
   <div id="review"></div>
   <div id="main"></div>
 
-  <div class="foot"><div class="chips" style="margin-top:0"><button type="button" class="chip" id="reviewBtn">Sort through old tasks</button><button type="button" class="chip" id="catBtn" aria-expanded="false">Edit categories</button></div>
-    <div class="bp" id="catp" hidden></div>
-</div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const DEFAULT_CATS=[["inbox","To sort"],["home","Home"],["errands","Errands & Buy"],["work","Work"],["projects","Projects"],["travel","Travel"],["people","People & Follow-ups"]];
+const DEFAULT_CATS=[["inbox","To sort"],["errands","Errands"],["projects","Projects"],["people","People & Follow Ups"]];
 const CAT_HINT={home:"house, car, guests, repairs, chores",errands:"shopping, appointments, bills, taxes, banking, paperwork",work:"job tasks, clients, deadlines",projects:"personal and creative projects",travel:"trips, flights, packing, bookings",people:"replying, calling or thanking someone"};
 let CATS=DEFAULT_CATS.map(c=>c.slice()), CATNAME=Object.fromEntries(CATS), catEdit=false;
 const catsRef={set:async d=>{ const {error}=await sb.from("daybook_profiles").update({cats:d}).eq("user_id",uid); if(error) throw error; profile.cats=d }};
@@ -325,12 +336,32 @@ function header(){
   $("#dateline").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
   $("#greet").textContent=hi();
 }
+let chosenEnergy=null, pickAdding=false;
 function renderPick(){
   $("#pick").innerHTML='<span class="label">Put it in</span>'+CATS.map(([k,n])=>
-    `<button type="button" class="chip" data-pick="${k}" aria-pressed="${k===chosen}">${n}</button>`).join("");
+    `<button type="button" class="chip" data-pick="${esc(k)}" aria-pressed="${k===chosen}">${esc(n)}</button>`).join("")
+    +(pickAdding?`<span class="pickin"><input class="field" id="pickNew" placeholder="New category" maxlength="40" aria-label="New category name"><button type="button" class="chip" data-pickadd="ok">Add</button><button type="button" class="chip" data-pickadd="no">Cancel</button></span>`
+      :`<button type="button" class="chip" data-pickadd="open">+ Add category</button>`);
+  $("#pickEn").innerHTML='<span class="label">Energy</span>'+EN.map(([k,n])=>
+    `<button type="button" class="chip" data-pen="${k}" aria-pressed="${chosenEnergy===k}"><span class="dot e-${k}"></span>${n}</button>`).join("")
+    +`<button type="button" class="qbtn" id="helpBtn" aria-expanded="${!$("#pickHelp").hidden}" aria-controls="pickHelp" aria-label="How sorting and energy work">?</button>`;
 }
+async function pickAddCat(){
+  const n=($("#pickNew")?.value||"").trim().slice(0,40); if(!n){ toast("Type a name first"); return }
+  if(CATS.length>=12){ toast("That's the most categories for now"); return }
+  const have=CATS.find(c=>c[1].toLowerCase()===n.toLowerCase());
+  if(have){ chosen=have[0]; pickAdding=false; renderPick(); return }
+  const k="c"+Date.now().toString(36);
+  if(await saveCats([...CATS,[k,n]],`${n} added`)){ chosen=k; pickAdding=false; renderPick(); $("#newText").focus() }
+}
+$("#pickEn").addEventListener("click",e=>{
+  if(e.target.closest("#helpBtn")){ const h=$("#pickHelp"); h.hidden=!h.hidden; renderPick(); return }
+  const b=e.target.closest("[data-pen]"); if(!b) return;
+  chosenEnergy=chosenEnergy===b.dataset.pen?null:b.dataset.pen; renderPick(); $("#newText").focus();
+});
+document.addEventListener("keydown",e=>{ if(e.target.id==="pickNew"){ if(e.key==="Enter"){ e.preventDefault(); pickAddCat() } else if(e.key==="Escape"){ pickAdding=false; renderPick() } } });
 function renderFilter(){
-  $("#efilter").innerHTML=`<span class="label">Energy</span><button type="button" class="chip" data-ef="all" aria-pressed="${efilter==="all"}">All</button>`+
+  $("#efilter").innerHTML=`<span class="label">Show</span><button type="button" class="chip" data-ef="all" aria-pressed="${efilter==="all"}">All</button>`+
     EN.map(([k,n])=>`<button type="button" class="chip" data-ef="${k}" aria-pressed="${efilter===k}"><span class="dot e-${k}"></span>${n}</button>`).join("");
 }
 
@@ -478,17 +509,17 @@ function render(){
 $("#dump").addEventListener("submit",e=>{
   e.preventDefault();
   const inp=$("#newText"); const text=inp.value.trim(); if(!text) return;
-  const cat=chosen;
-  inp.value=""; chosen="inbox"; renderPick();
+  const cat=chosen, en=chosenEnergy;
+  inp.value=""; chosen="inbox"; chosenEnergy=null; renderPick();
   if(!col||readOnly){toast("Sign in first");return}
   (async()=>{
     let ref;
-    try{ ref=await col.add({text,cat,done:false,doneAt:null,today:false,pri:"soon",createdAt:Date.now(),src:"page"}) }
+    try{ ref=await col.add({text,cat,done:false,doneAt:null,today:false,pri:"soon",createdAt:Date.now(),src:"page",...(en?{energy:en}:{})}) }
     catch(e){ toast(e&&e.code==="quota_exceeded"?"List is full. Clear some finished items":"Couldn't save. Try again"); return }
     toast(cat==="inbox"?"Added · sorting…":`Added to ${CATNAME[cat]}`);
     const r=await autoSort(text);
     if(!r) { if(cat==="inbox") toast("Added to To sort"); return }
-    const patch={}; if(cat==="inbox"&&r.cat&&r.cat!=="inbox") patch.cat=r.cat; if(r.energy) patch.energy=r.energy;
+    const patch={}; if(cat==="inbox"&&r.cat&&r.cat!=="inbox") patch.cat=r.cat; if(r.energy&&!en) patch.energy=r.energy;
     if(Object.keys(patch).length){ try{ await ref.update(patch); if(patch.cat) toast(`Filed in ${CATNAME[patch.cat]}`) }catch(e){} }
   })();
 });
@@ -505,17 +536,20 @@ Reply with JSON only: {"cat":"<one key>","energy":"light|med|heavy"}. Use "inbox
     return {cat:(c==="inbox"||CATNAME[c])?c:null, energy:ENNAME[en]?en:null};
   }catch(e){ return null }
 }
-$("#pick").addEventListener("click",e=>{const b=e.target.closest("[data-pick]");if(!b)return;chosen=b.dataset.pick;renderPick();$("#newText").focus()});
+$("#pick").addEventListener("click",e=>{
+  const a=e.target.closest("[data-pickadd]");
+  if(a){ if(a.dataset.pickadd==="ok"){ pickAddCat(); return } pickAdding=a.dataset.pickadd==="open"; renderPick(); if(pickAdding) $("#pickNew")?.focus(); return }
+  const b=e.target.closest("[data-pick]");if(!b)return;chosen=b.dataset.pick;renderPick();$("#newText").focus()});
 $("#efilter").addEventListener("click",e=>{const b=e.target.closest("[data-ef]");if(!b)return;efilter=b.dataset.ef;try{localStorage.setItem("ef",efilter)}catch(e){};renderFilter();render()});
 
 /* ---------- screenshots: drop, paste or pick an image; the app reads it into sorted tasks ---------- */
 let shotLimits=null, shotBusy=false;
-const SHOT_IDLE="Or paste or drop one into the box.";
-const shotMsg=m=>{ $("#shotMsg").textContent=m };
+const SHOT_IDLE="";
+const shotMsg=m=>{ const el=$("#shotMsg"); el.textContent=m; el.hidden=!m };
 (async()=>{
   const sample=await getSample(); if(!sample||!sample.limits) return;
   const l=await sample.limits().catch(()=>null); if(!l||!l.images) return;
-  shotLimits=l.images; $("#shotRow").hidden=false;
+  shotLimits=l.images; $("#shotBtn").hidden=false;
   $("#shotFile").accept=l.images.mediaTypes.join(",");
   $("#newText").placeholder="What just came to mind? Or drop a screenshot";
 })();
@@ -535,7 +569,7 @@ async function addShots(list){
   if(!shotLimits){ toast("Screenshots aren't available in this view"); return }
   if(shotBusy){ toast("Still reading the last one"); return }
   shotBusy=true; $("#shotBtn").disabled=true;
-  const cat=chosen; let added=0, failed=null;
+  const cat=chosen, en=chosenEnergy; let added=0, failed=null;
   try{
     const sample=await getSample();
     const use=files.slice(0,shotLimits.maxCount||1);
@@ -560,14 +594,14 @@ Reply with JSON only: {"items":[{"text":"","cat":"","energy":"","due":"","note":
     for(const [i,x] of items.entries()){
       const c=cat!=="inbox"?cat:(CATNAME[x.cat]?x.cat:"inbox");
       const doc={text:x.text.trim().slice(0,200),cat:c,done:false,doneAt:null,today:false,pri:"soon",createdAt:now+i,src:"shot"};
-      if(ENNAME[x.energy]) doc.energy=x.energy;
+      if(en||ENNAME[x.energy]) doc.energy=en||x.energy;
       if(typeof x.due==="string"&&x.due.trim()) doc.due=x.due.trim().slice(0,60);
       if(typeof x.note==="string"&&x.note.trim()) doc.note=x.note.trim().slice(0,400);
       await col.add(doc); added++;
     }
   }catch(e){ failed=e||{} }
   shotBusy=false; $("#shotBtn").disabled=false; shotMsg(SHOT_IDLE);
-  if(cat!=="inbox"){ chosen="inbox"; renderPick() }
+  if(cat!=="inbox"||en){ chosen="inbox"; chosenEnergy=null; renderPick() }
   if(added){ toast(failed?`Added ${added}, then saving stopped`:added===1?"Added 1 from your screenshot":`Added ${added} from your screenshot`); return }
   switch(failed&&failed.code){
     case "not_granted": toast("Sign in to read screenshots"); break;
@@ -704,7 +738,7 @@ function startReview(){
   $("#review").scrollIntoView({behavior:"smooth",block:"start"});
   return true;
 }
-$("#reviewBtn").addEventListener("click",startReview);
+
 
 /* ---------- feedback to the app's maker ---------- */
 $("#fbForm").addEventListener("submit",async e=>{
@@ -720,7 +754,7 @@ $("#fbForm").addEventListener("submit",async e=>{
 
 /* ---------- edit categories ---------- */
 function renderCats(){
-  const el=$("#catp"); $("#catBtn").setAttribute("aria-expanded",String(catEdit));
+  const el=$("#catp");
   if(!catEdit){ el.hidden=true; el.innerHTML=""; return }
   el.hidden=false;
   el.innerHTML=`<span class="label">Category names</span>`+CATS.filter(c=>c[0]!=="inbox").map(([k,n])=>{
@@ -730,7 +764,7 @@ function renderCats(){
       <div class="chips"><button type="button" class="btn small" data-c="save">Save names</button><button type="button" class="chip" data-c="close">Close</button></div>`;
 }
 const catInputs=()=>[["inbox","To sort"],...[...document.querySelectorAll("#catp [data-ck]")].map(i=>[i.dataset.ck,i.value.trim().slice(0,40)||CATNAME[i.dataset.ck]])];
-$("#catBtn").addEventListener("click",()=>{ catEdit=!catEdit; renderCats(); if(catEdit) $("#catp").scrollIntoView({behavior:"smooth",block:"nearest"}) });
+
 $("#catp").addEventListener("click",async e=>{
   const b=e.target.closest("[data-c]"); if(!b) return;
   const list=catInputs();
@@ -1074,6 +1108,19 @@ function makeCol(){
 }
 
 /* ---------- settings ---------- */
+/* First-time setup. Anything left alone gets a default: the name "friend", the first voice, three categories, an email every day at 7 am. */
+const SETUP_CATS=DEFAULT_CATS.filter(c=>c[0]!=="inbox");
+let setup={name:"",voice:"narrator",mail:"all",hour:7,cats:SETUP_CATS.map(([k,n])=>({k,n,on:true}))};
+const setupKeep=()=>{ setup.name=($("#setName")?.value||"").trim().slice(0,40); setup.hour=+($("#setupHour")?.value)||7 };
+async function setupFinish(useDefaults){
+  if(!useDefaults) setupKeep();
+  const d=useDefaults?{name:"",voice:profile.voice||"narrator",mail:"all",hour:7,cats:SETUP_CATS.map(([k,n])=>({k,n,on:true}))}:setup;
+  let cats=d.cats.filter(c=>c.on).map(c=>[c.k,c.n]); if(!cats.length) cats=SETUP_CATS.map(c=>c.slice());
+  const email_days={}; if(d.mail!=="none") for(const day of (d.mail==="week"?[1,2,3,4,5]:[0,1,2,3,4,5,6])) email_days[day]=d.hour;
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles";
+  if(!(await saveCats([["inbox","To sort"],...cats]))) return;
+  if(await saveProfile({name:d.name||"friend",voice:d.voice,tz,email_days,morning_email:Object.keys(email_days).length>0},"You're all set")){ setOpen=false; renderSet(); header(); $("#newText").focus() }
+}
 const DAY_ORDER=[1,2,3,4,5,6,0], DAY_NAME=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 /* which days the list email goes out, and the hour for each: {"1":7,"3":18}. Keys are 0 (Sunday) to 6. */
 function emailDays(){
@@ -1086,6 +1133,24 @@ function renderSet(){
   if(!setOpen){ el.hidden=true; el.innerHTML=""; return }
   el.hidden=false;
   const foot=`<div class="chips"><button type="button" class="btn small" data-s="save">Save</button><button type="button" class="chip" data-s="close">Close</button></div>`;
+  if(setOpen==="setup"){
+    const hourOpts=Array.from({length:18},(_,i)=>i+5).map(h=>`<option value="${h}"${setup.hour===h?" selected":""}>${h%12||12} ${h<12?"am":"pm"}</option>`).join("");
+    el.innerHTML=`<h2 class="setup-h">Set Up Your Daybook</h2>
+    <p class="fine">Choose what you like. Anything you skip is set for you, and you can change it all later from the Menu.</p>
+    <label class="label setup-s" for="setName">What should I call you?</label>
+    <div class="setrow"><input class="field" id="setName" value="${esc(setup.name)}" maxlength="40" placeholder="friend"></div>
+    <span class="label setup-s">Voice</span>
+    <div class="chips">${VOICES.map(([k,n,d])=>`<button type="button" class="chip" data-s="svoice" data-v="${k}" aria-pressed="${setup.voice===k}">${n} · ${d}</button>`).join("")}</div>
+    <span class="label setup-s">Email me my list</span>
+    <div class="chips">${[["all","Every day"],["week","Weekdays"],["none","Never"]].map(([k,n])=>`<button type="button" class="chip" data-s="smail" data-p="${k}" aria-pressed="${setup.mail===k}">${n}</button>`).join("")}
+      <select class="field" id="setupHour" aria-label="Email time" style="width:auto;padding:6px 10px"${setup.mail==="none"?" disabled":""}>${hourOpts}</select></div>
+    <div id="vBox"></div>
+    <span class="label setup-s">Categories</span>
+    <div class="chips">${setup.cats.map((c,i)=>`<button type="button" class="chip" data-s="scat" data-i="${i}" aria-pressed="${c.on}">${esc(c.n)}</button>`).join("")}
+      <span class="pickin"><input class="field" id="setupCat" placeholder="Name my own" maxlength="40" aria-label="Name my own category"><button type="button" class="chip" data-s="scatadd">Add</button></span></div>
+    <div class="chips" style="margin-top:24px"><button type="button" class="btn small" data-s="sdone">Start my Daybook</button><button type="button" class="chip" data-s="sskip">Skip for now</button></div>`;
+    renderVerify(); return;
+  }
   if(setOpen==="profile"){
     el.innerHTML=`<span class="label">Your name</span>
     <div class="setrow"><input class="field" id="setName" value="${esc(profile.name)}" maxlength="40" placeholder="What should I call you?" aria-label="Your name"></div>
@@ -1144,16 +1209,18 @@ $("#menuBtn").addEventListener("click",e=>{ e.stopPropagation(); menuShow($("#me
 document.addEventListener("click",e=>{ if(!$("#menu").hidden&&!e.target.closest("#menu")) menuShow(false) });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("#menu").hidden){ menuShow(false); $("#menuBtn").focus() } });
 function openPanel(which){
-  setOpen=(which==="email"||which==="profile")?which:false; renderSet();
+  setOpen=(which==="email"||which==="profile"||which==="setup")?which:false; renderSet();
   $("#fbp").hidden=which!=="fb";
-  const el=which==="fb"?$("#fbp"):$("#setp");
+  catEdit=which==="cats"; renderCats();
+  const el=which==="fb"?$("#fbp"):which==="cats"?$("#catp"):$("#setp");
   if(which){ el.scrollIntoView({behavior:"smooth",block:"nearest"}); (which==="fb"?$("#fbText"):el.querySelector("input,select,button"))?.focus({preventScroll:true}) }
 }
 $("#menu").addEventListener("click",async e=>{
   const b=e.target.closest("[data-m]"); if(!b) return;
   menuShow(false);
   switch(b.dataset.m){
-    case "email": case "profile": case "fb": openPanel(b.dataset.m); break;
+    case "email": case "profile": case "fb": case "cats": openPanel(b.dataset.m); break;
+    case "review": openPanel(null); startReview(); break;
     case "pin": openPanel(null); changePin(); break;
     case "out": await sb.auth.signOut(); location.reload(); break;
   }
@@ -1163,6 +1230,16 @@ $("#setp").addEventListener("click",async e=>{
   const b=e.target.closest("[data-s]"); if(!b) return;
   switch(b.dataset.s){
     case "close": setOpen=false; renderSet(); break;
+    case "svoice": setupKeep(); setup.voice=b.dataset.v; renderSet(); hush(); primeAudio(); { const keep=profile.voice; profile.voice=setup.voice; say("Hello. This is how I sound."); profile.voice=keep } break;
+    case "smail": setupKeep(); setup.mail=b.dataset.p; renderSet(); break;
+    case "scat": setupKeep(); setup.cats[+b.dataset.i].on=!setup.cats[+b.dataset.i].on; renderSet(); break;
+    case "scatadd": { const n=($("#setupCat")?.value||"").trim().slice(0,40); if(!n){ toast("Type a name first"); break }
+      setupKeep();
+      const have=setup.cats.find(c=>c.n.toLowerCase()===n.toLowerCase());
+      if(have) have.on=true; else if(setup.cats.length>=11){ toast("That's the most categories for now"); break } else setup.cats.push({k:"c"+Date.now().toString(36),n,on:true});
+      renderSet(); $("#setupCat")?.focus(); break }
+    case "sdone": b.disabled=true; await setupFinish(false); break;
+    case "sskip": b.disabled=true; await setupFinish(true); break;
     case "voice": if(await saveProfile({voice:b.dataset.v})){ renderSet(); hush(); primeAudio(); say("Hello"+(profile.name?", "+profile.name:"")+". This is how I sound.") } break;
     case "preset": { const on=d=>b.dataset.p==="all"||(b.dataset.p==="week"&&d>=1&&d<=5);
       document.querySelectorAll("#dayRows [data-day]").forEach(c=>{ c.checked=on(+c.dataset.day); syncDay(c) }); break }
@@ -1313,7 +1390,7 @@ async function start(session){
     if(profile.cats&&Array.isArray(profile.cats.list)) setCats(profile.cats.list);
     header(); renderPick();
     col=makeCol(); await col.load();
-    if(!profile.name){ setOpen="profile"; renderSet() }
+    if(!profile.name){ setup.voice=profile.voice||"narrator"; setOpen="setup"; renderSet() }
     if(justJoined&&!verified&&myEmail!==DEMO){ justJoined=false; toast("You're in. Open Menu, then Email schedule, to turn on emails") }
   }catch(e){ $("#lede").textContent="Your lists couldn't load. Reload the page to try again." }
 }
