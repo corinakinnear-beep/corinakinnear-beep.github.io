@@ -28,7 +28,7 @@ body{margin:0}
 body{background:var(--ground);color:var(--ink);font:400 16.5px/1.72 var(--fb);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   -webkit-font-smoothing:antialiased}
-.wrap{max-width:860px;margin:0 auto;padding-block:22px 110px}
+.wrap{max-width:720px;margin:0 auto;padding-block:18px 90px}
 .label{font:500 11.5px/1.4 var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .mast{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
 .mast b{color:var(--ink);font-weight:500}
@@ -39,18 +39,18 @@ body{background:var(--ground);color:var(--ink);font:400 16.5px/1.72 var(--fb);
 .menu hr{border:0;border-top:1px solid var(--line-2);margin:6px 0}
 #panels .bp{margin-top:22px}
 #fbp .fbq{margin-top:8px}
-h1{font:300 clamp(54px,10vw,100px)/.95 var(--fd);letter-spacing:-.01em;margin:64px 0 12px;text-wrap:balance}
-.lede{font:300 clamp(21px,2.4vw,27px)/1.35 var(--fd);color:var(--ink-2);margin:0;max-width:40ch}
+h1{font:300 clamp(40px,9vw,84px)/1 var(--fd);letter-spacing:-.01em;margin:30px 0 6px;text-wrap:balance}
+.lede{font:300 clamp(19px,2.2vw,24px)/1.35 var(--fd);color:var(--ink-2);margin:0;max-width:40ch}
 
 /* capture */
-.dump{margin-top:44px;background:var(--surface);border:1px solid var(--line);border-radius:2px;
+.dump{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:2px;
   padding:6px 6px 6px 18px;display:flex;gap:8px;align-items:center;transition:border-color .2s}
 .dump:focus-within{border-color:var(--accent)}
 .dump.drop{border-color:var(--accent);background:var(--frame)}
 .btn.icon{padding:11px 12px;display:inline-grid;place-items:center}
 .btn.icon svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #shotMsg{color:var(--muted);font-size:14.5px;margin:10px 0 0}
-.qbtn{width:22px;height:22px;border-radius:50%;border:1px solid var(--muted);background:transparent;color:var(--muted);font:500 12px/1 var(--fb);cursor:pointer;padding:0;margin-left:2px}
+.qbtn{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--muted);background:transparent;color:var(--muted);font:500 12px/1 var(--fb);cursor:pointer;padding:0;margin-left:2px}
 .qbtn:hover,.qbtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 .pickin{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pickin .field{width:11em;padding:7px 10px;font-size:15px}
@@ -82,8 +82,23 @@ h1{font:300 clamp(54px,10vw,100px)/.95 var(--fd);letter-spacing:-.01em;margin:64
 .chip.warn{color:#7A3B2E;border-color:#C9A79C}
 .chips .label{margin-right:4px}
 
+/* small dropdowns: the add options, the Show filter, a task's category */
+.opts{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:nowrap}
+.opts .label{flex:none;margin-right:2px}
+.opts .field{flex:1;min-width:0;padding:8px 10px;font-size:15px}
+.opts .sel{flex:1 1 0;width:0}
+.sel{min-width:0;max-width:100%;font:400 14.5px/1.3 var(--fb);color:var(--ink-2);background-color:var(--surface);border:1px solid var(--line);border-radius:2px;
+  padding:9px 30px 9px 11px;cursor:pointer;appearance:none;-webkit-appearance:none;text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23615F55' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;background-size:10px 6px}
+.sel:hover,.sel:focus{border-color:var(--accent);outline:none}
+.tools .opts{margin-top:0;flex:1 1 300px;min-width:0}
+.tools .row{flex-wrap:nowrap}
+.tools .row .btn{white-space:nowrap}
+#pickHelp{margin-top:8px}
+
 /* briefing + filter */
-.tools{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:space-between;margin-top:40px;padding-top:18px;border-top:1px solid var(--line)}
+.tools{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:space-between;margin-top:22px}
 .tools .chips{margin-top:0}
 .play{display:inline-flex;align-items:center;gap:10px}
 .play svg{width:11px;height:11px;fill:currentColor}
@@ -100,16 +115,16 @@ h1{font:300 clamp(54px,10vw,100px)/.95 var(--fd);letter-spacing:-.01em;margin:64
 .item>.dot{margin-top:10px;margin-left:-6px}
 
 /* sections */
-section{margin-top:76px}
-.sh{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-top:16px;border-top:1px solid var(--line)}
-h2{font:300 clamp(30px,4.4vw,40px)/1.05 var(--fd);margin:0;letter-spacing:-.005em}
+section{margin-top:40px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-top:12px;border-top:1px solid var(--line)}
+h2{font:300 clamp(25px,4vw,34px)/1.1 var(--fd);margin:0;letter-spacing:-.005em}
 .count{font-variant-numeric:tabular-nums;white-space:nowrap}
 .prog{height:2px;background:var(--line-2);margin-top:14px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--accent-2);transition:width .5s ease}
-.hint{color:var(--muted);margin:14px 0 0;max-width:56ch}
+.hint{color:var(--muted);margin:10px 0 0;max-width:56ch}
 .hint.small{font-size:14px;margin:2px 0 0}
-ul{list-style:none;margin:8px 0 0;padding:0}
-.item{display:flex;gap:16px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line-2)}
+ul{list-style:none;margin:4px 0 0;padding:0}
+.item{display:flex;gap:14px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line-2)}
 .check{flex:none;width:26px;height:26px;margin-top:1px;border:1.5px solid var(--muted);border-radius:50%;background:transparent;
   cursor:pointer;display:grid;place-items:center;padding:0;transition:background .25s,border-color .25s,transform .25s}
 .check:hover{border-color:var(--accent)}
@@ -134,7 +149,8 @@ ul{list-style:none;margin:8px 0 0;padding:0}
 .edit .chips + .chips{margin-top:12px}
 .edit>.label{display:block;margin-top:18px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.fields{display:grid;gap:6px;margin-bottom:6px}
+.fields{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-bottom:6px}
+.fields input[type=datetime-local]{min-width:0}
 .fields .label{margin-top:8px}
 .field{width:100%;font:400 16.5px/1.5 var(--fb);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:10px 12px;resize:vertical}
 .field:focus{outline:none;border-color:var(--accent)}
@@ -149,11 +165,11 @@ ul{list-style:none;margin:8px 0 0;padding:0}
 .prop{margin:8px 0 0;padding:0 0 0 18px;list-style:disc;color:var(--ink-2)}
 
 /* old-task review */
-.rev{margin-top:40px;background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:4px 18px 18px}
+.rev{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:4px 18px 18px}
 .rev .sh{border-top:0}
 .revtask{font:300 clamp(22px,3vw,27px)/1.3 var(--fd);margin:14px 0 4px;overflow-wrap:anywhere}
 
-details{margin-top:76px;border-top:1px solid var(--line);padding-top:16px}
+details{margin-top:40px;border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:16px}
 summary::-webkit-details-marker{display:none}
 summary h2::after{content:" +";color:var(--muted);font-size:.7em}
@@ -168,7 +184,7 @@ details[open] summary h2::after{content:" –"}
 .fbq{font:300 clamp(22px,3vw,27px)/1.3 var(--fd);margin:8px 0 14px;text-wrap:balance}
 .catrow{display:flex;gap:8px;align-items:center;margin-top:8px}
 .catrow .field{flex:1;min-width:0}
-@media (max-width:520px){ .btn{padding:15px 14px} }
+@media (max-width:520px){ .btn{padding:14px 13px} .tools .row{width:100%} .tools .row .btn{flex:1 1 0;min-width:0;justify-content:center;text-align:center;padding:14px 8px;letter-spacing:.08em} .tools .opts{flex-basis:100%} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .gate{max-width:520px;margin:0 auto;padding-block:22px 110px}
 .gate .dump{margin-top:28px}
@@ -237,8 +253,7 @@ a.chip{text-decoration:none}
     <button type="button" class="btn icon" id="shotBtn" hidden aria-label="Add a screenshot" title="Add a screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></button>
     <button class="btn" type="submit">Add</button>
   </form>
-  <div class="chips" id="pick" role="group" aria-label="Category for the new item"></div>
-  <div class="chips" id="pickEn" role="group" aria-label="Energy for the new item"></div>
+  <div class="opts" id="pick"></div>
   <p class="fine" id="pickHelp" hidden>Daybook will try to sort each task and give it an energy level. You can also choose them yourself when you write a task, or change them later.</p>
   <p id="shotMsg" role="status" aria-live="polite" hidden></p>
   <input type="file" id="shotFile" multiple hidden aria-label="Choose a screenshot">
@@ -246,7 +261,7 @@ a.chip{text-decoration:none}
   <div class="tools">
     <div class="row"><button type="button" class="btn play" id="playBtn"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg><span id="playLbl">Play my briefing</span></button>
     <button type="button" class="btn ghost" id="coachBtn">Coach me</button></div>
-    <div class="chips" id="efilter" role="group" aria-label="Show tasks by energy"></div>
+    <div class="opts" id="efilter"></div>
   </div>
   <div class="bp" id="bp" hidden></div>
   <div class="bp" id="cp" hidden></div>
@@ -280,6 +295,7 @@ const ENNAME=Object.fromEntries(EN);
 const GCAL="Google Calendar";
 let tasks=[], col=null, chosen="inbox", openId=null, confirmId=null, justChecked=null, loaded=false, readOnly=false, pending=false;
 let efilter="all"; try{ efilter=localStorage.getItem("ef")||"all" }catch(e){}
+let cfilter="all"; try{ cfilter=localStorage.getItem("cf")||"all" }catch(e){}
 let proposal=null;            // {id, loading, steps}
 let review=null;              // {queue, i, undo, who}
 let brief={state:"idle", text:"", showText:false, busy:false};
@@ -338,13 +354,17 @@ function header(){
 }
 let chosenEnergy=null, pickAdding=false;
 function renderPick(){
-  $("#pick").innerHTML='<span class="label">Put it in</span>'+CATS.map(([k,n])=>
-    `<button type="button" class="chip" data-pick="${esc(k)}" aria-pressed="${k===chosen}">${esc(n)}</button>`).join("")
-    +(pickAdding?`<span class="pickin"><input class="field" id="pickNew" placeholder="New category" maxlength="40" aria-label="New category name"><button type="button" class="chip" data-pickadd="ok">Add</button><button type="button" class="chip" data-pickadd="no">Cancel</button></span>`
-      :`<button type="button" class="chip" data-pickadd="open">+ Add category</button>`);
-  $("#pickEn").innerHTML='<span class="label">Energy</span>'+EN.map(([k,n])=>
-    `<button type="button" class="chip" data-pen="${k}" aria-pressed="${chosenEnergy===k}"><span class="dot e-${k}"></span>${n}</button>`).join("")
-    +`<button type="button" class="qbtn" id="helpBtn" aria-expanded="${!$("#pickHelp").hidden}" aria-controls="pickHelp" aria-label="How sorting and energy work">?</button>`;
+  const el=$("#pick");
+  if(pickAdding){ el.innerHTML=`<input class="field" id="pickNew" placeholder="New category name" maxlength="40" aria-label="New category name"><button type="button" class="chip" data-pickadd="ok">Add</button><button type="button" class="chip" data-pickadd="no">Cancel</button>`; renderFilter(); return }
+  el.innerHTML=`<select class="sel" id="pickCat" aria-label="Category for the new item">
+      <option value="inbox"${chosen==="inbox"?" selected":""}>Sort it for me</option>
+      ${CATS.filter(c=>c[0]!=="inbox").map(([k,n])=>`<option value="${esc(k)}"${k===chosen?" selected":""}>${esc(n)}</option>`).join("")}
+      <option value="+">+ New category…</option></select>
+    <select class="sel" id="pickEnSel" aria-label="Energy for the new item">
+      <option value=""${!chosenEnergy?" selected":""}>Energy: pick for me</option>
+      ${EN.map(([k,n])=>`<option value="${k}"${chosenEnergy===k?" selected":""}>${n} energy</option>`).join("")}</select>
+    <button type="button" class="qbtn" id="helpBtn" aria-expanded="${!$("#pickHelp").hidden}" aria-controls="pickHelp" aria-label="How sorting and energy work">?</button>`;
+  renderFilter();
 }
 async function pickAddCat(){
   const n=($("#pickNew")?.value||"").trim().slice(0,40); if(!n){ toast("Type a name first"); return }
@@ -354,15 +374,16 @@ async function pickAddCat(){
   const k="c"+Date.now().toString(36);
   if(await saveCats([...CATS,[k,n]],`${n} added`)){ chosen=k; pickAdding=false; renderPick(); $("#newText").focus() }
 }
-$("#pickEn").addEventListener("click",e=>{
-  if(e.target.closest("#helpBtn")){ const h=$("#pickHelp"); h.hidden=!h.hidden; renderPick(); return }
-  const b=e.target.closest("[data-pen]"); if(!b) return;
-  chosenEnergy=chosenEnergy===b.dataset.pen?null:b.dataset.pen; renderPick(); $("#newText").focus();
+$("#pick").addEventListener("change",e=>{
+  if(e.target.id==="pickCat"){ if(e.target.value==="+"){ pickAdding=true; renderPick(); $("#pickNew")?.focus(); return } chosen=e.target.value }
+  else if(e.target.id==="pickEnSel") chosenEnergy=e.target.value||null;
 });
 document.addEventListener("keydown",e=>{ if(e.target.id==="pickNew"){ if(e.key==="Enter"){ e.preventDefault(); pickAddCat() } else if(e.key==="Escape"){ pickAdding=false; renderPick() } } });
 function renderFilter(){
-  $("#efilter").innerHTML=`<span class="label">Show</span><button type="button" class="chip" data-ef="all" aria-pressed="${efilter==="all"}">All</button>`+
-    EN.map(([k,n])=>`<button type="button" class="chip" data-ef="${k}" aria-pressed="${efilter===k}"><span class="dot e-${k}"></span>${n}</button>`).join("");
+  if(cfilter!=="all"&&!CATNAME[cfilter]) cfilter="all";
+  $("#efilter").innerHTML=`<span class="label">Show</span>
+    <select class="sel" id="fCat" aria-label="Show one category"><option value="all">All categories</option>${CATS.map(([k,n])=>`<option value="${esc(k)}"${cfilter===k?" selected":""}>${esc(n)}</option>`).join("")}</select>
+    <select class="sel" id="fEn" aria-label="Show one energy level"><option value="all">Any energy</option>${EN.map(([k,n])=>`<option value="${k}"${efilter===k?" selected":""}>${n} energy</option>`).join("")}</select>`;
 }
 
 /* ---------- Claude + calendar handles ---------- */
@@ -417,7 +438,7 @@ function itemHTML(t,ctx){
           <div class="chips"><button type="button" class="btn small" data-act="use-steps">Use these</button><button type="button" class="chip" data-act="breakup">Try again</button><button type="button" class="chip" data-act="no-steps">No thanks</button></div>`;
     }
     const energy=EN.map(([k,n])=>`<button type="button" class="chip" data-act="energy" data-e="${k}" aria-pressed="${t.energy===k}"><span class="dot e-${k}"></span>${n}</button>`).join("");
-    const moves=CATS.map(([k,n])=>`<button type="button" class="chip" data-act="move" data-cat="${k}" aria-pressed="${k===t.cat}">${n}</button>`).join("");
+    const moves=`<select class="sel" data-move aria-label="Move to another category">${CATS.map(([k,n])=>`<option value="${esc(k)}"${k===catOf(t)?" selected":""}>${esc(n)}</option>`).join("")}</select>`;
     const del=confirmId===t.id
       ? `<span class="label">Delete for good?</span><button type="button" class="chip warn" data-act="del-yes">Delete</button><button type="button" class="chip" data-act="del-no">Keep</button>`
       : `<button type="button" class="chip" data-act="breakup">${steps.length?"Break it up again":"Break it up"}</button>
@@ -445,7 +466,7 @@ function itemHTML(t,ctx){
       <div class="chips"><button type="button" class="btn small" data-act="save">Save</button><button type="button" class="chip" data-act="open">Close</button></div>
       </div>
       <span class="label">Energy</span><div class="chips">${energy}</div>
-      <span class="label">Move to</span><div class="chips">${moves}</div>
+      <span class="label">Category</span><div class="chips">${moves}</div>
       <div class="chips">${del}</div></div>`;
   }
   const dot=t.energy&&ENNAME[t.energy]&&!t.done?`<span class="dot e-${t.energy}" role="img" aria-label="${ENNAME[t.energy]} energy" title="${ENNAME[t.energy]} energy"></span>`:"";
@@ -467,13 +488,13 @@ function render(){
   if(!loaded) return;
   const drafts={}; document.querySelectorAll("#main .edit .field").forEach(el=>{ if(el.id) drafts[el.id]=el.value });
   const today0=sod();
-  const fits=t=>efilter==="all"||t.energy===efilter;
+  const fits=t=>(efilter==="all"||t.energy===efilter)&&(cfilter==="all"||!CATNAME[cfilter]||catOf(t)===cfilter);
   const visible=tasks.filter(t=>(!t.done||((t.doneAt||0)>=today0&&!t.cleared))&&fits(t));
   const finished=tasks.filter(t=>t.done&&((t.doneAt||0)<today0||t.cleared)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const openN=tasks.filter(t=>!t.done&&!isLater(t)).length;
   const plannedN=tasks.filter(isPlanned).length;
   $("#lede").textContent = openN===0 ? "A clear page."
-    : `${openN} open${plannedN?` · ${plannedN} planned`:""}${efilter!=="all"?` · showing ${ENNAME[efilter].toLowerCase()}`:""}.`;
+    : `${openN} open${plannedN?` · ${plannedN} planned`:""}${cfilter!=="all"&&CATNAME[cfilter]?` · showing ${CATNAME[cfilter]}`:""}${efilter!=="all"?` · ${ENNAME[efilter].toLowerCase()} energy`:""}.`;
 
   const todays=visible.filter(isToday).sort((a,b)=>{
     if(!!a.done!==!!b.done) return a.done?1:-1;
@@ -537,10 +558,16 @@ Reply with JSON only: {"cat":"<one key>","energy":"light|med|heavy"}. Use "inbox
   }catch(e){ return null }
 }
 $("#pick").addEventListener("click",e=>{
-  const a=e.target.closest("[data-pickadd]");
-  if(a){ if(a.dataset.pickadd==="ok"){ pickAddCat(); return } pickAdding=a.dataset.pickadd==="open"; renderPick(); if(pickAdding) $("#pickNew")?.focus(); return }
-  const b=e.target.closest("[data-pick]");if(!b)return;chosen=b.dataset.pick;renderPick();$("#newText").focus()});
-$("#efilter").addEventListener("click",e=>{const b=e.target.closest("[data-ef]");if(!b)return;efilter=b.dataset.ef;try{localStorage.setItem("ef",efilter)}catch(e){};renderFilter();render()});
+  if(e.target.closest("#helpBtn")){ const h=$("#pickHelp"); h.hidden=!h.hidden; renderPick(); return }
+  const a=e.target.closest("[data-pickadd]"); if(!a) return;
+  if(a.dataset.pickadd==="ok"){ pickAddCat(); return }
+  pickAdding=false; renderPick();
+});
+$("#efilter").addEventListener("change",e=>{
+  if(e.target.id==="fEn"){ efilter=e.target.value; try{localStorage.setItem("ef",efilter)}catch(err){} }
+  else if(e.target.id==="fCat"){ cfilter=e.target.value; try{localStorage.setItem("cf",cfilter)}catch(err){} }
+  render();
+});
 
 /* ---------- screenshots: drop, paste or pick an image; the app reads it into sorted tasks ---------- */
 let shotLimits=null, shotBusy=false;
@@ -660,6 +687,11 @@ async function scheduleTask(t,ms,mins){
 }
 
 /* ---------- task actions ---------- */
+$("#main").addEventListener("change",e=>{
+  const sel=e.target.closest("select[data-move]"); if(!sel) return;
+  const id=sel.closest("[data-id]")?.dataset.id, t=byId(id); if(!t||!col) return;
+  if(t.cat!==sel.value) write(()=>col.doc(id).update({cat:sel.value}),`Moved to ${CATNAME[sel.value]}`);
+});
 $("#main").addEventListener("click",e=>{
   const b=e.target.closest("[data-act]"); if(!b) return;
   const li=b.closest("[data-id]"); const id=li?.dataset.id; const t=byId(id); if(!t) return;
