@@ -44,15 +44,21 @@ alter table public.designer_pins enable row level security;
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, email, name)
-  values (new.id, new.email, split_part(coalesce(new.email,''), '@', 1))
-  on conflict (id) do nothing;
+  begin
+    insert into public.profiles (id, email, name)
+    values (new.id, new.email, split_part(coalesce(new.email,''), '@', 1))
+    on conflict (id) do nothing;
+  exception when others then null;   -- never block a sign-up, even in a project shared with other apps
+  end;
   return new;
 end $$;
 create or replace function public.handle_user_email_change() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if new.email is distinct from old.email then update public.profiles set email = new.email where id = new.id; end if;
+  begin
+    if new.email is distinct from old.email then update public.profiles set email = new.email where id = new.id; end if;
+  exception when others then null;
+  end;
   return new;
 end $$;
 drop trigger if exists on_auth_user_email_changed on auth.users;
