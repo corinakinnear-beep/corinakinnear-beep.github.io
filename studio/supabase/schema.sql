@@ -365,6 +365,7 @@ begin
   update public.projects set rooms = array_replace(rooms, p_old, p_new) where id = p_project;
   update public.intake_sections set room = p_new, title = p_new where project_id = p_project and room = p_old;
   update public.notes set room = p_new where project_id = p_project and room = p_old;
+  update public.meeting_notes set room = p_new where project_id = p_project and room = p_old;
 end $$;
 
 -- Designer PIN. Each designer sets their own; the hash is never readable. Five wrong tries lock it for 15 minutes.
@@ -827,6 +828,26 @@ create policy note_sessions_designer on public.note_sessions for all to authenti
 alter table public.meeting_notes add column if not exists session_id uuid references public.note_sessions(id) on delete cascade;
 alter table public.meeting_notes add column if not exists question text default '';
 alter table public.intake_questions add column if not exists source_session_id uuid references public.note_sessions(id) on delete set null;
+
+-- Prep for the next meeting, and the designer's private notebook of products and contacts
+alter table public.meeting_notes add column if not exists kind text default 'note';   -- note | prep (a question to ask) | agenda (something to cover)
+alter table public.meeting_notes add column if not exists done boolean default false;
+create table if not exists public.designer_notes (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  project_id uuid references public.projects(id) on delete set null,
+  kind text default '',
+  title text not null default '',
+  link text default '',
+  contact text default '',
+  body text default '',
+  created_at timestamptz default now()
+);
+alter table public.designer_notes enable row level security;
+drop policy if exists designer_notes_owner on public.designer_notes;
+create policy designer_notes_owner on public.designer_notes for all to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+
+-- Studio notes: the designer's own free-text notes with a category, across all projects (the table above)
 
 -- ---------- schedule the senders (run once, after the functions are deployed; edit the URL and key) ----------
 -- create extension if not exists pg_cron; create extension if not exists pg_net;

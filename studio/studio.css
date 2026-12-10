@@ -344,3 +344,32 @@ footer{max-width:var(--max);margin:0 auto;padding:0 var(--gutter-r) calc(80px + 
 .mq{margin:0;font-size:13px;letter-spacing:.02em;color:var(--muted)}
 .mnote.open .mq{color:var(--ink);font-size:15px}
 .mans textarea{width:100%;min-height:40px}
+/* notes tabs, prep, products & contacts */
+.ntabs{margin:0 0 28px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.pcheck{flex:none;width:18px;height:18px;margin:4px 0 0;accent-color:var(--accent)}
+.mnote.done p{text-decoration:line-through}
+.mnote:has(.pcheck){justify-content:flex-start}
+.mnote:has(.pcheck) .mmeta{margin-left:auto}
+.srow{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.srow p{margin:0}
+.stitle{font-size:17px;color:var(--ink)}
+.stitle a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.stitle a:hover{color:var(--accent)}
+.srcform{max-width:760px}
+.srow .mmeta{display:flex;gap:10px;align-items:center;flex:none}
+/* notes: sort, categories, studio notes */
+.ntabs{align-items:center}
+.tabout{margin-left:auto}
+.chiplabel{align-self:center;margin-right:4px}
+.sortchips{margin-left:auto}
+.grouph{font-family:var(--serif);font-weight:300;font-size:22px;margin:28px 0 4px}
+.catsel{max-width:170px;color:var(--ink-2);background-color:transparent}
+.catsel.none{color:var(--muted)}
+.newcat{display:inline-flex;gap:8px;align-items:center}
+.newcat input{width:150px}
+.snbody{white-space:pre-wrap}
+.snote .mq{margin-top:2px}
+@media (max-width:640px){.mnote{flex-wrap:wrap}.mnote .mmeta{margin-left:auto}.tabout{margin-left:0}}
+.catmanage{display:grid;gap:8px;max-width:520px;margin-top:6px}
+.catrow{display:flex;gap:10px;align-items:center}
+.catrow input{flex:1}

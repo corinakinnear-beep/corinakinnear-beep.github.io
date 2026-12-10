@@ -117,23 +117,24 @@ const STATUS={noted:"Noted",directive:"Added as a directive",integrated:"Integra
 const noteStatus=n=>n.status||(n.integrated_at?"integrated":"");
 /* ---------- state ---------- */
 let store=null, me=null, project=null, route="home", notifs=[];
-let ui={room:"all",sort:"recent",open:{},review:false,payOpen:null,projEdit:false,toDir:{},commentOpen:{},reqOpen:false,roomEdit:null,roomAdd:false,editing:{},composeImgs:[],replyOpen:{},stageEdit:null,meetingEdit:false,askOpen:false,jumpNote:null,meetHist:false,meetReply:false,noteRoom:"",noteEdit:null,notesMeeting:null,notesDrafts:null,notesDrafting:false,focusNote:false,newSession:false};
+let ui={room:"all",sort:"recent",open:{},review:false,payOpen:null,projEdit:false,toDir:{},commentOpen:{},reqOpen:false,roomEdit:null,roomAdd:false,editing:{},composeImgs:[],replyOpen:{},stageEdit:null,meetingEdit:false,askOpen:false,jumpNote:null,meetHist:false,meetReply:false,noteRoom:"",noteEdit:null,notesMeeting:null,notesDrafts:null,notesDrafting:false,focusNote:false,newSession:false,notesTab:"meetings",notesSort:"date",snCat:"",snSort:"date",snEdit:null,snNewFor:null,snExtra:[],snManage:false,sessionEdit:false,sessionDel:false};
 const isDesigner=()=>me&&me.role==="designer";
 const member=id=>(project.members||[]).find(m=>m.id===id)||{name:"—"};
 const nameOf=id=>member(id).name;
 
 /* ---------- Preview store (sample data in this browser only) ---------- */
 class MockStore{
-  constructor(){this.key="studio-preview3-"+(cfg.PREVIEW_AS||"any");}
+  constructor(){this.key="studio-preview4-"+(cfg.PREVIEW_AS||"any");}
   load(){
     let saved=null;try{saved=JSON.parse(localStorage.getItem(this.key)||"null");}catch(e){}
     this.all=saved&&saved.all?saved.all:JSON.parse(JSON.stringify(window.SAMPLE_PROJECTS||[window.SAMPLE_PROJECT]));
+    this.studio=saved&&saved.studio?saved.studio:JSON.parse(JSON.stringify(window.SAMPLE_STUDIO_NOTES||[]));
     this.project=this.all.find(p=>p.id===(saved&&saved.pid))||this.all[0];
     this.all.forEach(p=>{p.designer=p.members.find(m=>m.role==="designer")||p.designer;});
     this.template=saved&&saved.template?saved.template:null;
     this.meId=cfg.PREVIEW_AS||(saved&&saved.meId)||"u-designer";
   }
-  persist(){try{localStorage.setItem(this.key,JSON.stringify({all:this.all,pid:this.project.id,meId:this.meId,template:this.template}));}catch(e){}}
+  persist(){try{localStorage.setItem(this.key,JSON.stringify({all:this.all,studio:this.studio,pid:this.project.id,meId:this.meId,template:this.template}));}catch(e){}}
   async init(){this.load();const mine=this.all.filter(p=>p.members.some(m=>m.id===this.meId));if(!mine.includes(this.project))this.project=mine[0];return{me:this.project.members.find(m=>m.id===this.meId),project:this.project};}
   async loadProject(id){this.project=this.all.find(p=>p.id===id)||this.project;this.persist();return this.project;}
   async listProjects(){const did=this.meId;return this.all.filter(p=>p.members.some(m=>m.id===did)).map(p=>{const dz=(p.designer||{}).id;const cs=p.stages.find(s=>s.status==="current");return{id:p.id,name:p.name,clients:p.members.filter(m=>m.role==="client").map(m=>m.name).join(" & "),unread:p.notes.filter(n=>!n.read_at&&n.author_id!==dz).length,changed:p.intake.flatMap(x=>x.questions).filter(q=>q.updated_by&&q.updated_by!==dz&&!q.seen_by_designer).length,stage:cs?cs.title:"",stage_due:cs?cs.due:null,meeting:p.meeting?p.meeting.when:null,meeting_request:!!(p.meeting&&p.meeting.change_request),payment_requested:p.stages.filter(x=>x.payment.status==="requested").length,last_activity:[...p.notes.map(n=>n.created_at),...p.notes.flatMap(n=>n.replies.map(r=>r.created_at))].sort().pop()||null};});}
@@ -187,13 +188,18 @@ class MockStore{
   async updateMeetingNote(id,patch){const n=(this.project.meetingNotes||[]).find(x=>x.id===id);if(n)Object.assign(n,patch);this.persist();}
   async deleteMeetingNote(id){this.project.meetingNotes=(this.project.meetingNotes||[]).filter(x=>x.id!==id);this.persist();}
   async draftFromNotes(ids){await new Promise(r=>setTimeout(r,500));return draftsFallback(ids);}
+  async listStudioNotes(){return this.studio;}
+  async addSource(x){const row={id:uid(),created_at:new Date().toISOString(),...x};this.studio.unshift(row);this.persist();return row;}
+  async updateSource(id,patch){const x=this.studio.find(r=>r.id===id);if(x)Object.assign(x,patch);this.persist();}
+  async deleteSource(id){const i=this.studio.findIndex(r=>r.id===id);if(i>=0)this.studio.splice(i,1);this.persist();}
   async addSession(x){const p=this.project;p.noteSessions=p.noteSessions||[];const row={id:uid(),created_at:new Date().toISOString(),...x};p.noteSessions.push(row);this.persist();return row;}
   async updateSession(id,patch){const x=(this.project.noteSessions||[]).find(r=>r.id===id);if(x)Object.assign(x,patch);this.persist();}
+  async deleteSession(id){const p=this.project;p.noteSessions=(p.noteSessions||[]).filter(r=>r.id!==id);p.meetingNotes=(p.meetingNotes||[]).filter(n=>n.session_id!==id);this.persist();}
   async addImage(img){this.project.architect_images.push({id:uid(),...img});this.persist();}
   async removeImage(id){this.project.architect_images=this.project.architect_images.filter(x=>x.id!==id);this.persist();}
   async savePinterest(url,note){this.project.pinterest_url=url;this.project.pinterest_note=note;this.persist();}
   async setRooms(rooms){const p=this.project;const removed=p.rooms.filter(r=>!rooms.includes(r));for(const r of removed){const sec=p.intake.find(x=>x.room===r);if(sec&&sec.questions.length)throw new Error(`"${r}" still has directives; move or delete them first`);}p.intake=p.intake.filter(x=>!removed.includes(x.room));for(const r of rooms)if(!p.intake.some(x=>x.room===r))p.intake.push({id:uid(),title:r,room:r,questions:[]});p.intake.sort((a,b)=>rooms.indexOf(a.room)-rooms.indexOf(b.room));p.rooms=rooms;this.persist();}
-  async renameRoom(old,nw){const p=this.project;p.rooms=p.rooms.map(r=>r===old?nw:r);p.intake.forEach(s=>{if(s.room===old){s.room=nw;s.title=nw;}});p.notes.forEach(n=>{if(n.room===old)n.room=nw;});this.persist();}
+  async renameRoom(old,nw){const p=this.project;p.rooms=p.rooms.map(r=>r===old?nw:r);p.intake.forEach(s=>{if(s.room===old){s.room=nw;s.title=nw;}});p.notes.forEach(n=>{if(n.room===old)n.room=nw;});(p.meetingNotes||[]).forEach(n=>{if(n.room===old)n.room=nw;});this.persist();}
   async setEmailAlerts(on){this.project.members.forEach(m=>{if(m.id===this.meId)m.email_alerts=on;});this.persist();}
   async updateProject(name,clients){const p=this.project;p.name=name;const keep=p.members.filter(m=>m.role!=="client");p.members=[...keep,...clients.map(c=>{const ex=p.members.find(m=>(m.email||"").toLowerCase()===c.email);return ex?{...ex,name:c.name||ex.name}:{id:uid(),name:c.name||c.email.split("@")[0],email:c.email,role:"client"};})];this.persist();}
 }
@@ -242,6 +248,7 @@ class SupabaseStore{
     const {data:cmts}=await sb.from("directive_comments").select("*").eq("project_id",id).order("created_at");
     const {data:mnotes}=await sb.from("meeting_notes").select("*").eq("project_id",id).order("created_at");
     const {data:nsess}=await sb.from("note_sessions").select("*").eq("project_id",id).order("at",{ascending:false});
+    const {data:srcs}=await sb.from("designer_notes").select("*").or(`project_id.is.null,project_id.eq.${id}`).order("created_at",{ascending:false});
     const meets=(meet||[]).map(mapMeeting);
     try{localStorage.setItem("studio-project",id);}catch(e){}
     const members=(mems||[]).map(m=>({id:m.user_id,role:m.role,name:m.profiles?m.profiles.name:"—",email:m.profiles?m.profiles.email:"",phone:m.profiles&&m.profiles.phone||"",payment_info:m.profiles&&m.profiles.payment_info||""}));
@@ -313,9 +320,14 @@ class SupabaseStore{
   async addReply(noteId,body){const {data,error}=await this.sb.from("note_replies").insert({note_id:noteId,project_id:this.pid,author_id:me.id,body}).select().single();if(error)throw error;return data;}
   async saveStage(st){const row={project_id:this.pid,position:st.order,title:st.title,focus:st.focus||"",description:st.desc,deliverable:st.deliverable,due:st.due?st.due.slice(0,10):null,status:st.status,standard:st.standard,fee:st.fee,hourly:!!st.hourly,payment_status:st.payment.status,payment_amount:st.payment.amount,payment_date:st.payment.date?st.payment.date.slice(0,10):null};if(st.id&&!st.id.startsWith("new"))row.id=st.id;const {error}=await this.sb.from("stages").upsert(row);if(error)throw error;}
   async deleteStage(id){await this.sb.from("stages").delete().eq("id",id);}
-  async addMeetingNote(n){const {data,error}=await this.sb.from("meeting_notes").insert({project_id:this.pid,meeting_id:n.meeting_id||null,session_id:n.session_id||null,room:n.room||"",question:n.question||"",body:n.body||""}).select().single();if(error)throw error;return data;}
+  async addMeetingNote(n){const {data,error}=await this.sb.from("meeting_notes").insert({project_id:this.pid,meeting_id:n.meeting_id||null,session_id:n.session_id||null,room:n.room||"",question:n.question||"",body:n.body||"",kind:n.kind||"note"}).select().single();if(error)throw error;return data;}
+  async listStudioNotes(){const {data,error}=await this.sb.from("designer_notes").select("*").order("created_at",{ascending:false});if(error)throw error;return data||[];}
+  async addSource(x){const {data,error}=await this.sb.from("designer_notes").insert({kind:x.kind||"",body:x.body||"",title:""}).select().single();if(error)throw error;return data;}
+  async updateSource(id,patch){const {error}=await this.sb.from("designer_notes").update(patch).eq("id",id);if(error)throw error;}
+  async deleteSource(id){const {error}=await this.sb.from("designer_notes").delete().eq("id",id);if(error)throw error;}
   async addSession(x){const {data,error}=await this.sb.from("note_sessions").insert({project_id:this.pid,kind:x.kind,title:x.title||"",at:x.at}).select().single();if(error)throw error;return data;}
   async updateSession(id,patch){const {error}=await this.sb.from("note_sessions").update(patch).eq("id",id);if(error)throw error;}
+  async deleteSession(id){const a=await this.sb.from("meeting_notes").delete().eq("session_id",id);if(a.error)throw a.error;const {error}=await this.sb.from("note_sessions").delete().eq("id",id);if(error)throw error;}
   async updateMeetingNote(id,patch){const {error}=await this.sb.from("meeting_notes").update(patch).eq("id",id);if(error)throw error;}
   async deleteMeetingNote(id){const {error}=await this.sb.from("meeting_notes").delete().eq("id",id);if(error)throw error;}
   async draftFromNotes(ids){try{const {data,error}=await this.sb.functions.invoke("summarize",{body:{meeting_note_ids:ids}});if(error)throw error;if(!data||data.error||!Array.isArray(data.drafts))throw new Error((data&&data.error)||"No drafts");return data.drafts;}catch(e){console.warn("drafts",e);toast("Couldn't reach the summary service — rough drafts below");return draftsFallback(ids);}}
@@ -349,7 +361,7 @@ function activity(){
 
 /* ---------- rendering ---------- */
 const NAV=[["home","Home"],["directives","Design directives"],["conversation","Messages"],["documents","Documents"],["timeline","Timeline"],["account","Settings"]];
-const ROUTES=["projects","notes",...NAV.map(([k])=>k)];
+const ROUTES=["projects","studio","notes",...NAV.map(([k])=>k)];
 let summaries=null;
 function needsName(){return LIVE&&me&&!me.named;}
 function pinOk(){try{return sessionStorage.getItem("studio-pin")==="ok";}catch(e){return false;}}
@@ -374,6 +386,7 @@ function render(){
   if(route==="setup")route="account";
   if(isDesigner()&&LIVE&&me.has_pin&&!pinOk()){renderAskPin(app);return;}
   if(route==="account"&&isDesigner()){renderSetup(app);return;}
+  if(isDesigner()&&route==="studio"){renderStudioNotes(app);return;}
   if(isDesigner()&&(route==="projects"||!project)){renderDashboard(app);return;}
   if(!project){renderNoProject(app);return;}
   renderNav();
@@ -381,7 +394,7 @@ function render(){
   const views={home:viewHome,documents:viewDocuments,directives:viewDirectives,conversation:viewConversation,timeline:viewTimeline,meeting:viewTimeline,account:viewSettings,notes:isDesigner()?viewMeetingNotes:viewHome};
   app.innerHTML=`<div class="view">${(views[route]||viewHome)()}</div>`;
   bind(app);
-  if(route==="notes"&&ui.focusNote){const which=ui.focusNote;ui.focusNote=false;const t=$(which==="q"?"#noteQ":"#noteIn");if(t)t.focus();}
+  if(route==="notes"&&ui.focusNote){const which=ui.focusNote;ui.focusNote=false;const t=$(which==="pa"?"#prepA":which==="pq"?"#prepQ":which==="q"?"#noteQ":"#noteIn")||$("#prepQ");if(t)t.focus();}
   if(ui.jumpNote&&route==="conversation"){const el=$("#note-"+ui.jumpNote);ui.jumpNote=null;if(el){el.scrollIntoView({block:"center"});const nid=el.id.slice(5);const ta=$("#td-"+nid);if(ta){ta.focus();fillSummary(nid);}}}
   renderPreviewBar();
   if(ui.jump){const el=document.getElementById(ui.jump);ui.jump=null;if(el)setTimeout(()=>el.scrollIntoView({block:"start"}),30);}
@@ -395,14 +408,14 @@ document.addEventListener("click",e=>{if(!e.target.closest(".pop,#menuBtn,#bellB
 function renderNav(){
   const nav=$("#nav");$("#menuBtn").hidden=false;
   const P=!!project,D=isDesigner();
-  nav.innerHTML=(D?`<a href="#projects" class="${route==="projects"?"active":""}">All projects</a>`:"")+(P?NAV.map(([k,l])=>{
+  nav.innerHTML=(D?`<a href="#projects" class="${route==="projects"?"active":""}">All projects</a><a href="#studio" class="${route==="studio"?"active":""}">Studio notes</a>`:"")+(P?NAV.map(([k,l])=>{
     let c="";
     if(isDesigner()){if(k==="conversation"&&unreadNotes().length)c=unreadNotes().length;if(k==="directives"&&changedAnswers().length)c=changedAnswers().length;}
     else{const nm=notifs.filter(n=>!n.seen_at&&(n.link||"")==="#conversation").length;if(k==="conversation"&&nm)c=nm;if(k==="directives"&&openAnswers().length)c=openAnswers().length;}
     return`<a href="#${k}" class="${route===k?"active":""}">${l}${c?`<span class="count">${c}</span>`:""}</a>${k==="conversation"&&isDesigner()?`<a href="#notes" class="${route==="notes"?"active":""}">Notes</a>`:""}`;}).join(""):"");
   $("#menuBtn").onclick=e=>{e.stopPropagation();const p=$("#menuPop");const open=p.hidden;closePops();p.hidden=!open;};
   $(".wordmark").href=isDesigner()?"#projects":"#home";
-  const pn=$("#projName");if(pn){pn.textContent=isDesigner()&&project&&route!=="projects"?project.name:"";pn.hidden=!pn.textContent;}
+  const pn=$("#projName");if(pn){pn.textContent=isDesigner()&&project&&route!=="projects"&&route!=="studio"?project.name:"";pn.hidden=!pn.textContent;}
   nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",closePops));
   const r=$("#mastRight");
   const convCount=isDesigner()?unreadNotes().length:notifs.filter(n=>!n.seen_at&&(n.link||"")==="#conversation").length;
@@ -439,6 +452,59 @@ function renderSignIn(app){
     <p class="small muted" id="signinMsg"></p></div></div>`;
   $("#signinForm",app).onsubmit=async e=>{e.preventDefault();const email=$("#email",app).value.trim().toLowerCase();$("#signinMsg",app).textContent="";const r=await store.signInEmail(email);if(!r.ok)$("#signinMsg",app).textContent=r.error;};
 }
+/* ---------- studio notes: the designer's own notebook, across all projects ---------- */
+let studioNotes=null;
+const CAT_DEFAULT=["Products","Vendors","Contractors"];
+const CAT_OLD={product:"Products",vendor:"Vendors",contractor:"Contractors",other:""};
+const catOf=x=>x.kind in CAT_OLD?CAT_OLD[x.kind]:(x.kind||"");
+const textOf=x=>[x.title,x.contact,x.link,x.body].filter(t=>t&&t.trim()).join("\n");
+const SN_SET="__settings";
+const snSettingsRow=()=>(studioNotes||[]).find(x=>x.kind===SN_SET);
+const snReal=()=>(studioNotes||[]).filter(x=>x.kind!==SN_SET);
+function snSaved(){const r=snSettingsRow();if(!r)return null;try{const c=JSON.parse(r.body).cats;return Array.isArray(c)?c:null;}catch(e){return null;}}
+function studioCats(){const set=[...(snSaved()||CAT_DEFAULT)];for(const c of [...snReal().map(catOf),...ui.snExtra])if(c&&!set.includes(c))set.push(c);return set;}
+async function snSaveCats(cats){const body=JSON.stringify({cats});const r=snSettingsRow();if(r){await store.updateSource(r.id,{body});r.body=body;}else{const x=await store.addSource({kind:SN_SET,body});if(LIVE)studioNotes.push(x);}ui.snExtra=[];}
+function catSelect(attr,cur,cats){return`<select class="input tiny catsel ${cur?"":"none"}" ${attr} aria-label="Category"><option value="">No category</option>${cats.map(c=>`<option value="${esc(c)}" ${c===cur?"selected":""}>${esc(c)}</option>`).join("")}<option value="__new">New category…</option></select>`;}
+async function renderStudioNotes(app){
+  renderNav();$("#foot").hidden=false;$("#footProject").textContent="Studio notes";
+  if(!studioNotes){app.innerHTML=`<div class="view"><div class="page-head"><p class="label">Studio · Only you see these</p><h1>Notes</h1></div></div>`;try{studioNotes=await store.listStudioNotes();}catch(e){studioNotes=[];toast("Couldn't load notes: "+e.message);}if(route!=="studio")return;}
+  const cats=studioCats(),list=snReal().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  const newCat=id=>`<span class="newcat" data-sncatnew="${id}"><input class="input tiny" placeholder="Category name"><button class="btn tiny" type="button" data-sncatok="${id}">Add</button><button class="textlink" type="button" data-sncatcancel="1">Cancel</button></span>`;
+  const row=x=>ui.snEdit===x.id?`<form class="mnote editing" data-snsave="${x.id}"><textarea class="input" name="body" rows="4">${esc(textOf(x))}</textarea><div class="actions">${catSelect(`name="cat"`,catOf(x),cats).replace('<option value="__new">New category…</option>',"")}<input class="input tiny" type="date" name="date" value="${toLocalInput(x.created_at).slice(0,10)}" aria-label="Date"><button class="btn tiny" type="submit">Save</button><button class="textlink" type="button" data-sncancel="1">Cancel</button><button class="textlink" type="button" data-sndel="${x.id}">Remove</button></div></form>`
+    :`<div class="mnote snote"><div class="mtext"><p class="snbody">${linkify(textOf(x))}</p><p class="mq">${fmtDate(x.created_at)}</p></div><span class="mmeta">${ui.snNewFor===x.id?newCat(x.id):catSelect(`data-sncat="${x.id}"`,catOf(x),cats)}<button class="textlink" data-snedit="${x.id}">Edit</button></span></div>`;
+  const groups=[...cats,""].map(c=>({c,list:list.filter(x=>catOf(x)===c)})).filter(g=>g.list.length);
+  app.innerHTML=`<div class="view">
+    <div class="page-head"><p class="label">Studio · Only you see these</p><h1>Notes</h1></div>
+    <section class="section notetake">
+      <form id="snAdd" class="noteadd"><div class="noteaddrow"><textarea class="input" id="snIn" rows="3" placeholder="A number, a product, something to remember — press Enter to save"></textarea><button class="btn tiny" type="submit">Add</button></div></form>
+      <div class="chips"><span class="label chiplabel">Category</span><button class="chip ${ui.snCat===""?"on":""}" data-sncatnext="">None</button>${cats.map(c=>`<button class="chip ${ui.snCat===c?"on":""}" data-sncatnext="${esc(c)}">${esc(c)}</button>`).join("")}${ui.snNewFor==="next"?newCat("next"):`<button class="chip" data-sncatadd="1">+ New</button>`}<button class="textlink" id="snManage">${ui.snManage?"Done":"Edit categories"}</button></div>
+      ${ui.snManage?`<div class="catmanage">${cats.map((c,i)=>`<div class="catrow" data-catrow="${i}"><input class="input tiny" value="${esc(c)}" aria-label="Category name"><button class="btn ghost tiny" type="button" data-catrename="${i}">Rename</button><button class="textlink" type="button" data-catdel="${i}">Delete</button></div>`).join("")}<p class="small muted">Deleting a category keeps its notes; they move to No category.</p></div>`:""}
+    </section>
+    ${list.length?`<section class="section"><div class="band"><h2>Saved</h2><span class="desc"></span><div class="chips sortchips"><button class="chip ${ui.snSort==="date"?"on":""}" data-snsort="date">By date</button><button class="chip ${ui.snSort==="cat"?"on":""}" data-snsort="cat">By category</button></div></div>
+      ${ui.snSort==="cat"?groups.map(g=>`<h3 class="grouph">${g.c?esc(g.c):"No category"}</h3><div class="mnotes">${g.list.map(row).join("")}</div>`).join(""):`<div class="mnotes">${list.map(row).join("")}</div>`}</section>`:""}
+  </div>`;
+  const rerender=(focus)=>{const keep=($("#snIn")||{}).value||"";renderStudioNotes(app).then(()=>{const t=$("#snIn");if(t){t.value=keep;if(focus)t.focus();}});};
+  const setCat=async(id,cat)=>{try{await store.updateSource(id,{kind:cat});const x=studioNotes.find(r=>r.id===id);if(x)x.kind=cat;}catch(err){toast("Couldn't save: "+err.message);}};
+  const ta=$("#snIn",app);const add=async()=>{const body=ta.value.trim();if(!body)return;ta.value="";try{const x=await store.addSource({kind:ui.snCat,body});if(LIVE)studioNotes.unshift(x);rerender(true);}catch(err){ta.value=body;toast("Couldn't save: "+err.message);}};
+  $("#snAdd",app).onsubmit=e=>{e.preventDefault();add();};
+  ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();add();}};
+  app.querySelectorAll("[data-sncatnext]").forEach(b=>b.onclick=()=>{ui.snCat=b.dataset.sncatnext;rerender(true);});
+  app.querySelectorAll("[data-sncatadd]").forEach(b=>b.onclick=()=>{ui.snNewFor="next";const keep=ta.value;renderStudioNotes(app).then(()=>{$("#snIn").value=keep;const i=$(".newcat input");if(i)i.focus();});});
+  app.querySelectorAll("[data-sncatcancel]").forEach(b=>b.onclick=()=>{ui.snNewFor=null;rerender();});
+  const okCat=async wrap=>{const name=wrap.querySelector("input").value.trim();if(!name)return;const id=wrap.dataset.sncatnew;if(!cats.includes(name)){try{await snSaveCats([...cats,name]);}catch(err){ui.snExtra.push(name);}}ui.snNewFor=null;if(id==="next"){ui.snCat=name;rerender(true);}else{await setCat(id,name);rerender();}};
+  app.querySelectorAll("[data-sncatnew]").forEach(w=>{w.querySelector("[data-sncatok]").onclick=()=>okCat(w);w.querySelector("input").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();okCat(w);}};});
+  app.querySelectorAll("[data-sncat]").forEach(sel=>sel.onchange=async()=>{const id=sel.dataset.sncat;if(sel.value==="__new"){ui.snNewFor=id;const keep=ta.value;renderStudioNotes(app).then(()=>{$("#snIn").value=keep;const i=$(".newcat input");if(i)i.focus();});return;}await setCat(id,sel.value);rerender();});
+  const mg=$("#snManage",app);if(mg)mg.onclick=()=>{ui.snManage=!ui.snManage;rerender();};
+  const moveNotes=async(from,to)=>{for(const x of snReal().filter(r=>catOf(r)===from)){await store.updateSource(x.id,{kind:to});x.kind=to;}};
+  app.querySelectorAll("[data-catrename]").forEach(b=>b.onclick=async()=>{const i=+b.dataset.catrename,old=cats[i],nw=app.querySelector(`[data-catrow="${i}"] input`).value.trim();if(!nw||nw===old)return;if(cats.includes(nw)){toast("That category already exists");return;}try{await moveNotes(old,nw);await snSaveCats(cats.map(c=>c===old?nw:c));if(ui.snCat===old)ui.snCat=nw;rerender();toast("Renamed");}catch(err){toast("Couldn't rename: "+err.message);}});
+  app.querySelectorAll("[data-catdel]").forEach(b=>b.onclick=async()=>{const old=cats[+b.dataset.catdel];try{await moveNotes(old,"");await snSaveCats(cats.filter(c=>c!==old));if(ui.snCat===old)ui.snCat="";rerender();toast("Deleted");}catch(err){toast("Couldn't delete: "+err.message);}});
+  app.querySelectorAll("[data-snsort]").forEach(b=>b.onclick=()=>{ui.snSort=b.dataset.snsort;rerender();});
+  app.querySelectorAll("[data-snedit]").forEach(b=>b.onclick=()=>{ui.snEdit=b.dataset.snedit;ui.snNewFor=null;rerender();});
+  app.querySelectorAll("[data-sncancel]").forEach(b=>b.onclick=()=>{ui.snEdit=null;rerender();});
+  app.querySelectorAll("[data-snsave]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const id=f.dataset.snsave;const body=f.elements.body.value.trim();if(!body)return;const x=studioNotes.find(r=>r.id===id);const patch={body,title:"",contact:"",link:"",kind:f.elements.cat.value};const dv=f.elements.date.value;if(dv&&dv!==toLocalInput(x.created_at).slice(0,10))patch.created_at=new Date(dv+"T12:00").toISOString();try{await store.updateSource(id,patch);Object.assign(x,patch);ui.snEdit=null;rerender();}catch(err){toast("Couldn't save: "+err.message);}});
+  app.querySelectorAll("[data-sndel]").forEach(b=>b.onclick=async()=>{const id=b.dataset.sndel;try{await store.deleteSource(id);if(LIVE)studioNotes=studioNotes.filter(r=>r.id!==id);ui.snEdit=null;rerender();}catch(err){toast("Couldn't remove: "+err.message);}});
+  renderPreviewBar();
+}
 async function renderDashboard(app){
   renderNav();
   $("#foot").hidden=false;$("#footProject").textContent="All projects";
@@ -448,7 +514,7 @@ async function renderDashboard(app){
   const needs=list.filter(p=>attn(p).length).length;
   app.innerHTML=`<div class="view">
     <div class="page-head"><p class="label">Studio</p><h1 class="big">Hello, ${esc(me.name.split(" ")[0])}.</h1><p class="lede">${list.length?(needs?`${needs===1?"One project needs":needs+" projects need"} you.`:"Nothing waiting on you."):"No projects yet."}</p></div>
-    <section class="section"><div class="band"><h2>Projects</h2><span class="desc"></span></div>
+    <section class="section"><div class="band"><h2>Projects</h2><span class="desc"></span><a class="btn ghost tiny" href="#studio">Studio notes</a></div>
     <div class="dash">${list.map(p=>{const a=attn(p);return`<a class="proj ${a.length?"needs":""}" href="#home" data-open="${p.id}">
       <div class="ptop"><h3>${esc(p.name)}</h3>${a.length?`<span class="tag accent">${a.length===1?a[0]:a.length+" things"}</span>`:""}</div>
       ${p.clients?`<p class="small muted">${esc(p.clients)}</p>`:""}
@@ -462,7 +528,7 @@ async function renderDashboard(app){
     <div class="actions"><button class="btn ghost" id="newProjBtn">Start a project</button></div></section>
     <div id="newProjWrap" hidden></div>
   </div>`;
-  app.querySelectorAll("[data-open]").forEach(a=>a.onclick=async e=>{e.preventDefault();project=await store.loadProject(a.dataset.open);summaries=null;ui.room="all";ui.sort="recent";location.hash="home";if(route==="home")render();});
+  app.querySelectorAll("[data-open]").forEach(a=>a.onclick=async e=>{e.preventDefault();project=await store.loadProject(a.dataset.open);summaries=null;ui.room="all";ui.sort="recent";ui.notesMeeting=null;ui.noteRoom="";ui.notesDrafts=null;ui.toDir={};ui.meetingEdit=false;ui.meetReply=false;ui.meetHist=false;location.hash="home";if(route==="home")render();});
   $("#newProjBtn",app).onclick=()=>{const w=$("#newProjWrap",app);w.hidden=false;renderNewProjectForm(w);w.scrollIntoView({behavior:"smooth",block:"start"});};
   if(!list.length){const w=$("#newProjWrap",app);w.hidden=false;renderNewProjectForm(w);}
   renderPreviewBar();
@@ -719,7 +785,7 @@ function meetingBlock(){
       <div class="field"><label>Note</label><textarea class="input small" name="notes" placeholder="${d?"What the meeting is for":"Anything to add"}"></textarea></div>
       ${d?`<label class="small checkrow"><input type="checkbox" name="agreed"> Already agreed — mark as confirmed</label>`:""}
       <div class="actions"><button class="btn tiny" type="submit">${d?"Send":"Propose"}</button><button class="textlink" type="button" id="meetCancel">Cancel</button></div></form>`:""}
-    ${!editing&&!ui.meetReply?`<div class="actions">${m&&!past?`<button class="btn ghost tiny" id="meetEdit">Suggest another time</button>${last?`<button class="textlink" id="meetReply">Reply</button>`:""}`:`<button class="btn ghost tiny" id="meetEdit">${m?(d?"Schedule the next meeting":"Propose the next meeting"):(d?"Schedule a meeting":"Propose a meeting")}</button>`}${d?`<a class="textlink" href="#notes">Meeting notes</a>`:`${(project.designer||{}).phone?`<span class="small muted">Or text ${esc(dName())}: <span class="phone">${esc(project.designer.phone)}</span></span>`:""}`}</div>`:""}
+    ${!editing&&!ui.meetReply?`<div class="actions">${m&&!past?`<button class="btn ghost tiny" id="meetEdit">Suggest another time</button>${last?`<button class="textlink" id="meetReply">Reply</button>`:""}`:`<button class="btn ghost tiny" id="meetEdit">${m?(d?"Schedule the next meeting":"Propose the next meeting"):(d?"Schedule a meeting":"Propose a meeting")}</button>`}${d?`<a class="textlink" href="#notes" data-ntabgo="prep">Prep</a><a class="textlink" href="#notes" data-ntabgo="meetings">Meeting notes</a>`:`${(project.designer||{}).phone?`<span class="small muted">Or text ${esc(dName())}: <span class="phone">${esc(project.designer.phone)}</span></span>`:""}`}</div>`:""}
   </div></div></section>`;
 }
 async function meetPost(kind,extra){
@@ -842,20 +908,47 @@ function notesMeeting(){
   const soon=Date.now()+12*3600e3;
   return all.find(x=>new Date(x.at).getTime()<=soon)||all[all.length-1]||null;
 }
-function notesFor(se){return (project.meetingNotes||[]).filter(n=>!se?(!n.meeting_id&&!n.session_id):se.type==="meeting"?n.meeting_id===se.id:n.session_id===se.id);}
+const isPrep=n=>(n.kind==="prep"||n.kind==="agenda")&&!n.meeting_id&&!n.session_id;
+function notesFor(se){return (project.meetingNotes||[]).filter(n=>!isPrep(n)&&(!se?(!n.meeting_id&&!n.session_id):se.type==="meeting"?n.meeting_id===se.id:n.session_id===se.id));}
+const prepItems=()=>(project.meetingNotes||[]).filter(isPrep);
+const nextMeeting=()=>[...(project.meetings||[])].filter(m=>new Date(m.when).getTime()>Date.now()-3*3600e3&&meetStatus(m)!=="declined").sort((a,b)=>new Date(a.when)-new Date(b.when))[0]||null;
+function notesTabs(){const t=ui.notesTab;return`<div class="chips ntabs">${[["prep","Next meeting"],["meetings","Meetings & calls"]].map(([k,l])=>`<button class="chip ${t===k?"on":""}" data-ntab="${k}">${l}</button>`).join("")}<a class="textlink tabout" href="#studio">Studio notes →</a></div>`;}
+function prepRow(n,rooms){
+  const q=n.kind==="prep";
+  if(ui.noteEdit===n.id)return`<form class="mnote editing" data-mnsave="${n.id}">${q?`<input class="input small" name="question" value="${esc(n.question||"")}"><input type="hidden" name="body" value="">`:`<input type="hidden" name="question" value=""><textarea class="input small" name="body">${esc(n.body)}</textarea>`}<div class="actions"><select class="input tiny" name="room">${rooms.map(r=>`<option value="${esc(r)}" ${(n.room||"")===r?"selected":""}>${r?esc(r):"General"}</option>`).join("")}</select><button class="btn tiny" type="submit">Save</button><button class="textlink" type="button" data-mncancel="1">Cancel</button><button class="textlink" type="button" data-mndel="${n.id}">Remove</button></div></form>`;
+  return`<div class="mnote ${n.done?"done":""}">${q?"":`<input type="checkbox" class="pcheck" data-pdone="${n.id}" ${n.done?"checked":""} aria-label="Covered">`}<div class="mtext"><p>${linkify(q?n.question:n.body)}</p></div><span class="mmeta">${n.room&&rooms.includes(n.room)?`<span class="tag quiet">${esc(n.room)}</span>`:""}<button class="textlink" data-mnedit="${n.id}">Edit</button></span></div>`;
+}
+function viewPrep(){
+  const rooms=["",...project.rooms];if(!rooms.includes(ui.noteRoom))ui.noteRoom="";
+  const nm=nextMeeting(),items=prepItems(),qs=items.filter(n=>n.kind==="prep"),ag=items.filter(n=>n.kind==="agenda");
+  return notesTabs()+`<div class="page-head"><p class="label">Notes · Next meeting</p><h1>${nm?fmtWeek(nm.when):"Next meeting"}</h1><p class="lede">${nm?`${fmtTime(nm.when)}${nm.where?` · ${esc(nm.where)}`:""}${meetStatus(nm)==="proposed"?" · not confirmed yet":""}`:"Nothing scheduled yet. What you prepare here waits for the next meeting or call."}</p></div>
+  <section class="section"><div class="band"><h2>Questions to ask</h2><span class="desc"></span></div>
+    <div class="notetake"><div class="chips">${rooms.map(r=>`<button class="chip ${ui.noteRoom===r?"on":""}" data-nroom="${esc(r)}">${r?esc(r):"General"}</button>`).join("")}</div>
+    <form id="prepQForm" class="noteadd"><div class="noteaddrow"><input class="input" id="prepQ" placeholder="A question — press Enter"><button class="btn tiny" type="submit">Add</button></div></form></div>
+    ${qs.length?`<div class="mnotes">${qs.map(n=>prepRow(n,rooms)).join("")}</div>`:""}</section>
+  <section class="section"><div class="band"><h2>To cover or bring</h2><span class="desc"></span></div>
+    <form id="prepAForm" class="noteadd"><div class="noteaddrow"><input class="input" id="prepA" placeholder="Samples to bring, a decision to get, something to show — press Enter"><button class="btn tiny" type="submit">Add</button></div></form>
+    ${ag.length?`<div class="mnotes">${ag.map(n=>prepRow(n,rooms)).join("")}</div>`:""}</section>
+  ${items.length?`<section class="section"><p class="small muted">During the meeting these show at the top of Meetings & calls, with a box under each question for the answer.</p></section>`:""}`;
+}
 const sessionName=se=>se?`${se.title||se.label} · ${fmtWeek(se.at)}`:"Notes";
 function noteRow(n,rooms){
-  if(ui.noteEdit===n.id)return`<form class="mnote editing" data-mnsave="${n.id}"><input class="input small" name="question" value="${esc(n.question||"")}" placeholder="Question (optional)"><textarea class="input small" name="body" placeholder="Answer or note">${esc(n.body)}</textarea><div class="actions"><select class="input tiny" name="room">${rooms.map(r=>`<option value="${esc(r)}" ${(n.room||"")===r?"selected":""}>${r?esc(r):"General"}</option>`).join("")}</select><button class="btn tiny" type="submit">Save</button><button class="textlink" type="button" data-mncancel="1">Cancel</button><button class="textlink" type="button" data-mndel="${n.id}">Remove</button></div></form>`;
+  if(ui.noteEdit===n.id)return`<form class="mnote editing" data-mnsave="${n.id}"><input class="input small" name="question" value="${esc(n.question||"")}" placeholder="Question (optional)"><textarea class="input small" name="body" placeholder="Answer or note">${esc(n.body)}</textarea><div class="actions"><select class="input tiny" name="room">${rooms.map(r=>`<option value="${esc(r)}" ${(n.room||"")===r?"selected":""}>${r?esc(r):"No room"}</option>`).join("")}</select>${(()=>{const all=sessions();const cur=n.meeting_id?"m:"+n.meeting_id:n.session_id?"s:"+n.session_id:"";return all.length>1?`<select class="input tiny" name="moveto" aria-label="Date">${all.map(x=>`<option value="${x.key}" ${x.key===cur?"selected":""}>${esc(sessionName(x))}</option>`).join("")}</select>`:"";})()}<button class="btn tiny" type="submit">Save</button><button class="textlink" type="button" data-mncancel="1">Cancel</button><button class="textlink" type="button" data-mndel="${n.id}">Remove</button></div></form>`;
   const unanswered=n.question&&!n.body;
-  return`<div class="mnote ${n.directive_id?"done":n.skipped?"skipped":""} ${unanswered?"open":""}"><div class="mtext">${n.question?`<p class="mq">${linkify(n.question)}</p>`:""}${unanswered?`<form class="mans" data-nans="${n.id}"><textarea class="input small" name="body" rows="1" placeholder="Their answer — Enter to save"></textarea></form>`:`<p>${linkify(n.body)}</p>`}</div><span class="mmeta">${n.directive_id?`<span class="tag accent">Directive</span>`:n.skipped?`<span class="tag quiet">Skipped</span>`:""}<button class="textlink" data-mnedit="${n.id}">Edit</button></span></div>`;
+  return`<div class="mnote ${n.directive_id?"done":n.skipped?"skipped":""} ${unanswered?"open":""}"><div class="mtext">${n.question?`<p class="mq">${linkify(n.question)}</p>`:""}${unanswered?`<form class="mans" data-nans="${n.id}"><textarea class="input small" name="body" rows="1" placeholder="Their answer — Enter to save"></textarea></form>`:`<p>${linkify(n.body)}</p>`}</div><span class="mmeta">${n.directive_id?`<span class="tag accent">Directive</span>`:n.skipped?`<span class="tag quiet">Skipped</span>`:""}<select class="input tiny catsel ${n.room&&rooms.includes(n.room)?"":"none"}" data-nroomset="${n.id}" aria-label="Room">${rooms.map(r=>`<option value="${esc(r)}" ${(rooms.includes(n.room||"")?(n.room||""):"")===r?"selected":""}>${r?esc(r):"No room"}</option>`).join("")}</select><button class="textlink" data-mnedit="${n.id}">Edit</button></span></div>`;
 }
 function viewMeetingNotes(){
+  if(ui.notesTab==="prep")return viewPrep();
   const se=notesMeeting(),all=sessions(),notes=notesFor(se);
+  const prep=prepItems().filter(n=>!n.done);
   const pending=notes.filter(n=>!n.directive_id&&!n.skipped&&(n.body||"").trim());
   const rooms=["",...project.rooms];
+  if(!rooms.includes(ui.noteRoom))ui.noteRoom="";
+  const roomOf=n=>rooms.includes(n.room||"")?(n.room||""):"";
   const nowLocal=toLocalInput(new Date().toISOString());
-  const head=`<div class="page-head"><p class="label">Notes${se?` · ${esc(se.label)}`:""}</p><h1>${se?esc(se.title||fmtWeek(se.at)):"Notes"}</h1>${se&&se.title?`<p class="lede">${fmtWeek(se.at)}, ${fmtTime(se.at)}</p>`:""}
-    <div class="actions">${all.length>1?`<select class="input" id="notesPick" aria-label="Choose notes">${all.map(x=>`<option value="${x.key}" ${se&&x.key===se.key?"selected":""}>${esc(sessionName(x))}</option>`).join("")}</select>`:""}${ui.newSession?"":`<button class="btn ghost tiny" id="newSession">New notes</button>`}</div>
+  const head=notesTabs()+`<div class="page-head"><p class="label">Notes${se?` · ${esc(se.label)}`:""}</p><h1>${se?esc(se.title||fmtWeek(se.at)):"Notes"}</h1>${se&&se.title?`<p class="lede">${fmtWeek(se.at)}, ${fmtTime(se.at)}</p>`:""}
+    <div class="actions">${all.length>1?`<select class="input" id="notesPick" aria-label="Choose notes">${all.map(x=>`<option value="${x.key}" ${se&&x.key===se.key?"selected":""}>${esc(sessionName(x))}</option>`).join("")}</select>`:""}${ui.newSession||ui.sessionEdit?"":`<button class="btn ghost tiny" id="newSession">New notes</button>${se&&se.type==="session"?`<button class="textlink" id="sessionEditBtn">Edit this date</button>`:""}`}</div>
+    ${ui.sessionEdit&&se&&se.type==="session"?(()=>{const x=(project.noteSessions||[]).find(r=>r.id===se.id)||{};return`<form class="editbox" id="sessionEditForm" style="max-width:620px"><div class="row three"><div class="field"><label>Type</label><select class="input" name="kind">${Object.entries(SESSION_KIND).map(([k,l])=>`<option value="${k}" ${k===x.kind?"selected":""}>${l}</option>`).join("")}</select></div><div class="field"><label>When</label><input class="input" type="datetime-local" name="at" value="${toLocalInput(x.at)}" required></div><div class="field"><label>Title</label><input class="input" name="title" value="${esc(x.title||"")}"></div></div><div class="actions"><button class="btn tiny" type="submit">Save</button><button class="textlink" type="button" id="sessionEditCancel">Cancel</button>${ui.sessionDel?`<button class="btn ghost tiny" type="button" id="sessionDelYes">Yes, delete it${notes.length?" and its notes":""}</button><button class="textlink" type="button" id="sessionDelNo">Keep</button>`:`<button class="textlink" type="button" id="sessionDel">Delete</button>`}</div>${ui.sessionDel&&notes.length?`<p class="small muted">Notes that became directives stay as directives. To keep the notes, move them to another date first (Edit on each note).</p>`:""}</form>`;})():""}
     ${ui.newSession?`<form class="editbox" id="sessionForm" style="max-width:620px"><div class="row three"><div class="field"><label>Type</label><select class="input" name="kind">${Object.entries(SESSION_KIND).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></div><div class="field"><label>When</label><input class="input" type="datetime-local" name="at" value="${nowLocal}"></div><div class="field"><label>Title</label><input class="input" name="title" placeholder="Optional, e.g. Kitchen questions"></div></div><div class="actions"><button class="btn tiny" type="submit">Start</button><button class="textlink" type="button" id="sessionCancel">Cancel</button></div></form>`:""}</div>`;
   if(ui.notesDrafting)return head+`<section class="section"><p class="lede">Drafting directives from your notes…</p></section>`;
   if(ui.notesDrafts){
@@ -869,15 +962,16 @@ function viewMeetingNotes(){
       <div class="actions"><button class="btn" id="draftsAll">Add all</button><button class="textlink" id="draftsBack">Back to notes</button></div>`
       :`<p class="lede">All done.</p><div class="actions"><a class="btn" href="#directives">See design directives</a><button class="textlink" id="draftsBack">Back to notes</button></div>`}</section>`;
   }
-  const groups=rooms.map(r=>({r,list:notes.filter(n=>(n.room||"")===r)})).filter(g=>g.list.length);
-  return head+`<section class="section notetake">
-    <div class="chips">${rooms.map(r=>`<button class="chip ${ui.noteRoom===r?"on":""}" data-nroom="${esc(r)}">${r?esc(r):"General"}</button>`).join("")}</div>
+  const groups=rooms.map(r=>({r,list:notes.filter(n=>roomOf(n)===r)})).filter(g=>g.list.length);
+  return head+(prep.length?`<section class="section"><div class="band"><h2>Prepared</h2><span class="desc"></span></div><div class="mnotes">${prep.map(n=>n.kind==="prep"?`<div class="mnote open"><div class="mtext"><p class="mq">${linkify(n.question)}</p><form class="mans" data-pans="${n.id}"><textarea class="input small" name="body" rows="1" placeholder="Their answer — Enter to save"></textarea></form></div><span class="mmeta">${n.room&&rooms.includes(n.room)?`<span class="tag quiet">${esc(n.room)}</span>`:""}</span></div>`:`<div class="mnote"><input type="checkbox" class="pcheck" data-pdone="${n.id}" aria-label="Covered"><div class="mtext"><p>${linkify(n.body)}</p></div></div>`).join("")}</div></section>`:"")+`<section class="section notetake">
     <form id="noteAdd" class="noteadd">
-      <input class="input" id="noteQ" placeholder="Question (optional) — add a few before the call, answer them during">
-      <div class="noteaddrow"><textarea class="input" id="noteIn" rows="2" placeholder="Answer or note — press Enter, it goes under ${esc(ui.noteRoom||"General")}"></textarea><button class="btn tiny" type="submit">Add</button></div>
+      <input class="input" id="noteQ" placeholder="Question (optional)">
+      <div class="noteaddrow"><textarea class="input" id="noteIn" rows="2" placeholder="Answer or note — press Enter"></textarea><button class="btn tiny" type="submit">Add</button></div>
     </form>
+    <div class="chips"><span class="label chiplabel">Room</span>${rooms.map(r=>`<button class="chip ${ui.noteRoom===r?"on":""}" data-nroom="${esc(r)}">${r?esc(r):"None"}</button>`).join("")}</div>
   </section>
-  ${groups.map(g=>`<section class="section"><div class="band"><h2>${g.r?esc(g.r):"General"}</h2><span class="desc"></span></div><div class="mnotes">${g.list.map(n=>noteRow(n,rooms)).join("")}</div></section>`).join("")}
+  ${notes.length?`<section class="section"><div class="band"><h2>Notes</h2><span class="desc"></span><div class="chips sortchips"><button class="chip ${ui.notesSort==="date"?"on":""}" data-nsort="date">By date</button><button class="chip ${ui.notesSort==="room"?"on":""}" data-nsort="room">By room</button></div></div>
+    ${ui.notesSort==="room"?groups.map(g=>`<h3 class="grouph">${g.r?esc(g.r):"No room"}</h3><div class="mnotes">${g.list.map(n=>noteRow(n,rooms)).join("")}</div>`).join(""):`<div class="mnotes">${[...notes].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).map(n=>noteRow(n,rooms)).join("")}</div>`}</section>`:""}
   ${pending.length?`<section class="section"><div class="actions"><button class="btn" id="notesDraft">Turn into directives</button><span class="small muted">Drafts directives from your answers and notes, combining ones about the same thing. You edit each before it's added.</span></div></section>`:notes.some(n=>(n.body||"").trim())?`<section class="section"><p class="small muted">Every answered note here has been added as a directive or skipped.</p></section>`:""}`;
 }
 async function addDraft(i,form){
@@ -975,7 +1069,7 @@ function bind(app){
   const mf=$("#meetForm",app);if(mf)mf.onsubmit=e=>{e.preventDefault();const agreed=mf.elements.agreed&&mf.elements.agreed.checked;const iso=v=>v?new Date(v).toISOString():null;meetPost(agreed?"set":"propose",{when:iso(mf.elements.when.value),more:[iso(mf.elements.when2.value),iso(mf.elements.when3.value)].filter(Boolean),where:mf.elements.where.value.trim(),message:mf.elements.notes.value});};
   // meeting notes
   app.querySelectorAll("[data-nroom]").forEach(b=>b.onclick=()=>{ui.noteRoom=b.dataset.nroom;ui.focusNote=true;render();});
-  const np=$("#notesPick",app);if(np)np.onchange=()=>{ui.notesMeeting=np.value;ui.notesDrafts=null;render();};
+  const np=$("#notesPick",app);if(np)np.onchange=()=>{ui.notesMeeting=np.value;ui.notesDrafts=null;ui.sessionEdit=false;ui.sessionDel=false;render();};
   const na=$("#noteAdd",app);if(na){const ta=$("#noteIn",app),qi=$("#noteQ",app);
     const add=async()=>{const body=ta.value.trim(),question=qi.value.trim();if(!body&&!question)return;ta.value="";qi.value="";const se=notesMeeting();
       try{const n=await store.addMeetingNote({meeting_id:se&&se.type==="meeting"?se.id:null,session_id:se&&se.type==="session"?se.id:null,room:ui.noteRoom,question,body});if(LIVE){project.meetingNotes=project.meetingNotes||[];project.meetingNotes.push(n);}ui.focusNote=question&&!body?"q":true;render();}
@@ -985,12 +1079,28 @@ function bind(app){
     qi.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();if(e.metaKey||e.ctrlKey||e.altKey)add();else ta.focus();}};}
   app.querySelectorAll("[data-nans]").forEach(f=>{const t=f.elements.body;const save=async()=>{const body=t.value.trim();if(!body)return;const id=f.dataset.nans;try{await store.updateMeetingNote(id,{body});const n=project.meetingNotes.find(x=>x.id===id);if(n)n.body=body;render();}catch(err){toast("Couldn't save: "+err.message);}};
     f.onsubmit=e=>{e.preventDefault();save();};t.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();save();}};});
+  app.querySelectorAll("[data-ntab]").forEach(b=>b.onclick=()=>{ui.notesTab=b.dataset.ntab;ui.noteEdit=null;ui.notesDrafts=null;render();});
+  app.querySelectorAll("[data-ntabgo]").forEach(b=>b.onclick=()=>{ui.notesTab=b.dataset.ntabgo;});
+  const addPrep=async(kind,input)=>{const v=input.value.trim();if(!v)return;input.value="";try{const n=await store.addMeetingNote({kind,room:kind==="prep"?ui.noteRoom:"",question:kind==="prep"?v:"",body:kind==="agenda"?v:""});if(LIVE){project.meetingNotes=project.meetingNotes||[];project.meetingNotes.push(n);}ui.focusNote=kind==="prep"?"pq":"pa";render();}catch(err){input.value=v;toast("Couldn't save: "+err.message);}};
+  const pqf=$("#prepQForm",app);if(pqf)pqf.onsubmit=e=>{e.preventDefault();addPrep("prep",$("#prepQ",app));};
+  const paf=$("#prepAForm",app);if(paf)paf.onsubmit=e=>{e.preventDefault();addPrep("agenda",$("#prepA",app));};
+  app.querySelectorAll("[data-pdone]").forEach(c=>c.onchange=async()=>{const id=c.dataset.pdone;try{await store.updateMeetingNote(id,{done:c.checked});const n=project.meetingNotes.find(x=>x.id===id);if(n)n.done=c.checked;render();}catch(err){toast("Couldn't save: "+err.message);}});
+  app.querySelectorAll("[data-pans]").forEach(f=>{const t=f.elements.body;const save=async()=>{const body=t.value.trim();if(!body)return;const id=f.dataset.pans;const se=notesMeeting();const patch={body,kind:"note",meeting_id:se&&se.type==="meeting"?se.id:null,session_id:se&&se.type==="session"?se.id:null};try{await store.updateMeetingNote(id,patch);const n=project.meetingNotes.find(x=>x.id===id);if(n)Object.assign(n,patch);render();}catch(err){toast("Couldn't save: "+err.message);}};
+    f.onsubmit=e=>{e.preventDefault();save();};t.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();save();}};});
+  app.querySelectorAll("[data-nsort]").forEach(b=>b.onclick=()=>{ui.notesSort=b.dataset.nsort;render();});
+  app.querySelectorAll("[data-nroomset]").forEach(sel=>sel.onchange=async()=>{const id=sel.dataset.nroomset;try{await store.updateMeetingNote(id,{room:sel.value});const n=project.meetingNotes.find(x=>x.id===id);if(n)n.room=sel.value;render();}catch(err){toast("Couldn't save: "+err.message);}});
+  const seb=$("#sessionEditBtn",app);if(seb)seb.onclick=()=>{ui.sessionEdit=true;ui.sessionDel=false;render();};
+  const sec=$("#sessionEditCancel",app);if(sec)sec.onclick=()=>{ui.sessionEdit=false;ui.sessionDel=false;render();};
+  const sdl=$("#sessionDel",app);if(sdl)sdl.onclick=()=>{ui.sessionDel=true;render();};
+  const sdn=$("#sessionDelNo",app);if(sdn)sdn.onclick=()=>{ui.sessionDel=false;render();};
+  const sef=$("#sessionEditForm",app);if(sef)sef.onsubmit=async e=>{e.preventDefault();const se=notesMeeting();const patch={kind:sef.elements.kind.value,title:sef.elements.title.value.trim(),at:new Date(sef.elements.at.value).toISOString()};try{await store.updateSession(se.id,patch);const x=project.noteSessions.find(r=>r.id===se.id);if(x)Object.assign(x,patch);ui.sessionEdit=false;render();toast("Saved");}catch(err){toast("Couldn't save: "+err.message);}};
+  const sdy=$("#sessionDelYes",app);if(sdy)sdy.onclick=async()=>{const se=notesMeeting();try{await store.deleteSession(se.id);project.noteSessions=(project.noteSessions||[]).filter(r=>r.id!==se.id);project.meetingNotes=(project.meetingNotes||[]).filter(n=>n.session_id!==se.id);ui.sessionEdit=false;ui.sessionDel=false;ui.notesMeeting=null;render();toast("Deleted");}catch(err){toast("Couldn't delete: "+err.message);}};
   const nsb=$("#newSession",app);if(nsb)nsb.onclick=()=>{ui.newSession=true;render();};
   const nsc=$("#sessionCancel",app);if(nsc)nsc.onclick=()=>{ui.newSession=false;render();};
   const sf=$("#sessionForm",app);if(sf)sf.onsubmit=async e=>{e.preventDefault();const at=sf.elements.at.value?new Date(sf.elements.at.value).toISOString():new Date().toISOString();try{const x=await store.addSession({kind:sf.elements.kind.value,title:sf.elements.title.value.trim(),at});if(LIVE){project.noteSessions=project.noteSessions||[];project.noteSessions.unshift(x);}ui.notesMeeting="s:"+x.id;ui.newSession=false;ui.notesDrafts=null;ui.focusNote="q";render();}catch(err){toast("Couldn't start: "+err.message);}};
   app.querySelectorAll("[data-mnedit]").forEach(b=>b.onclick=()=>{ui.noteEdit=b.dataset.mnedit;render();});
   app.querySelectorAll("[data-mncancel]").forEach(b=>b.onclick=()=>{ui.noteEdit=null;render();});
-  app.querySelectorAll("[data-mnsave]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const id=f.dataset.mnsave;const patch={body:f.elements.body.value.trim(),question:f.elements.question.value.trim(),room:f.elements.room.value};if(!patch.body&&!patch.question)return;try{await store.updateMeetingNote(id,patch);const n=project.meetingNotes.find(x=>x.id===id);if(n)Object.assign(n,patch);ui.noteEdit=null;render();}catch(err){toast("Couldn't save: "+err.message);}});
+  app.querySelectorAll("[data-mnsave]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const id=f.dataset.mnsave;const patch={body:f.elements.body.value.trim(),question:f.elements.question.value.trim(),room:f.elements.room.value};if(!patch.body&&!patch.question)return;const mv=f.elements.moveto&&f.elements.moveto.value;if(mv){patch.meeting_id=mv.startsWith("m:")?mv.slice(2):null;patch.session_id=mv.startsWith("s:")?mv.slice(2):null;}try{await store.updateMeetingNote(id,patch);const n=project.meetingNotes.find(x=>x.id===id);if(n)Object.assign(n,patch);ui.noteEdit=null;render();}catch(err){toast("Couldn't save: "+err.message);}});
   app.querySelectorAll("[data-mndel]").forEach(b=>b.onclick=async()=>{const id=b.dataset.mndel;try{await store.deleteMeetingNote(id);project.meetingNotes=project.meetingNotes.filter(x=>x.id!==id);ui.noteEdit=null;render();}catch(err){toast("Couldn't remove: "+err.message);}});
   const nd=$("#notesDraft",app);if(nd)nd.onclick=async()=>{const ids=notesFor(notesMeeting()).filter(n=>!n.directive_id&&!n.skipped&&(n.body||"").trim()).map(n=>n.id);ui.notesDrafting=true;render();try{ui.notesDrafts=await store.draftFromNotes(ids);}finally{ui.notesDrafting=false;render();}};
   const db=$("#draftsBack",app);if(db)db.onclick=()=>{ui.notesDrafts=null;render();};
