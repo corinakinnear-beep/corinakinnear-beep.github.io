@@ -1,7 +1,7 @@
 # Studio
 
 A private client portal for a designer and their clients: one page per project with design directives by room, messages filed by room,
-documents, a timeline with payments, meetings with propose/confirm and notes, and a dashboard of every project.
+documents, a timeline with payments, meetings with propose/confirm, notes for any call or meeting with questions prepared for the next one, a private Studio notes page for the designer (products, vendors, contacts, with categories), and a dashboard of every project.
 Sign-in is by email alone. Anyone who signs up can run projects; the people they invite are clients.
 
 This is the generic version. It carries no designer identity: the designer's name, phone, reply-to address and payment information come from their Settings,

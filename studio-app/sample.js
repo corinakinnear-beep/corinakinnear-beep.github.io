@@ -61,6 +61,18 @@
   const noteSessions=[{id:"ns1",kind:"call",title:"Call about the garden doors",at:d(-6,16),created_at:d(-6,16)}];
   meetingNotes.push({id:"mn5",session_id:"ns1",room:"Outdoor",question:"",body:"wants the garden doors to open fully; keep the step flush",created_at:d(-6,16),author_id:"u-designer",directive_id:null,skipped:false});
 
+  // Prepared for the next meeting: questions to ask and things to cover.
+  meetingNotes.push(
+    {id:"pp1",meeting_id:null,session_id:null,kind:"prep",room:"Kitchen",question:"Induction or gas, now that the hood can't go over the island?",body:"",created_at:d(-1,9),author_id:"u-designer",directive_id:null,skipped:false,done:false},
+    {id:"pp2",meeting_id:null,session_id:null,kind:"prep",room:"Bathrooms",question:"Is a tub anywhere in the house a must?",body:"",created_at:d(-1,9),author_id:"u-designer",directive_id:null,skipped:false,done:false},
+    {id:"pp3",meeting_id:null,session_id:null,kind:"agenda",room:"",question:"",body:"Bring the three plaster samples and the oak flooring board",created_at:d(-1,9),author_id:"u-designer",directive_id:null,skipped:false,done:false});
+  // The designer's own notes across every project, each with an optional category.
+  window.SAMPLE_STUDIO_NOTES=[
+    {id:"sn1",kind:"Products",body:"Limewash plaster, warm white\nSample ordered for the living room.",created_at:d(-3,9)},
+    {id:"sn2",kind:"Vendors",body:"Harbor Stone & Tile\nMarta · (555) 010-0177\nGood remnant yard, fast quotes.",created_at:d(-8,9)},
+    {id:"sn3",kind:"Contractors",body:"Ruiz Finish Carpentry\nBuilt-ins and inlaid shelving. Booked about six weeks out.",created_at:d(-10,9)},
+    {id:"sn4",kind:"",body:"Ask the city about the over-the-counter permit for interior-only work.",created_at:d(-1,15)}];
+
   window.SAMPLE_PROJECT={
     id:"p-sample-home",
     name:"Sam and Priya's home",
