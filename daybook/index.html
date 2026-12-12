@@ -51,6 +51,10 @@ h1{font:300 clamp(36px,8.4vw,76px)/1.02 var(--fd);letter-spacing:-.02em;margin:3
 .btn.icon{flex:none;width:44px;height:44px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-2)}
 .btn.icon:hover,.btn.icon:focus-visible{background:var(--frame)}
 .btn.icon.on{background:var(--accent);color:var(--surface);box-shadow:none}
+form.dump{flex-wrap:wrap;justify-content:flex-end}
+form.dump textarea{flex:1 1 100%;min-height:54px}
+.nudge{margin-top:8px}
+.nudge .fine{margin:0 0 6px}
 .btn.icon svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #shotMsg{color:var(--muted);font-size:14.5px;margin:10px 0 0}
 .qbtn{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--muted);background:transparent;color:var(--muted);font:500 12px/1 var(--fb);cursor:pointer;padding:0;margin-left:2px}
@@ -264,6 +268,7 @@ a.chip{text-decoration:none}
     <label for="newText" class="label" style="position:absolute;left:-9999px">New item</label>
     <textarea id="newText" rows="2" placeholder="What came to mind? Say when, if you know." enterkeyhint="done"></textarea>
     <button type="button" class="btn icon" id="shotBtn" hidden aria-label="Add a screenshot" title="Add a screenshot"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="img"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" data-i="ok" hidden><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    <button type="button" class="btn icon" id="micBtn" hidden aria-label="Speak a task" aria-pressed="false" title="Speak a task"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
     <button class="btn" type="submit">Add</button>
   </form>
   <div class="opts" id="pick"></div>
@@ -494,7 +499,7 @@ function itemHTML(t,ctx){
   return `<li class="item${t.done?" done":""}${justChecked===t.id?" pop":""}" data-id="${sid}">
     <button type="button" class="check" data-act="toggle" aria-label="${t.done?"Mark not done":"Mark done"}: ${esc(t.text)}">${CHECK}</button>${dot}
     <div class="body"><button type="button" class="txt" data-act="open" aria-expanded="${open}">${esc(t.text)}</button>
-      <div class="sub">${tags.join("")}</div>${edit}</div></li>`;
+      <div class="sub">${tags.join("")}</div>${ctx==="today"&&!open&&stuckDays(t)>=3?`<div class="nudge"><p class="fine">On Today for ${stuckDays(t)} days.</p><div class="chips"><button type="button" class="chip" data-act="n-tmrw">Tomorrow</button><button type="button" class="chip" data-act="n-break">Break it up</button><button type="button" class="chip" data-act="n-off">Take off Today</button></div></div>`:""}${edit}</div></li>`;
 }
 
 /* edit boxes are as tall as what is written in them, so nothing has to be scrolled inside a box */
@@ -513,6 +518,44 @@ async function tidyInbox(){
     try{ if(Object.keys(patch).length) await col.doc(t.id).update(patch) }catch(e){ return }
   }
 }
+/* ---------- speak a task ---------- */
+(()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return;
+  const b=$("#micBtn"), box=$("#newText"); b.hidden=false;
+  let rec=null, base="";
+  const stop=()=>{ try{ rec&&rec.stop() }catch(e){} };
+  b.addEventListener("click",()=>{
+    if(rec){ stop(); return }
+    try{
+      rec=new SR(); rec.lang=navigator.language||"en-US"; rec.interimResults=true; rec.continuous=false;
+      base=box.value.trim(); 
+      rec.onresult=e=>{ let said=""; for(const r of e.results) said+=r[0].transcript; box.value=(base?base+" ":"")+said.trim(); growBox() };
+      rec.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed") toast("Allow the microphone to speak a task"); else if(e.error!=="aborted"&&e.error!=="no-speech") toast("Didn't catch that. Try again") };
+      rec.onend=()=>{ rec=null; b.classList.remove("on"); b.setAttribute("aria-pressed","false"); box.focus() };
+      rec.start(); b.classList.add("on"); b.setAttribute("aria-pressed","true"); toast("Listening…");
+    }catch(e){ rec=null; b.classList.remove("on"); toast("The microphone isn't available here") }
+  });
+})();
+/* ---------- quiet bookkeeping: the day a due date falls on (so the email can match the app), and how long a task has sat on Today ---------- */
+let syncT=null;
+function queueSync(){
+  if(syncT||!col||readOnly||!loaded) return;
+  syncT=setTimeout(async()=>{
+    let n=0;
+    try{ for(const t of tasks){
+      if(t.done) continue;
+      const patch={};
+      if((t.due||"")!==(t.dueSrc||"")){ patch.dueSrc=t.due||""; patch.dueDay=t.due?parseDue(t.due):null }
+      const on=isToday(t)&&!t.daily;
+      if(on&&!t.todaySince) patch.todaySince=sod();
+      if(!on&&t.todaySince) patch.todaySince=null;
+      if(Object.keys(patch).length){ await col.doc(t.id).update(patch); if(++n>=25) break }
+    } }catch(e){}
+    syncT=null;
+  },3000);
+}
+/* on Today three days or more, and not tied to a clock time: offer a gentle way out */
+const stuckDays=t=>(!t.done&&!t.daily&&t.todaySince&&!schedToday(t)&&!(t.nudgeOff>Date.now()))?Math.floor((sod()-t.todaySince)/DAY):0;
 function sortItems(a,b){
   if(!!a.done!==!!b.done) return a.done?1:-1;
   const p={now:0,soon:1,someday:2};
@@ -562,7 +605,7 @@ function render(){
   if(wasFin&&$("#fin")) $("#fin").open=true;
   for(const id in drafts){ const el=document.getElementById(id); if(el) el.value=drafts[id] }
   justChecked=null;
-  growAll();
+  growAll(); queueSync();
   if(!tidied&&loaded&&col&&!readOnly&&tasks.length){ tidied=true; setTimeout(tidyInbox,2500) }
   renderReview(true);
 }
@@ -830,6 +873,9 @@ $("#main").addEventListener("click",e=>{
     case "unremind": { const f=document.getElementById("er-"+id); if(f) f.value="";
       write(()=>ref.update({remindAt:null,reminded:false}),"Reminder cleared"); break; }
     case "breakup": breakUp(t); break;
+    case "n-tmrw": write(()=>ref.update({today:false,forDay:sod()+DAY,todaySince:null,...(dueToday(t)?{nudgeOff:sod()+DAY}:{})}),"Moved to Tomorrow"); break;
+    case "n-off": write(()=>ref.update({today:false,forDay:null,todaySince:null,nudgeOff:sod()+7*DAY}),`Back in ${CATNAME[catOf(t)]||"your list"}`); break;
+    case "n-break": openId=id; confirmId=null; render(); breakUp(t); break;
     case "edit-steps": if(proposal&&proposal.steps){ proposal.editing=true; render(); document.getElementById("ps-"+id)?.focus() } break;
     case "use-steps": if(proposal&&proposal.steps){ const box=document.getElementById("ps-"+id);
       const list=box?box.value.split("\n").map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,"").trim().slice(0,120)).filter(Boolean).slice(0,12):proposal.steps;
