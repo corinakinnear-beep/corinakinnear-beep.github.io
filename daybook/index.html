@@ -160,6 +160,9 @@ ul{list-style:none;margin:4px 0 0;padding:0}
 .fields .label{margin-top:8px}
 .field{width:100%;font:400 16.5px/1.5 var(--fb);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
 .field:focus{outline:none;border-color:var(--accent)}
+.field.grow{resize:none;overflow:hidden;display:block}
+.toolhead{margin-top:44px;padding-top:14px;border-top:1px solid var(--line)}
+.toolhead + .tools{margin-top:12px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row .field{flex:1;min-width:150px}
 .row select.field{flex:0 0 auto;width:auto;min-width:0}
@@ -168,6 +171,10 @@ ul{list-style:none;margin:4px 0 0;padding:0}
 .step .check{width:18px;height:18px;margin:0}
 .step .check svg{width:11px;height:11px}
 .step.done span:last-child{color:var(--muted);text-decoration:line-through}
+.propbox{margin-top:14px}
+.propbox .label{display:block;margin-bottom:6px}
+.propbox .fine{margin:6px 0 0}
+.prop li{padding:3px 0;font-size:16.5px;line-height:1.45}
 .prop{margin:8px 0 0;padding:0 0 0 18px;list-style:disc;color:var(--ink-2)}
 
 /* old-task review */
@@ -264,6 +271,7 @@ a.chip{text-decoration:none}
   <p id="shotMsg" role="status" aria-live="polite" hidden></p>
   <input type="file" id="shotFile" multiple hidden aria-label="Choose a screenshot">
 
+  <div class="toolhead label">Your list</div>
   <div class="tools">
     <div class="row"><button type="button" class="btn play" id="playBtn"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg><span id="playLbl">Play my briefing</span></button>
     <button type="button" class="btn ghost" id="coachBtn">Coach me</button></div>
@@ -290,7 +298,9 @@ function setCats(list){
 }
 const catOf=t=>CATNAME[t.cat]?t.cat:"inbox";
 const catKeys=()=>CATS.filter(c=>c[0]!=="inbox").map(c=>c[0]).join("|");
-const catGuide=()=>CATS.filter(c=>c[0]!=="inbox").map(([k,n])=>`${k} = ${n}${CAT_HINT[k]&&n===Object.fromEntries(DEFAULT_CATS)[k]?` (${CAT_HINT[k]})`:""}`).join("\n");
+const catGuide=()=>CATS.filter(c=>c[0]!=="inbox").map(([k,n])=>`${k} = ${n}${CAT_HINT[k]&&n===Object.fromEntries(DEFAULT_CATS)[k]?` (${CAT_HINT[k]})`:""}${catExamples(k)}`).join("\n");
+/* a few things already filed in a category, so new ones are sorted the way this person sorts */
+const catExamples=k=>{ const ex=tasks.filter(t=>t.cat===k&&t.text).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,4).map(t=>String(t.text).slice(0,60).replace(/["\n|;]/g," ").trim()); return ex.length?` | already filed here: ${ex.join("; ")}`:"" };
 async function saveCats(list,msg){
   if(!catsRef||readOnly){ toast("Sign in first"); return false }
   try{ await catsRef.set({list:list.filter(c=>c[0]!=="inbox").map(([k,n])=>({k,n}))}); setCats(list.filter(c=>c[0]!=="inbox").map(([k,n])=>({k,n}))); renderPick(); render(); if(msg) toast(msg); return true }
@@ -431,7 +441,6 @@ function itemHTML(t,ctx){
   if(t.scheduledAt&&!t.done&&(ctx==="planned"||ctx==="today"||ctx==="tomorrow")) tags.push(`<span class="tag sage">${ctx==="planned"?esc(fD(t.scheduledAt))+" · ":""}${esc(fT(t.scheduledAt))}</span>`);
   if(ctx==="later"&&t.deferUntil) tags.push(`<span class="tag">Back ${esc(fD(t.deferUntil))}</span>`);
   if(t.due) tags.push(`<span class="tag">Due ${esc(t.due)}</span>`);
-  if(t.cue&&!t.done) tags.push(`<span class="tag">${esc(t.cue)}</span>`);
   if(t.delegatedTo&&!t.done) tags.push(`<span class="tag">With ${esc(t.delegatedTo)}</span>`);
   if(t.remindAt&&!t.reminded&&!t.done) tags.push(`<span class="tag sage">Reminder ${esc(fD(t.remindAt))} ${esc(fT(t.remindAt))}</span>`);
   if(t.daily&&!t.done) tags.push('<span class="tag">Every day</span>');
@@ -445,8 +454,10 @@ function itemHTML(t,ctx){
     let prop="";
     if(proposal&&proposal.id===t.id){
       prop=proposal.loading?`<p class="hint">Thinking of small steps…</p>`
-        :`<span class="label">Suggested steps</span><ul class="prop">${proposal.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
-          <div class="chips"><button type="button" class="btn small" data-act="use-steps">Use these</button><button type="button" class="chip" data-act="breakup">Try again</button><button type="button" class="chip" data-act="no-steps">No thanks</button></div>`;
+        :`<span class="label">Suggested steps</span>${proposal.editing
+            ?`<textarea class="field grow" id="ps-${sid}" aria-label="Steps, one on each line">${esc(proposal.steps.join("\n"))}</textarea><p class="fine">One step on each line.</p>`
+            :`<ul class="prop">${proposal.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`}
+          <div class="chips"><button type="button" class="btn small" data-act="use-steps">Use these</button>${proposal.editing?"":'<button type="button" class="chip" data-act="edit-steps">Edit these</button>'}<button type="button" class="chip" data-act="breakup">Try again</button><button type="button" class="chip" data-act="no-steps">No thanks</button></div>`;
     }
     const energy=EN.map(([k,n])=>`<button type="button" class="chip" data-act="energy" data-e="${k}" aria-pressed="${t.energy===k}"><span class="dot e-${k}"></span>${n}</button>`).join("");
     const moves=`<select class="sel" data-move aria-label="Move to another category">${CATS.map(([k,n])=>`<option value="${esc(k)}"${k===catOf(t)?" selected":""}>${esc(n)}</option>`).join("")}</select>`;
@@ -461,10 +472,10 @@ function itemHTML(t,ctx){
     const calLink=t.scheduledAt&&!t.done?`<div class="chips"><a class="chip" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t.text)}&dates=${z(t.scheduledAt)}/${z(t.scheduledAt+(t.schedMin||60)*6e4)}&details=${encodeURIComponent("From your Daybook")}">Add to Google Calendar ↗</a></div>`:"";
     const rem=owner?`<label class="label" for="er-${sid}">Email me a reminder at</label>
       <div class="row"><input class="field" type="datetime-local" step="3600" id="er-${sid}" value="${t.remindAt&&!t.reminded?localDT(t.remindAt):""}">${t.remindAt&&!t.reminded?'<button type="button" class="chip" data-act="unremind">Clear</button>':""}</div>`:"";
-    edit=`<div class="edit">${stepsHTML}${prop}
+    edit=`<div class="edit">${stepsHTML}
       <div class="fields">
-      <label class="label" for="et-${sid}">Task</label><input class="field" id="et-${sid}" value="${esc(t.text)}">
-      <label class="label" for="en-${sid}">Notes</label><textarea class="field" id="en-${sid}" rows="3" placeholder="Who, where, what to bring, links">${esc(t.note)}</textarea>
+      <label class="label" for="et-${sid}">Task</label><textarea class="field grow" id="et-${sid}" rows="1">${esc(t.text)}</textarea>
+      <label class="label" for="en-${sid}">Notes</label><textarea class="field grow" id="en-${sid}" rows="3" placeholder="Who, where, what to bring, links">${esc(t.note)}</textarea>
       <label class="label" for="es-${sid}">Plan a time</label>
       <div class="row"><input class="field" type="datetime-local" id="es-${sid}" value="${t.scheduledAt&&!t.done?localDT(t.scheduledAt):""}">
         <select class="field" id="em-${sid}" aria-label="How long">${durs}</select>
@@ -472,13 +483,12 @@ function itemHTML(t,ctx){
         ${t.scheduledAt?'<button type="button" class="chip" data-act="unsched">Clear</button>':""}</div>
       ${calLink}
       <label class="label" for="ed-${sid}">Due</label><input class="field" id="ed-${sid}" value="${esc(t.due)}" placeholder="e.g. Fri Nov 13">
-      <label class="label" for="ec-${sid}">Cue: do it right…</label><input class="field" id="ec-${sid}" value="${esc(t.cue)}" placeholder="e.g. after dance class">
       ${rem}
       <div class="chips"><button type="button" class="btn small" data-act="save">Save</button><button type="button" class="chip" data-act="open">Close</button></div>
       </div>
       <span class="label">Energy</span><div class="chips">${energy}</div>
       <span class="label">Category</span><div class="chips">${moves}</div>
-      <div class="chips">${del}</div></div>`;
+      <div class="chips">${del}</div>${prop?`<div class="propbox">${prop}</div>`:""}</div>`;
   }
   const dot=t.energy&&ENNAME[t.energy]&&!t.done?`<span class="dot e-${t.energy}" role="img" aria-label="${ENNAME[t.energy]} energy" title="${ENNAME[t.energy]} energy"></span>`:"";
   return `<li class="item${t.done?" done":""}${justChecked===t.id?" pop":""}" data-id="${sid}">
@@ -487,6 +497,22 @@ function itemHTML(t,ctx){
       <div class="sub">${tags.join("")}</div>${edit}</div></li>`;
 }
 
+/* edit boxes are as tall as what is written in them, so nothing has to be scrolled inside a box */
+const growOne=el=>{ el.style.height="auto"; el.style.height=(el.scrollHeight+2)+"px" };
+const growAll=()=>document.querySelectorAll("#main textarea.grow").forEach(growOne);
+document.addEventListener("input",e=>{ if(e.target.matches&&e.target.matches("#main textarea.grow")) growOne(e.target) });
+addEventListener("resize",growAll);
+/* things left in "To sort" (added while the AI was busy or offline) get one more try, a few at a time */
+let tidied=false;
+async function tidyInbox(){
+  const stuck=tasks.filter(t=>!t.done&&catOf(t)==="inbox"&&(t.createdAt||0)<Date.now()-6e4).slice(0,6);
+  for(const t of stuck){
+    const r=await autoSort(String(t.text||"")); if(!r) return;
+    const cur=byId(t.id); if(!cur||cur.done||catOf(cur)!=="inbox") continue;
+    const patch={}; if(r.cat&&r.cat!=="inbox") patch.cat=r.cat; if(r.energy&&!cur.energy) patch.energy=r.energy;
+    try{ if(Object.keys(patch).length) await col.doc(t.id).update(patch) }catch(e){ return }
+  }
+}
 function sortItems(a,b){
   if(!!a.done!==!!b.done) return a.done?1:-1;
   const p={now:0,soon:1,someday:2};
@@ -536,6 +562,8 @@ function render(){
   if(wasFin&&$("#fin")) $("#fin").open=true;
   for(const id in drafts){ const el=document.getElementById(id); if(el) el.value=drafts[id] }
   justChecked=null;
+  growAll();
+  if(!tidied&&loaded&&col&&!readOnly&&tasks.length){ tidied=true; setTimeout(tidyInbox,2500) }
   renderReview(true);
 }
 
@@ -769,8 +797,8 @@ $("#main").addEventListener("click",e=>{
     }
     case "open": openId=openId===id?null:id; confirmId=null; if(proposal&&proposal.id!==openId) proposal=null; render(); break;
     case "save": {
-      const text=val("et-")||t.text, note=val("en-"), due=val("ed-"), cue=val("ec-"), r=val("er-");
-      const patch={text, note, due, cue};
+      const text=val("et-")||t.text, note=val("en-"), due=val("ed-"), r=val("er-");
+      const patch={text:text.replace(/\s*\n+\s*/g," "), note, due};
       let msg="Saved";
       if(t.today&&!t.daily&&due&&due!==(t.due||"")){
         const d=parseDue(due);
@@ -799,7 +827,11 @@ $("#main").addEventListener("click",e=>{
     case "unremind": { const f=document.getElementById("er-"+id); if(f) f.value="";
       write(()=>ref.update({remindAt:null,reminded:false}),"Reminder cleared"); break; }
     case "breakup": breakUp(t); break;
-    case "use-steps": if(proposal&&proposal.steps){ const steps=proposal.steps.map(s=>({t:s,done:false})); proposal=null; write(()=>ref.update({steps}),"Steps added") } break;
+    case "edit-steps": if(proposal&&proposal.steps){ proposal.editing=true; render(); document.getElementById("ps-"+id)?.focus() } break;
+    case "use-steps": if(proposal&&proposal.steps){ const box=document.getElementById("ps-"+id);
+      const list=box?box.value.split("\n").map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,"").trim().slice(0,120)).filter(Boolean).slice(0,12):proposal.steps;
+      if(!list.length){ toast("Write at least one step"); break }
+      const steps=list.map(s=>({t:s,done:false})); proposal=null; write(()=>ref.update({steps}),"Steps added") } break;
     case "no-steps": proposal=null; render(); break;
     case "step": { const i=+b.dataset.i; const steps=(t.steps||[]).map((s,j)=>j===i?{t:s.t,done:!s.done}:{t:s.t,done:!!s.done}); write(()=>ref.update({steps})); break; }
     case "del": confirmId=id; render(); break;
@@ -819,7 +851,7 @@ Notes: """${String(t.note||"").slice(0,600)}"""
 Reply with JSON only: {"steps":["...","..."]}`,{modelTier:"quick",cache:false});
     const steps=(r&&Array.isArray(r.steps)?r.steps:[]).filter(s=>typeof s==="string"&&s.trim()).slice(0,6).map(s=>s.trim().slice(0,120));
     if(!steps.length) throw 0;
-    if(proposal&&proposal.id===t.id){ proposal={id:t.id,steps}; render() }
+    if(proposal&&proposal.id===t.id){ proposal={id:t.id,steps}; render(); document.querySelector("#main .propbox")?.scrollIntoView({behavior:"smooth",block:"nearest"}) }
   }catch(e){ proposal=null; render(); toast(e&&e.code==="not_granted"?"Claude wasn't allowed on this page":"Couldn't suggest steps. Try again") }
 }
 
