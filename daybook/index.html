@@ -509,8 +509,7 @@ function itemHTML(t,ctx){
     const has=t.scheduledAt&&!t.done, at=has?t.scheduledAt:nextSlot(), dt=localDT(at);
     const planHTML=planId===t.id
       ? `<span class="label">Plan a time</span>
-         <div class="plan"><label class="label" for="esd-${sid}">Day</label><input class="field" type="date" id="esd-${sid}" value="${dt.slice(0,10)}">
-         <label class="label" for="est-${sid}">Time</label><input class="field" type="time" id="est-${sid}" step="300" value="${dt.slice(11)}">
+         <div class="plan"><label class="label" for="esd-${sid}">Day and time</label><input class="field" type="datetime-local" id="esd-${sid}" value="${dt}">
          <span class="label">How long</span><div class="row">${durFields("esh-"+sid,"esm-"+sid,t.schedMin||60)}</div></div>
          <div class="chips"><button type="button" class="btn small" data-act="sched">Plan it</button><button type="button" class="chip" data-act="plan-open">Cancel</button></div>`
       : `<div class="chips"><button type="button" class="chip" data-act="plan-open">${has?`Planned ${esc(fD(t.scheduledAt))} · ${esc(fT(t.scheduledAt))} · ${durLabel(t.schedMin||60)}`:"Plan a time"}</button>${has?'<button type="button" class="chip" data-act="unsched">Clear</button>':""}</div>`;
@@ -928,7 +927,7 @@ $("#main").addEventListener("click",e=>{
       break;
     }
     case "sched": {
-      const d=val("esd-"), tm=val("est-"); const ms=d&&tm?new Date(d+"T"+tm).getTime():NaN;
+      const d=val("esd-"); const ms=d?new Date(d).getTime():NaN;
       if(isNaN(ms)){toast("Pick a day and time first");break}
       if(ms<Date.now()){toast("That time has passed");break}
       const mins=readDur("esh-"+id,"esm-"+id);
