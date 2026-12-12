@@ -60,6 +60,8 @@ h1{font:300 clamp(36px,8.4vw,76px)/1.02 var(--fd);letter-spacing:-.02em;margin:3
 .btn.icon.on{background:var(--accent);color:var(--surface);box-shadow:none}
 form.dump{flex-wrap:wrap;justify-content:flex-end}
 form.dump textarea{flex:1 1 100%;min-height:54px}
+.getapp{margin-top:44px;padding-top:14px;border-top:1px solid var(--line)}
+.getapp .fine{margin:0 0 8px}
 .nudge{margin-top:8px}
 .nudge .fine{margin:0 0 6px}
 .btn.icon svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -294,6 +296,7 @@ a.chip{text-decoration:none}
 
   <div id="review"></div>
   <div id="main"></div>
+  <div class="getapp" id="getapp" hidden><p class="fine" id="getappMsg">Put Daybook on your home screen, like an app.</p><div class="chips"><button type="button" class="chip" id="getappGo">Show me how</button><button type="button" class="chip" id="getappNo">No thanks</button></div></div>
 
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -525,6 +528,25 @@ async function tidyInbox(){
     try{ if(Object.keys(patch).length) await col.doc(t.id).update(patch) }catch(e){ return }
   }
 }
+/* ---------- put it on the phone's home screen ---------- */
+(()=>{
+  const box=$("#getapp"), go=$("#getappGo"), msg=$("#getappMsg");
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  let off=false; try{ off=localStorage.getItem("getapp")==="no" }catch(e){}
+  if(standalone||off) return;
+  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  let ask=null;
+  const hide=()=>{ box.hidden=true; try{ localStorage.setItem("getapp","no") }catch(e){} };
+  addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); ask=e; go.textContent="Add it"; box.hidden=false });
+  addEventListener("appinstalled",hide);
+  if(ios) box.hidden=false;
+  go.addEventListener("click",async()=>{
+    if(ask){ ask.prompt(); try{ await ask.userChoice }catch(e){} ask=null; box.hidden=true; return }
+    msg.textContent=/CriOS|FxiOS|EdgiOS/.test(ua)?"Tap the Share button at the top of the screen, then \"Add to Home Screen\".":"Tap the Share button at the bottom of Safari (the square with an arrow), then \"Add to Home Screen\".";
+    go.hidden=true; $("#getappNo").textContent="Got it";
+  });
+  $("#getappNo").addEventListener("click",hide);
+})();
 /* ---------- speak a task ---------- */
 (()=>{
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return;
