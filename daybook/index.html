@@ -505,11 +505,11 @@ addEventListener("resize",growAll);
 /* things left in "To sort" (added while the AI was busy or offline) get one more try, a few at a time */
 let tidied=false;
 async function tidyInbox(){
-  const stuck=tasks.filter(t=>!t.done&&catOf(t)==="inbox"&&(t.createdAt||0)<Date.now()-6e4).slice(0,6);
+  const stuck=tasks.filter(t=>!t.done&&catOf(t)==="inbox"&&!t.sortTried&&(t.createdAt||0)<Date.now()-6e4).slice(0,6);
   for(const t of stuck){
     const r=await autoSort(String(t.text||"")); if(!r) return;
     const cur=byId(t.id); if(!cur||cur.done||catOf(cur)!=="inbox") continue;
-    const patch={}; if(r.cat&&r.cat!=="inbox") patch.cat=r.cat; if(r.energy&&!cur.energy) patch.energy=r.energy;
+    const patch={sortTried:true}; if(r.cat&&r.cat!=="inbox") patch.cat=r.cat; if(r.energy&&!cur.energy) patch.energy=r.energy;
     try{ if(Object.keys(patch).length) await col.doc(t.id).update(patch) }catch(e){ return }
   }
 }
@@ -574,19 +574,22 @@ $("#newText").addEventListener("input",growBox);
 $("#newText").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); $("#dump").requestSubmit() } });
 const dueLabel=ms=>new Date(ms).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
 /* Words that plainly mean today. Used straight away, so "today" never depends on the AI answering. */
-const saysToday=text=>/\b(today|tonight|this (morning|afternoon|evening)|right now|asap)\b/i.test(text);
-const saysTomorrow=text=>/\b(tomorrow|tmrw|tmr)\b/i.test(text);
+const saysToday=text=>/(?<!\bnot )\b(today|tonight|this (morning|afternoon|evening)|right now|asap)\b(?!['’]s)/i.test(text);
+const saysTomorrow=text=>/(?<!\bnot )\b(tomorrow|tmrw|tmr)\b(?!['’]s)/i.test(text);
+/* once it is on the Today or Tomorrow list, the word itself is no longer needed in the title */
+const dropDayWord=text=>{ const c=text.replace(/[,;:]?\s*\b(?:for |on )?(today|tomorrow|tmrw|tmr)\b(?!['’]s)/ig,"").replace(/\s{2,}/g," ").replace(/\s+([,.!?])/g,"$1").replace(/^[\s,;:.-]+|[\s,;:-]+$/g,""); return c.length>=2?c.charAt(0).toUpperCase()+c.slice(1):text };
 $("#dump").addEventListener("submit",e=>{
   e.preventDefault();
   const inp=$("#newText"); const text=inp.value.trim();
   if(pendingShots.length){ const files=pendingShots; pendingShots=[]; shotButton(); addShots(files); return }   /* the note in the box goes with the screenshot */
   if(!text) return;
   const cat=chosen, en=chosenEnergy, today=saysToday(text), tmrw=!today&&saysTomorrow(text);
+  const title=(today||tmrw)?dropDayWord(text):text;
   inp.value=""; growBox(); chosen="inbox"; chosenEnergy=null; renderPick();
   if(!col||readOnly){toast("Sign in first");return}
   (async()=>{
     let ref;
-    try{ ref=await col.add({text,cat,done:false,doneAt:null,today,pri:"soon",createdAt:Date.now(),src:"page",...(tmrw?{forDay:sod()+DAY}:{}),...(en?{energy:en}:{})}) }
+    try{ ref=await col.add({text:title,cat,done:false,doneAt:null,today,pri:"soon",createdAt:Date.now(),src:"page",...(tmrw?{forDay:sod()+DAY}:{}),...(en?{energy:en}:{})}) }
     catch(e){ toast(e&&e.code==="quota_exceeded"?"List is full. Clear some finished items":"Couldn't save. Try again"); return }
     toast(today?"Added to Today":tmrw?"Added to Tomorrow":cat==="inbox"?"Added · sorting…":`Added to ${CATNAME[cat]}`);
     const r=await autoSort(text);
