@@ -171,8 +171,17 @@ ul{list-style:none;margin:4px 0 0;padding:0}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
 .body{flex:1;min-width:0}
 .txt{display:block;width:100%;background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:0;overflow-wrap:anywhere}
-.item.done{touch-action:pan-y;transition:transform .25s ease,opacity .25s ease;will-change:transform}
-.item.done.dragging{transition:none}
+.item{position:relative;touch-action:pan-y;transition:transform .25s ease,opacity .25s ease}
+.item.dragging{transition:none}
+#main ul{overflow:hidden;overflow-x:clip}
+.swl,.swr{position:absolute;top:3px;bottom:4px;display:flex;align-items:stretch;gap:6px;visibility:hidden}
+.item.dragging .swl,.item.dragging .swr,.item.swopen .swl,.item.swopen .swr{visibility:visible}
+.swl{right:100%;padding-right:10px}
+.swr{left:100%;padding-left:10px}
+.swb{flex:none;width:62px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:12px;background:var(--accent);color:var(--surface);cursor:pointer;font:500 10.5px/1 var(--fb);letter-spacing:.06em;text-transform:uppercase;padding:2px 4px}
+.swb svg{width:17px;height:17px}
+.swb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.swl .swb + .swb{background:var(--accent-2)}
 .item.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--accent-2)}
 .sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
 .sub:empty{display:none}
@@ -258,11 +267,11 @@ a.chip{text-decoration:none}
 </div>
 
 <div class="gate sett" id="settings" hidden>
-  <header class="mast"><span class="label"><b>Daybook</b></span><button type="button" class="chip" data-s="back">Back to my list</button></header>
+  <header class="mast"><span class="label"><b>Daybook</b></span><button type="button" class="chip" data-s="back">Back to my Daybook</button></header>
   <h1>My Settings</h1>
   <p class="lede">Tap a line to open it.</p>
   <div id="settBody" style="margin-top:26px"></div>
-  <div class="chips" style="margin-top:28px"><button type="button" class="btn small" data-s="back">Back to my list</button></div>
+  <div class="chips" style="margin-top:28px"><button type="button" class="btn small" data-s="back">Back to my Daybook</button></div>
 </div>
 
 <div class="wrap" id="app" hidden>
@@ -293,7 +302,7 @@ a.chip{text-decoration:none}
   </div>
 
   <h1 id="greet">Hello</h1>
-  <p class="lede" id="lede">Your lists are loading.</p>
+  <p class="lede" id="lede">Your Daybook is loading.</p>
 
   <form class="dump" id="dump" autocomplete="off">
     <label for="newText" class="label" style="position:absolute;left:-9999px">New item</label>
@@ -303,11 +312,11 @@ a.chip{text-decoration:none}
     <button class="btn" type="submit">Add</button>
   </form>
   <div class="opts" id="pick"></div>
-  <p class="fine" id="pickHelp" hidden>Daybook will try to sort each task and give it an energy level. You can also choose them yourself when you write a task, or change them later. If you know when you want to do it, write that in too, like "today", "Friday at 3" or "by Dec 12", and it goes on your list for then.</p>
+  <p class="fine" id="pickHelp" hidden>Daybook will try to sort each task and give it an energy level. You can also choose them yourself when you write a task, or change them later. If you know when you want to do it, write that in too, like "today", "Friday at 3" or "by Dec 12", and it is planned for then.</p>
   <p id="shotMsg" role="status" aria-live="polite" hidden></p>
   <input type="file" id="shotFile" multiple hidden aria-label="Choose a screenshot">
 
-  <div class="toolhead label">Your list</div>
+  <div class="toolhead label">Your Daybook</div>
   <div class="tools">
     <div class="row"><button type="button" class="btn play" id="playBtn"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg><span id="playLbl">Play my briefing</span></button>
     <button type="button" class="btn ghost" id="coachBtn">Coach me</button></div>
@@ -349,6 +358,7 @@ const GCAL="Google Calendar";
 let tasks=[], col=null, chosen="inbox", openId=null, confirmId=null, justChecked=null, loaded=false, readOnly=false, pending=false;
 let efilter="all"; try{ efilter=localStorage.getItem("ef")||"all" }catch(e){}
 let cfilter="all"; try{ cfilter=localStorage.getItem("cf")||"all" }catch(e){}
+let stepsEdit=null, remId=null; // the task whose steps, or reminder box, are open for editing
 let planId=null;              // the task whose "Plan a time" box is open
 let proposal=null;            // {id, loading, steps}
 let review=null;              // {queue, i, undo, who}
@@ -468,7 +478,7 @@ const getMcp=async()=>null;
 async function write(fn,msg){
   if(!col||readOnly){toast("Sign in first");return false}
   try{await fn(); if(msg) toast(msg); return true}
-  catch(e){toast(e&&e.code==="quota_exceeded"?"List is full. Clear some finished items":owner?"Couldn't save. Try again":"Your account can't save in this shared copy yet");return false}
+  catch(e){toast(e&&e.code==="quota_exceeded"?"Your Daybook is full. Clear some finished items":owner?"Couldn't save. Try again":"Your account can't save in this shared copy yet");return false}
 }
 
 /* ---------- one task row ---------- */
@@ -488,7 +498,11 @@ function itemHTML(t,ctx){
   let edit="";
   if(open){
     const stepsHTML=steps.length?`<span class="label">Steps</span><div class="steps">${steps.map((s,i)=>
-      `<button type="button" class="step${s.done?" done":""}" data-act="step" data-i="${i}"><span class="check">${CHECK}</span><span>${esc(s.t)}</span></button>`).join("")}</div>`:"";
+      `<button type="button" class="step${s.done?" done":""}" data-act="step" data-i="${i}"><span class="check">${CHECK}</span><span>${esc(s.t)}</span></button>`).join("")}</div>
+      ${stepsEdit===t.id
+        ?`<textarea class="field grow" id="se-${sid}" aria-label="Steps, one on each line">${esc(steps.map(s=>s.t).join("\n"))}</textarea><p class="fine">One step on each line. Add, change or remove any.</p>
+          <div class="chips"><button type="button" class="btn small" data-act="steps-save">Save steps</button><button type="button" class="chip" data-act="steps-edit">Cancel</button></div>`
+        :`<div class="chips"><button type="button" class="chip" data-act="steps-edit">Edit steps</button></div>`}`:"";
     let prop="";
     if(proposal&&proposal.id===t.id){
       prop=proposal.loading?`<p class="hint">Thinking of small steps…</p>`
@@ -515,8 +529,11 @@ function itemHTML(t,ctx){
       : `<div class="chips"><button type="button" class="chip" data-act="plan-open">${has?`Planned ${esc(fD(t.scheduledAt))} · ${esc(fT(t.scheduledAt))} · ${durLabel(t.schedMin||60)}`:"Plan a time"}</button>${has?'<button type="button" class="chip" data-act="unsched">Clear</button>':""}</div>`;
     const z=ms=>new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g,"");
     const calLink=t.scheduledAt&&!t.done?`<div class="chips"><a class="chip" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t.text)}&dates=${z(t.scheduledAt)}/${z(t.scheduledAt+(t.schedMin||60)*6e4)}&details=${encodeURIComponent("From your Daybook")}">Add to Google Calendar ↗</a></div>`:"";
-    const rem=owner?`<label class="label" for="er-${sid}">Email me a reminder at</label>
-      <div class="row"><input class="field" type="datetime-local" step="3600" id="er-${sid}" value="${t.remindAt&&!t.reminded?localDT(t.remindAt):""}">${t.remindAt&&!t.reminded?'<button type="button" class="chip" data-act="unremind">Clear</button>':""}</div>`:"";
+    const hasRem=t.remindAt&&!t.reminded&&!t.done;
+    const rem=!owner?"":remId===t.id
+      ? `<div class="plan"><label class="label" for="er-${sid}">Email me a reminder at</label><input class="field" type="datetime-local" id="er-${sid}" value="${localDT(hasRem?t.remindAt:nextSlot())}"></div>
+         <div class="chips"><button type="button" class="btn small" data-act="rem-set">Set reminder</button><button type="button" class="chip" data-act="rem-open">Cancel</button></div>`
+      : `<div class="chips"><button type="button" class="chip" data-act="rem-open">${hasRem?`Reminder ${esc(fD(t.remindAt))} · ${esc(fT(t.remindAt))}`:"Email me a reminder"}</button>${hasRem?'<button type="button" class="chip" data-act="unremind">Clear</button>':""}</div>`;
     edit=`<div class="edit">${stepsHTML}
       <div class="fields">
       <label class="label" for="et-${sid}">Task</label><textarea class="field grow" id="et-${sid}" rows="1">${esc(t.text)}</textarea>
@@ -584,6 +601,14 @@ function installHTML(){
   });
   $("#getappNo").addEventListener("click",hide);
 })();
+/* open the phone's own day-and-time picker straight away where the browser allows it */
+function pickNow(fid){ const f=document.getElementById(fid); if(!f) return; f.scrollIntoView({behavior:"smooth",block:"center"}); try{ f.showPicker() }catch(e){ try{ f.focus({preventScroll:true}) }catch(_){} } }
+/* steps typed one on each line; a step that was already ticked stays ticked */
+function readSteps(id,t){
+  const old=Array.isArray(t.steps)?t.steps:[]; const used=new Set();
+  return (document.getElementById("se-"+id)?.value||"").split("\n").map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,"").trim().slice(0,120)).filter(Boolean).slice(0,12)
+    .map(x=>{ const i=old.findIndex((o,j)=>!used.has(j)&&o.t===x); if(i>=0) used.add(i); return {t:x,done:i>=0&&!!old[i].done} });
+}
 /* how long a planned task takes: hours and minutes, up to 9 hours, 1 hour if nothing is chosen */
 const durLabel=m=>{ const h=Math.floor(m/60), r=m%60; return (h?`${h} hr`:"")+(h&&r?" ":"")+(r?`${r} min`:"") };
 function durFields(hid,mid,mins){
@@ -640,6 +665,7 @@ function sortItems(a,b){
 }
 
 function render(){
+  swOpen=null;
   if(!loaded) return;
   const drafts={}; document.querySelectorAll("#main .edit .field").forEach(el=>{ if(el.id) drafts[el.id]=el.value });
   const today0=sod();
@@ -708,7 +734,7 @@ $("#dump").addEventListener("submit",e=>{
   (async()=>{
     let ref;
     try{ ref=await col.add({text:title,cat,done:false,doneAt:null,today,pri:"soon",createdAt:Date.now(),src:"page",...(tmrw?{forDay:sod()+DAY}:{}),...(en?{energy:en}:{})}) }
-    catch(e){ toast(e&&e.code==="quota_exceeded"?"List is full. Clear some finished items":"Couldn't save. Try again"); return }
+    catch(e){ toast(e&&e.code==="quota_exceeded"?"Your Daybook is full. Clear some finished items":"Couldn't save. Try again"); return }
     toast(today?"Added to Today":tmrw?"Added to Tomorrow":cat==="inbox"?"Added · sorting…":`Added to ${CATNAME[cat]}`);
     const r=await autoSort(text);
     if(!r) { if(cat==="inbox"&&!today&&!tmrw) toast("Added to To sort"); return }
@@ -719,7 +745,7 @@ $("#dump").addEventListener("submit",e=>{
     if(w&&w.day!==null){
       if(w.time!==null&&w.day+w.time>Date.now()&&!w.deadline) plan=w.day+w.time;
       else if(w.day===sod()&&!w.deadline){ patch.today=true; said="Added to Today" }
-      else if(w.day>sod()&&!w.deadline&&!today){ patch.forDay=w.day; said=w.day===sod()+DAY?"Added to Tomorrow":`On your list for ${dueLabel(w.day)}` }
+      else if(w.day>sod()&&!w.deadline&&!today){ patch.forDay=w.day; said=w.day===sod()+DAY?"Added to Tomorrow":`Planned for ${dueLabel(w.day)}` }
       else if(w.day>=sod()&&w.deadline){ patch.due=dueLabel(w.day)+(w.time!==null?", "+fT(w.day+w.time):""); said=`Due ${patch.due}` }
     }
     try{ if(Object.keys(patch).length) await ref.update(patch) }catch(e){}
@@ -812,7 +838,7 @@ async function addShots(list){
     const use=files.slice(0,shotLimits.maxCount||1);
     shotMsg(use.length>1?`Reading ${use.length} screenshots…`:"Reading your screenshot…");
     const images=[]; for(const f of use) images.push(await fitImage(f));
-    const r=await sample.json(`The user dropped ${use.length>1?"these images":"this image"} into their to-do list. It may be a screenshot of a message, email, note, web page, calendar, receipt or a photo.${hint?`
+    const r=await sample.json(`The user dropped ${use.length>1?"these images":"this image"} into their Daybook to-dos. It may be a screenshot of a message, email, note, web page, calendar, receipt or a photo.${hint?`
 They typed this note with it, which says what they want done with it: """${hint}"""
 Let the note decide the task. Use the image for the details the note leaves out, such as the person's name, the place or the date.`:""}
 Pull out every separate thing they need to do, buy, book, pay, reply to, attend or remember. Do not merge different things into one item, and do not split one thing into several.
@@ -847,7 +873,7 @@ Reply with JSON only: {"items":[{"text":"","cat":"","energy":"","due":"","note":
     case "images_unavailable": toast("Screenshots aren't available in this view"); break;
     case "image_rejected": toast("That image couldn't be read. Try another"); break;
     case "rate_limited": toast("Too many at once. Try again in a minute"); break;
-    case "quota_exceeded": toast("List is full. Clear some finished items"); break;
+    case "quota_exceeded": toast("Your Daybook is full. Clear some finished items"); break;
     case "empty": toast("Nothing to add was found in it"); break;
     default: toast("Couldn't read that. Try again");
   }
@@ -909,6 +935,8 @@ $("#main").addEventListener("click",e=>{
   const li=b.closest("[data-id]"); const id=li?.dataset.id; const t=byId(id); if(!t) return;
   const ref=col&&col.doc(id);
   const val=k=>(document.getElementById(k+id)?.value||"").trim();
+  /* on phones the last box touched keeps the focus after a button is tapped, which used to stop the screen from updating */
+  if(!/^(open|toggle|step)$/.test(b.dataset.act)){ const a=document.activeElement; if(a&&a!==b&&a.closest&&a.closest(".edit")&&/^(INPUT|SELECT)$/.test(a.tagName)){ const keep={}; document.querySelectorAll("#main .edit .field").forEach(el=>{ if(el.id) keep[el.id]=el.value }); a.blur(); for(const k in keep){ const el=document.getElementById(k); if(el&&el.value!==keep[k]) el.value=keep[k] } } }
   switch(b.dataset.act){
     case "toggle": {
       if(!t.done) justChecked=id;
@@ -916,11 +944,21 @@ $("#main").addEventListener("click",e=>{
       if(!t.done&&t.eventId&&t.scheduledAt>Date.now()){ dropEvent(t); patch.eventId=null; patch.scheduledAt=null }
       write(()=>ref.update(patch), t.done?null:"Done ✓ · swipe left to clear"); break;
     }
-    case "open": openId=openId===id?null:id; confirmId=null; planId=null; if(proposal&&proposal.id!==openId) proposal=null; render(); break;
+    case "open": openId=openId===id?null:id; confirmId=null; planId=null; remId=null; stepsEdit=null; if(proposal&&proposal.id!==openId) proposal=null; render(); break;
     case "save": {
-      const text=val("et-")||t.text, note=val("en-"), r=val("er-");
+      const text=val("et-")||t.text, note=val("en-"), r=val("er-"), pd=val("esd-");
       const patch={text:text.replace(/\s*\n+\s*/g," "), note};
       let msg="Saved";
+      /* an open "Plan a time" box is saved too, so Save never drops what was picked */
+      const pms=pd?new Date(pd).getTime():NaN, pmins=readDur("esh-"+id,"esm-"+id);
+      if(document.getElementById("se-"+id)) patch.steps=readSteps(id,t);
+      planId=null; remId=null; stepsEdit=null;
+      if(!isNaN(pms)&&pms>Date.now()&&(pms!==t.scheduledAt||pmins!==(t.schedMin||60))){
+        if(r){ const ms=new Date(r).getTime(); if(!isNaN(ms)&&ms!==t.remindAt){ patch.remindAt=ms; patch.reminded=false } }
+        openId=null; proposal=null;
+        write(()=>ref.update(patch)).then(()=>{ const cur=byId(id); if(cur) scheduleTask(cur,pms,pmins) });
+        break;
+      }
       if(r){ const ms=new Date(r).getTime(); if(!isNaN(ms)&&ms!==t.remindAt){ patch.remindAt=ms; patch.reminded=false; msg=ms<Date.now()?"Saved. That time has passed":verified?"Reminder set":"Saved. Confirm your email under Menu, My Settings, to get reminders" } }
       openId=null; proposal=null;
       write(()=>ref.update(patch),msg);
@@ -935,19 +973,29 @@ $("#main").addEventListener("click",e=>{
       scheduleTask(t,ms,mins).then(()=>render());
       break;
     }
-    case "plan-open": planId=planId===id?null:id; render(); if(planId) document.getElementById("esd-"+id)?.scrollIntoView({behavior:"smooth",block:"center"}); break;
+    case "plan-open": planId=planId===id?null:id; render(); if(planId) pickNow("esd-"+id); break;
     case "undue": write(()=>ref.update({due:"",dueDay:null,dueSrc:""}),"Due date removed"); break;
+    case "rem-open": remId=remId===id?null:id; render(); if(remId) pickNow("er-"+id); break;
+    case "rem-set": { const v=val("er-"); const ms=v?new Date(v).getTime():NaN;
+      if(isNaN(ms)){ toast("Pick a day and time first"); break }
+      remId=null;
+      write(()=>ref.update({remindAt:ms,reminded:false}), ms<Date.now()?"Saved. That time has passed":verified?`Reminder set for ${fD(ms)}, ${fT(ms)}`:"Saved. Confirm your email under Menu, My Settings, to get reminders"); break }
+    case "steps-edit": stepsEdit=stepsEdit===id?null:id; render(); if(stepsEdit) document.getElementById("se-"+id)?.focus(); break;
+    case "steps-save": { const steps=readSteps(id,t); stepsEdit=null; write(()=>ref.update({steps}),steps.length?"Steps saved":"Steps removed"); break }
+    case "sw-today": { const on=isToday(t)&&!!t.today; write(()=>ref.update({today:!on,forDay:null}), on?"Off Today":"Moved to Today"); break }
+    case "sw-plan": openId=id; planId=id; remId=null; confirmId=null; render(); pickNow("esd-"+id); break;
+    case "sw-rem": openId=id; remId=id; planId=null; confirmId=null; render(); pickNow("er-"+id); break;
     case "unsched": {
       dropEvent(t); write(()=>ref.update({scheduledAt:null,eventId:null}),"Plan cleared"); break; }
     case "energy": write(()=>ref.update({energy:t.energy===b.dataset.e?null:b.dataset.e})); break;
     case "move": if(t.cat!==b.dataset.cat) write(()=>ref.update({cat:b.dataset.cat}),`Moved to ${CATNAME[b.dataset.cat]}`); break;
     case "today": write(()=>ref.update({today:!t.today,forDay:null}), t.today?"Off today":"Added to today"); break;
-    case "unlater": write(()=>ref.update({deferUntil:null}),"Back on your list"); break;
-    case "unremind": { const f=document.getElementById("er-"+id); if(f) f.value="";
+    case "unlater": write(()=>ref.update({deferUntil:null}),"Back in your Daybook"); break;
+    case "unremind": { remId=null;
       write(()=>ref.update({remindAt:null,reminded:false}),"Reminder cleared"); break; }
     case "breakup": breakUp(t); break;
     case "n-tmrw": write(()=>ref.update({today:false,forDay:sod()+DAY,todaySince:null,...(dueToday(t)?{nudgeOff:sod()+DAY}:{})}),"Moved to Tomorrow"); break;
-    case "n-off": write(()=>ref.update({today:false,forDay:null,todaySince:null,nudgeOff:sod()+7*DAY}),`Back in ${CATNAME[catOf(t)]||"your list"}`); break;
+    case "n-off": write(()=>ref.update({today:false,forDay:null,todaySince:null,nudgeOff:sod()+7*DAY}),`Back in ${CATNAME[catOf(t)]||"your Daybook"}`); break;
     case "n-break": openId=id; confirmId=null; render(); breakUp(t); break;
     case "edit-steps": if(proposal&&proposal.steps){ proposal.editing=true; render(); document.getElementById("ps-"+id)?.focus() } break;
     case "use-steps": if(proposal&&proposal.steps){ const box=document.getElementById("ps-"+id);
@@ -1151,7 +1199,7 @@ function briefData(){
 async function makeScript(){
   const sample=await getSample(); if(!sample) return localScript();
   try{
-    const {text}=await sample(`Write a spoken briefing for ${WHO()} about their own to-do list, in the voice of an efficient, friendly personal secretary. It will be read aloud by a text-to-speech voice.
+    const {text}=await sample(`Write a spoken briefing for ${WHO()} about their own Daybook to-dos, in the voice of an efficient, friendly personal secretary. It will be read aloud by a text-to-speech voice.
 Rules: under 90 words. Start with exactly "${hi()}." then today's date (${new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}). Then state the facts and nothing else: what is on today, in order, with times; mention a cue or next step ONLY if one is listed for that task; then what is planned next and when; then one short sentence giving the number of other items waiting. No advice, no opinions, no encouragement, no commentary on how to do things, no filler or scene-setting. Plain short sentences. No lists, no symbols, no markdown. Do not invent anything. End with exactly "Anything to change?"
 
 ${briefData()}`,{modelTier:"quick",cache:false});
@@ -1165,7 +1213,7 @@ function renderBrief(){
   if(brief.state==="idle"&&!brief.text){ el.hidden=true; return }
   el.hidden=false;
   if(document.activeElement&&document.activeElement.id==="sayIn") return;
-  const status=brief.state==="preparing"?"Getting your briefing…":brief.state==="playing"?"Playing…":brief.busy?"Updating your list…":(brief.reply||"");
+  const status=brief.state==="preparing"?"Getting your briefing…":brief.state==="playing"?"Playing…":brief.busy?"Updating your Daybook…":(brief.reply||"");
   const lines=brief.text?(brief.text.match(/[^.!?]+[.!?]+|\S[^.!?]*$/g)||[brief.text]).map(s=>`<li>${esc(s.trim())}</li>`).join(""):"";
   el.innerHTML=`${status?`<p class="status">${esc(status)}</p>`:""}
     ${brief.state==="ready"?`<form class="say" id="sayForm"><input class="field" id="sayIn" placeholder="Anything to change? e.g. move taxes to Friday" aria-label="Tell the Daybook what to change" autocomplete="off"><button class="btn small" type="submit"${brief.busy?" disabled":""}>Send</button></form>
@@ -1174,7 +1222,7 @@ function renderBrief(){
 }
 $("#playBtn").addEventListener("click",async()=>{
   if(brief.state==="preparing"||brief.state==="playing"){ hush(); brief.state=brief.text?"ready":"idle"; renderBrief(); return }
-  if(!loaded){ toast("Your lists are still loading"); return }
+  if(!loaded){ toast("Your Daybook is still loading"); return }
   hush();
   brief.state="preparing"; brief.reply=""; renderBrief();
   primeAudio();   // inside the tap, so audio is allowed
@@ -1246,26 +1294,26 @@ function renderCoach(){
   $("#coachBtn").textContent=coach.state==="loading"?"Thinking…":"Coach me";
   if(coach.state==="idle"){ el.hidden=true; return }
   el.hidden=false;
-  if(coach.state==="loading"){ el.innerHTML='<p class="status">Looking at your list…</p>'; return }
+  if(coach.state==="loading"){ el.innerHTML='<p class="status">Looking at your Daybook…</p>'; return }
   el.innerHTML=(coach.tips.length?`<div class="tips">${coach.tips.map((t,i)=>{ const task=tipTask(t);
       return `<div class="tip"><span>${esc(t.text)}</span>${t.done?'<span class="label">Done</span>':t.action?`<span class="tipbtns"><button type="button" class="chip" data-tip="${i}">${esc(t.label)}</button>${task&&!t.pick?`<button type="button" class="chip" data-tip-pick="${i}">Pick a time</button>`:""}</span>`:""}</div>
       ${t.pick&&!t.done&&task?pickRow("tp",t.action.op==="schedule"&&new Date(t.action.at).getTime()>Date.now()?new Date(t.action.at).getTime():nextSlot(),+t.action.minutes||task.schedMin||60,`data-tip-plan="${i}"`,`data-tip-cancel="${i}"`):""}` }).join("")}</div>`
-    :`<p class="status">${esc(coach.msg||"Your list looks in good shape.")}</p>`)
+    :`<p class="status">${esc(coach.msg||"Your Daybook looks in good shape.")}</p>`)
     +`<div class="chips"><button type="button" class="chip" data-tip="say">Read aloud</button><button type="button" class="chip" data-tip="close">Close</button></div>`;
 }
 /* the one task a tip is about, if it is about one */
 const tipTask=t=>{ const a=t&&t.action; if(!a||!Number.isInteger(+a.n)) return null; const x=coach.open[(+a.n)-1]; return (x&&byId(x.id))||null };
-const coachSpeech=()=>coach.tips.length?"Here are a few ideas. "+coach.tips.map(t=>t.text).join(" "):(coach.msg||"Your list looks in good shape.");
+const coachSpeech=()=>coach.tips.length?"Here are a few ideas. "+coach.tips.map(t=>t.text).join(" "):(coach.msg||"Your Daybook looks in good shape.");
 $("#coachBtn").addEventListener("click",async()=>{
   if(coach.state==="loading") return;
-  if(!loaded){ toast("Your lists are still loading"); return }
+  if(!loaded){ toast("Your Daybook is still loading"); return }
   hush();
   const sample=await getSample();
   if(!sample){ toast("Claude isn't available in this view"); return }
   coach={state:"loading",tips:[],open:openTasks()}; renderCoach();
   const open=coach.open, nOld=oldTasks().length;
   try{
-    const r=await sample.json(`You are a kind, practical coach for ${WHO()}, who wants practical help staying on top of things. They tapped "Coach me". Look at her open to-do list and suggest AT MOST 3 small moves that would make it lighter or clearer. Now it is ${nowText()}, her local time.
+    const r=await sample.json(`You are a kind, practical coach for ${WHO()}, who wants practical help staying on top of things. They tapped "Coach me". Look at her open Daybook to-dos and suggest AT MOST 3 small moves that would make it lighter or clearer. Now it is ${nowText()}, her local time.
 Open tasks (number | text | category | flags):
 ${taskList(open)||"(none)"}
 Tasks waiting more than two weeks with no plan: ${nOld}
@@ -1284,7 +1332,7 @@ Reply with JSON only: {"tips":[{"text":"...","label":"...","action":{...}}],"msg
       .map(t=>({text:t.text.trim().slice(0,200),label:(typeof t.label==="string"&&t.label.trim()?t.label.trim().slice(0,24):"Do it"),action:(t.action&&typeof t.action==="object")?t.action:null,done:false}));
     coach={state:"ready",tips,open,msg:r&&typeof r.msg==="string"?r.msg.slice(0,200):""};
   }catch(e){
-    coach={state:"ready",tips:[],open,msg:e&&e.code==="not_granted"?"Claude wasn't allowed on this page.":"I couldn't look at your list just now. Try again."};
+    coach={state:"ready",tips:[],open,msg:e&&e.code==="not_granted"?"Claude wasn't allowed on this page.":"I couldn't look at your Daybook just now. Try again."};
   }
   renderCoach();
 });
@@ -1316,7 +1364,7 @@ async function runCommand(text){
   const list=taskList(open);
   let r;
   try{
-    r=await sample.json(`You update ${WHO()}'s to-do list from one instruction they typed or dictated. Now it is ${new Date().toLocaleString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"numeric",minute:"2-digit"})}, her local time.
+    r=await sample.json(`You update ${WHO()}'s Daybook to-dos from one instruction they typed or dictated. Now it is ${new Date().toLocaleString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"numeric",minute:"2-digit"})}, her local time.
 Open tasks (number | text | category | flags):
 ${list||"(none)"}
 
@@ -1390,7 +1438,7 @@ function renderSet(){
     <div class="setrow"><input class="field" id="setName" value="${esc(setup.name)}" maxlength="40" placeholder="friend"></div>
     <span class="label setup-s">Voice</span>
     <div class="chips">${VOICES.map(([k,n,d])=>`<button type="button" class="chip" data-s="svoice" data-v="${k}" aria-pressed="${setup.voice===k}">${n} · ${d}</button>`).join("")}</div>
-    <span class="label setup-s">Email me my list</span>
+    <span class="label setup-s">Email me my Daybook</span>
     <div class="chips">${[["all","Every day"],["week","Weekdays"],["none","Never"]].map(([k,n])=>`<button type="button" class="chip" data-s="smail" data-p="${k}" aria-pressed="${setup.mail===k}">${n}</button>`).join("")}
       <select class="field" id="setupHour" aria-label="Email time" style="width:auto;padding:6px 10px"${setup.mail==="none"?" disabled":""}>${hourOpts}</select></div>
     <div id="vBox"></div>
@@ -1412,7 +1460,7 @@ function renderSet(){
   const hourOpts=sel=>Array.from({length:18},(_,i)=>i+5).map(h=>`<option value="${h}"${sel===h?" selected":""}>${h%12||12} ${h<12?"am":"pm"}</option>`).join("");
   const dayRows=DAY_ORDER.map(d=>{ const on=typeof days[d]==="number";
     return `<label class="dayrow"><input type="checkbox" data-day="${d}"${on?" checked":""}><span>${DAY_NAME[d]}</span><select class="field" data-hour="${d}" aria-label="${DAY_NAME[d]} email time"${on?"":" disabled"}>${hourOpts(on?days[d]:7)}</select></label>` }).join("");
-  el.innerHTML=`<span class="label">Email me my list</span>
+  el.innerHTML=`<span class="label">Email me my Daybook</span>
     <div class="chips"><button type="button" class="chip" data-s="preset" data-p="all">Every day</button><button type="button" class="chip" data-s="preset" data-p="week">Weekdays</button><button type="button" class="chip" data-s="preset" data-p="none">Never</button></div>
     <div id="dayRows" style="margin-top:8px">${dayRows}</div>
     <p class="fine">Tick the days you want it and pick a time for each. No days ticked means no email.</p>
@@ -1484,7 +1532,7 @@ function renderSettings(){
     return `<label class="dayrow"><input type="checkbox" data-day="${d}"${on?" checked":""}><span>${DAY_NAME[d]}</span><select class="field" data-hour="${d}" aria-label="${DAY_NAME[d]} email time"${on?"":" disabled"}>${hourOptions(on?days[d]:7)}</select></label>` }).join("");
   $("#settBody").innerHTML=`
   <details><summary>Email schedule</summary><div class="sbody">
-    <p class="fine">Tick the days you want your list emailed and pick a time for each. No days ticked means no email.</p>
+    <p class="fine">Tick the days you want your Daybook emailed and pick a time for each. No days ticked means no email.</p>
     <div class="chips"><button type="button" class="chip" data-s="preset" data-p="all">Every day</button><button type="button" class="chip" data-s="preset" data-p="week">Weekdays</button><button type="button" class="chip" data-s="preset" data-p="none">Never</button></div>
     <div id="dayRows" style="margin-top:8px">${dayRows}</div>
     <div id="vBox"></div>
@@ -1582,7 +1630,7 @@ function renderGate(){
       <label class="label" for="gEmail">Your email</label><input class="field" id="gEmail" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" value="${esc(showEmail(g.email))}" required>
       <label class="label" for="gNew">Choose a 4-digit PIN</label><input class="field pin" id="gNew" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required>
       <label class="label" for="gNew2">Type it again</label><input class="field pin" id="gNew2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required>
-      <button class="btn" type="submit"${dis}>Start my Daybook</button></form>${msg||`<p class="fine">Check your email is spelled right. It's how you reset your PIN, and where your list emails go.</p>`}
+      <button class="btn" type="submit"${dis}>Start my Daybook</button></form>${msg||`<p class="fine">Check your email is spelled right. It's how you reset your PIN, and where your Daybook emails go.</p>`}
       <p class="fine"><button type="button" class="linkbtn" data-g="go-signin">Back to sign in</button></p>`;
   else if(g.step==="email") el.innerHTML=`<form class="gform" data-g="email" autocomplete="on">
       <label class="label" for="gEmail">Your email</label><input class="field" id="gEmail" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" value="${esc(showEmail(g.email))}" required>
@@ -1688,7 +1736,7 @@ async function start(session){
     col=makeCol(); await col.load();
     if(!profile.name){ setup.voice=profile.voice||"narrator"; setOpen="setup"; renderSet() }
     if(justJoined&&!verified&&myEmail!==DEMO){ justJoined=false; toast("You're in. Open Menu, then Email schedule, to turn on emails") }
-  }catch(e){ $("#lede").textContent="Your lists couldn't load. Reload the page to try again." }
+  }catch(e){ $("#lede").textContent="Your Daybook couldn't load. Reload the page to try again." }
 }
 (async()=>{
   const {data:{session}}=await sb.auth.getSession();
@@ -1705,31 +1753,53 @@ setInterval(header,6e4);
 if(location.hash==="#briefing"){ setTimeout(()=>{ const b=$("#playBtn"); b.scrollIntoView({behavior:"smooth",block:"center"}); try{ b.focus({preventScroll:true}) }catch(e){} },600) }
 document.addEventListener("focusout",()=>setTimeout(()=>{ if(pending&&!typing()){pending=false;render()} },50));
 
-/* swipe left on a done item to clear it into Finished */
-let sw=null, swiped=false;
+/* Swipe a task. Left: move it to Today. Right: plan a time, or email a reminder. A finished task swiped left is cleared into Finished. */
+const SW_IC={today:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>',
+  plan:'<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
+  rem:'<svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14zM10 20.5a2 2 0 0 0 4 0"/></svg>'};
+let sw=null, swiped=false, swOpen=null;
+const swClose=()=>{ if(swOpen){ swOpen.style.transform=""; swOpen.classList.remove("swopen"); swOpen=null } };
+function swDress(li){
+  if(li.querySelector(".swl")) return;
+  const t=byId(li.dataset.id); if(!t) return;
+  const on=isToday(t)&&!!t.today;
+  li.insertAdjacentHTML("beforeend",`<div class="swl"><button type="button" class="swb" data-act="sw-plan">${SW_IC.plan}<span>Plan</span></button>${owner?`<button type="button" class="swb" data-act="sw-rem">${SW_IC.rem}<span>Remind</span></button>`:""}</div>
+    <div class="swr"><button type="button" class="swb" data-act="sw-today">${SW_IC.today}<span>${on?"Off Today":"Today"}</span></button></div>`);
+}
 $("#main").addEventListener("pointerdown",e=>{
-  const li=e.target.closest("li.item.done"); if(!li||li.closest("details")||e.target.closest(".edit")) return;
-  sw={li,id:li.dataset.id,x:e.clientX,y:e.clientY,dx:0,on:false};
+  const li=e.target.closest("li.item");
+  if(swOpen&&swOpen!==li) swClose();
+  if(!li||li.closest("details")||e.target.closest(".edit")||e.target.closest(".swb")||readOnly) return;
+  sw={li,id:li.dataset.id,done:li.classList.contains("done"),x:e.clientX,y:e.clientY,dx:0,on:false,base:li===swOpen?(new DOMMatrix(getComputedStyle(li).transform).m41||0):0};
 });
 window.addEventListener("pointermove",e=>{
   if(!sw) return;
   const dx=e.clientX-sw.x, dy=e.clientY-sw.y;
-  if(!sw.on){ if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){sw=null;return} if(Math.abs(dx)<8) return; sw.on=true; sw.li.classList.add("dragging") }
-  sw.dx=Math.min(0,dx);
-  sw.li.style.transform=`translateX(${sw.dx}px)`; sw.li.style.opacity=String(Math.max(.25,1+sw.dx/260));
+  if(!sw.on){ if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){sw=null;return} if(Math.abs(dx)<8) return; sw.on=true; if(!sw.done) swDress(sw.li); sw.li.classList.add("dragging") }
+  if(sw.done){ sw.dx=Math.min(0,dx); sw.li.style.transform=`translateX(${sw.dx}px)`; sw.li.style.opacity=String(Math.max(.25,1+sw.dx/260)); return }
+  const lw=sw.li.querySelector(".swl")?.offsetWidth||130, rw=sw.li.querySelector(".swr")?.offsetWidth||80;
+  sw.dx=Math.max(-rw-18,Math.min(lw+18,sw.base+dx));
+  sw.li.style.transform=`translateX(${sw.dx}px)`;
 });
 const endSwipe=()=>{
   if(!sw) return; const s=sw; sw=null;
   if(!s.on) return;
   swiped=true; setTimeout(()=>swiped=false,50);
   s.li.classList.remove("dragging");
-  if(s.dx<-90){
-    s.li.style.transform="translateX(-110%)"; s.li.style.opacity="0";
-    setTimeout(()=>write(()=>col.doc(s.id).update({cleared:true}),"Cleared to Finished"),200);
-  } else { s.li.style.transform=""; s.li.style.opacity="" }
+  if(s.done){
+    if(s.dx<-90){ s.li.style.transform="translateX(-110%)"; s.li.style.opacity="0";
+      setTimeout(()=>write(()=>col.doc(s.id).update({cleared:true}),"Cleared to Finished"),200);
+    } else { s.li.style.transform=""; s.li.style.opacity="" }
+    return;
+  }
+  const lw=s.li.querySelector(".swl")?.offsetWidth||130, rw=s.li.querySelector(".swr")?.offsetWidth||80;
+  if(s.dx>50){ s.li.style.transform=`translateX(${lw}px)`; s.li.classList.add("swopen"); swOpen=s.li }
+  else if(s.dx<-40){ s.li.style.transform=`translateX(${-rw}px)`; s.li.classList.add("swopen"); swOpen=s.li }
+  else { s.li.style.transform=""; s.li.classList.remove("swopen"); if(swOpen===s.li) swOpen=null }
 };
 window.addEventListener("pointerup",endSwipe);
 window.addEventListener("pointercancel",endSwipe);
+document.addEventListener("pointerdown",e=>{ if(swOpen&&!e.target.closest("#main")) swClose() });
 $("#main").addEventListener("click",e=>{ if(swiped){e.stopImmediatePropagation();e.preventDefault()} },true);
 </script>
 </body>
