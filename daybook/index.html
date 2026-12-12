@@ -67,6 +67,13 @@ form.dump textarea{flex:1 1 100%;min-height:54px}
 .howto{margin:8px 0 0;padding-left:22px;color:var(--ink);font-size:16.5px;line-height:1.5}
 .howto li{padding:3px 0}
 .sett{max-width:560px}
+.tips{list-style:none;margin:26px 0 0;padding:0}
+.tips li{display:flex;gap:16px;align-items:flex-start;padding:16px 2px;border-top:1px solid var(--line)}
+.tips li:last-child{border-bottom:1px solid var(--line)}
+.tipic{flex:none;width:40px;height:40px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent)}
+.tipic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tips b{display:block;font:500 17.5px/1.3 var(--fb);color:var(--ink)}
+.tips div span{display:block;font-size:16px;line-height:1.45;color:var(--ink-2);margin-top:3px}
 .sett h1{margin-top:26px}
 .sett details{border-top:1px solid var(--line);padding:0;margin:0}
 .sett details:last-of-type{border-bottom:1px solid var(--line)}
@@ -274,6 +281,14 @@ a.chip{text-decoration:none}
   <div class="chips" style="margin-top:28px"><button type="button" class="btn small" data-s="back">Back to my Daybook</button></div>
 </div>
 
+<div class="gate sett" id="tips" hidden>
+  <header class="mast"><span class="label"><b>Daybook</b></span><button type="button" class="chip" data-t="back">Back to my Daybook</button></header>
+  <h1>App tips</h1>
+  <p class="lede">What Daybook can do.</p>
+  <ul class="tips"><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><div><b>Add anything</b><span>Type what came to mind and tap Add. Daybook sorts it for you.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><div><b>Say it</b><span>Tap the microphone and speak your task.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></span><div><b>Add a screenshot</b><span>Tap the picture button. Add a note if you like, then tap Add.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg></span><div><b>Say when</b><span>Write &ldquo;today&rdquo;, &ldquo;tomorrow&rdquo; or &ldquo;Friday at 3&rdquo; and it lands on the right day.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M12 6l6 6-6 6"/></svg></span><div><b>Swipe right</b><span>Plan a time for a task, or get an email reminder.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H7M12 6l-6 6 6 6"/></svg></span><div><b>Swipe left</b><span>Move a task to Today. On a finished task, it clears it away.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8L16 9.5"/></svg></span><div><b>Check it off</b><span>Tap the circle when a task is done.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg></span><div><b>Open a task</b><span>Tap its name to add notes, change the category or set the energy.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v4H6zM6 15h4v4H6zM14 7h5M14 17h5"/></svg></span><div><b>Break it up</b><span>Big task? Open it and tap Break it up for small first steps.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg></span><div><b>Play my briefing</b><span>Hear your day read out loud.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a6 6 0 0 0-3.5 10.9V17h7v-2.6A6 6 0 0 0 12 3.5zM9.5 20.5h5"/></svg></span><div><b>Coach me</b><span>Get a few gentle ideas for what to do next.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg></span><div><b>Show</b><span>Pick a category or an energy level to see less at once.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg></span><div><b>Emails</b><span>Choose which days your Daybook is emailed to you, under Menu, My Settings.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><div><b>On your phone</b><span>Add Daybook to your home screen, under Menu, My Settings.</span></div></li></ul>
+  <div class="chips" style="margin-top:28px"><button type="button" class="btn small" data-t="back">Back to my Daybook</button></div>
+</div>
+
 <div class="wrap" id="app" hidden>
   <header class="mast">
     <span class="label"><b>Daybook</b></span>
@@ -285,7 +300,8 @@ a.chip{text-decoration:none}
         <button type="button" data-m="cats">Edit categories</button>
         <button type="button" data-m="review">Sort through old tasks</button>
         <hr>
-        <button type="button" data-m="fb">Give feedback</button>
+        <button type="button" data-m="tips">App tips</button>
+        <button type="button" data-m="fb">Provide feedback</button>
         <hr>
         <button type="button" data-m="out">Sign out</button>
       </div></span>
@@ -1518,11 +1534,13 @@ $("#menu").addEventListener("click",async e=>{
   switch(b.dataset.m){
     case "fb": case "cats": openPanel(b.dataset.m); break;
     case "settings": openSettings(); break;
+    case "tips": openPanel(null); hush(); $("#app").hidden=true; $("#tips").hidden=false; window.scrollTo(0,0); break;
     case "review": openPanel(null); startReview(); break;
     case "out": await sb.auth.signOut(); location.reload(); break;
   }
 });
 $("#fbClose").addEventListener("click",()=>openPanel(null));
+$("#tips").addEventListener("click",e=>{ if(e.target.closest('[data-t="back"]')){ $("#tips").hidden=true; $("#app").hidden=false; window.scrollTo(0,0) } });
 /* ---------- My Settings: its own page, one line per thing, each opens to change it ---------- */
 const hourOptions=sel=>Array.from({length:18},(_,i)=>i+5).map(h=>`<option value="${h}"${sel===h?" selected":""}>${h%12||12} ${h<12?"am":"pm"}</option>`).join("");
 const voiceChips=()=>VOICES.map(([k,n,d])=>`<button type="button" class="chip" data-s="voice" data-v="${k}" aria-pressed="${(profile.voice||"narrator")===k}">${n} · ${d}</button>`).join("");
