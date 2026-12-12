@@ -60,6 +60,9 @@ h1{font:300 clamp(36px,8.4vw,76px)/1.02 var(--fd);letter-spacing:-.02em;margin:3
 .btn.icon.on{background:var(--accent);color:var(--surface);box-shadow:none}
 form.dump{flex-wrap:wrap;justify-content:flex-end}
 form.dump textarea{flex:1 1 100%;min-height:54px}
+.pickwrap{position:relative;display:inline-flex}
+.pickov{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px;-webkit-appearance:none;appearance:none}
+.pickwrap:focus-within .chip{border-color:var(--accent)}
 .plan{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:6px}
 .plan .label{margin-top:8px}
 .plan .row{margin:0}
@@ -375,6 +378,7 @@ let tasks=[], col=null, chosen="inbox", openId=null, confirmId=null, justChecked
 let efilter="all"; try{ efilter=localStorage.getItem("ef")||"all" }catch(e){}
 let cfilter="all"; try{ cfilter=localStorage.getItem("cf")||"all" }catch(e){}
 let stepsEdit=null, remId=null; // the task whose steps, or reminder box, are open for editing
+let pickVal=null;             // {id, kind, value}: the day and time just chosen in the phone's picker
 let planId=null;              // the task whose "Plan a time" box is open
 let proposal=null;            // {id, loading, steps}
 let review=null;              // {queue, i, undo, who}
@@ -536,24 +540,28 @@ function itemHTML(t,ctx){
          ${isLater(t)?'<button type="button" class="chip" data-act="unlater">Bring back now</button>':""}
          ${t.due?'<button type="button" class="chip" data-act="undue">Remove due date</button>':""}
          <button type="button" class="chip" data-act="del">Delete</button>`;
-    const has=t.scheduledAt&&!t.done, at=has?t.scheduledAt:nextSlot(), dt=localDT(at);
+    const has=t.scheduledAt&&!t.done, at=has?t.scheduledAt:nextSlot();
+    const picked=k=>pickVal&&pickVal.id===t.id&&pickVal.kind===k?pickVal.value:null;
+    const dt=picked("plan")||localDT(at);
+    /* the day-and-time box sits invisibly on top of the button, so one tap opens the phone's own calendar */
+    const pickBtn=(kind,label,value)=>`<span class="pickwrap"><span class="chip" aria-hidden="true">${label}</span><input type="datetime-local" class="pickov" data-pick="${kind}" value="${value}" aria-label="${kind==="plan"?"Plan a time":"Email me a reminder"}"></span>`;
     const planHTML=planId===t.id
       ? `<span class="label">Plan a time</span>
          <div class="plan"><label class="label" for="esd-${sid}">Day and time</label><input class="field" type="datetime-local" id="esd-${sid}" value="${dt}">
          <span class="label">How long</span><div class="row">${durFields("esh-"+sid,"esm-"+sid,t.schedMin||60)}</div></div>
          <div class="chips"><button type="button" class="btn small" data-act="sched">Plan it</button><button type="button" class="chip" data-act="plan-open">Cancel</button></div>`
-      : `<div class="chips"><button type="button" class="chip" data-act="plan-open">${has?`Planned ${esc(fD(t.scheduledAt))} · ${esc(fT(t.scheduledAt))} · ${durLabel(t.schedMin||60)}`:"Plan a time"}</button>${has?'<button type="button" class="chip" data-act="unsched">Clear</button>':""}</div>`;
+      : `<div class="chips">${pickBtn("plan",has?`Planned ${esc(fD(t.scheduledAt))} · ${esc(fT(t.scheduledAt))} · ${durLabel(t.schedMin||60)}`:"Plan a time",localDT(at))}${has?'<button type="button" class="chip" data-act="unsched">Clear</button>':""}</div>`;
     const z=ms=>new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g,"");
     const calLink=t.scheduledAt&&!t.done?`<div class="chips"><a class="chip" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t.text)}&dates=${z(t.scheduledAt)}/${z(t.scheduledAt+(t.schedMin||60)*6e4)}&details=${encodeURIComponent("From your Daybook")}">Add to Google Calendar ↗</a></div>`:"";
     const hasRem=t.remindAt&&!t.reminded&&!t.done;
     const rem=!owner?"":remId===t.id
-      ? `<div class="plan"><label class="label" for="er-${sid}">Email me a reminder at</label><input class="field" type="datetime-local" id="er-${sid}" value="${localDT(hasRem?t.remindAt:nextSlot())}"></div>
+      ? `<div class="plan"><label class="label" for="er-${sid}">Email me a reminder at</label><input class="field" type="datetime-local" id="er-${sid}" value="${picked("rem")||localDT(hasRem?t.remindAt:nextSlot())}"></div>
          <div class="chips"><button type="button" class="btn small" data-act="rem-set">Set reminder</button><button type="button" class="chip" data-act="rem-open">Cancel</button></div>`
-      : `<div class="chips"><button type="button" class="chip" data-act="rem-open">${hasRem?`Reminder ${esc(fD(t.remindAt))} · ${esc(fT(t.remindAt))}`:"Email me a reminder"}</button>${hasRem?'<button type="button" class="chip" data-act="unremind">Clear</button>':""}</div>`;
+      : `<div class="chips">${pickBtn("rem",hasRem?`Reminder ${esc(fD(t.remindAt))} · ${esc(fT(t.remindAt))}`:"Email me a reminder",localDT(hasRem?t.remindAt:nextSlot()))}${hasRem?'<button type="button" class="chip" data-act="unremind">Clear</button>':""}</div>`;
     edit=`<div class="edit">${stepsHTML}
       <div class="fields">
       <label class="label" for="et-${sid}">Task</label><textarea class="field grow" id="et-${sid}" rows="1">${esc(t.text)}</textarea>
-      <label class="label" for="en-${sid}">Notes</label><textarea class="field grow" id="en-${sid}" rows="3" placeholder="Who, where, what to bring, links">${esc(t.note)}</textarea>
+      <label class="label" for="en-${sid}">Notes</label><textarea class="field grow" id="en-${sid}" rows="1" placeholder="Who, where, what to bring, links">${esc(t.note)}</textarea>
       ${planHTML}
       ${calLink}
       ${rem}
@@ -617,6 +625,24 @@ function installHTML(){
   });
   $("#getappNo").addEventListener("click",hide);
 })();
+/* A tap on "Plan a time" or "Email me a reminder" lands on the hidden day-and-time box and opens the calendar at once.
+   When the calendar closes, the choice is shown with the rest (how long, and the button that saves it). */
+function pickDone(inp){
+  const li=inp.closest("li.item"); if(!li||!inp.value||!inp.isConnected) return;
+  const id=li.dataset.id, kind=inp.dataset.pick;
+  pickVal={id,kind,value:inp.value};
+  if(kind==="plan"){ planId=id } else { remId=id }
+  render();
+  document.getElementById((kind==="plan"?"esd-":"er-")+id)?.scrollIntoView({behavior:"smooth",block:"center"});
+}
+$("#main").addEventListener("click",e=>{ const i=e.target.closest(".pickov"); if(i&&!isIOS()){ try{ i.showPicker() }catch(_){} } });
+$("#main").addEventListener("change",e=>{ const i=e.target.closest(".pickov"); if(!i) return; if(!isIOS()){ pickDone(i); return }
+  /* on iPhone the calendar is still open here: show the choice on the button and keep it until the calendar closes */
+  const li=i.closest("li.item"), ms=new Date(i.value).getTime(); if(!li||isNaN(ms)) return;
+  pickVal={id:li.dataset.id,kind:i.dataset.pick,value:i.value};
+  const lab=i.parentElement.querySelector(".chip"); if(lab) lab.textContent=`${fD(ms)} · ${fT(ms)}`;
+});
+$("#main").addEventListener("focusout",e=>{ const i=e.target.closest&&e.target.closest(".pickov"); if(i&&isIOS()) setTimeout(()=>pickDone(i),0) });
 /* open the phone's own day-and-time picker straight away where the browser allows it */
 function pickNow(fid){ const f=document.getElementById(fid); if(!f) return; f.scrollIntoView({behavior:"smooth",block:"center"}); try{ f.showPicker() }catch(e){ try{ f.focus({preventScroll:true}) }catch(_){} } }
 /* steps typed one on each line; a step that was already ticked stays ticked */
@@ -960,13 +986,15 @@ $("#main").addEventListener("click",e=>{
       if(!t.done&&t.eventId&&t.scheduledAt>Date.now()){ dropEvent(t); patch.eventId=null; patch.scheduledAt=null }
       write(()=>ref.update(patch), t.done?null:"Done ✓ · swipe left to clear"); break;
     }
-    case "open": openId=openId===id?null:id; confirmId=null; planId=null; remId=null; stepsEdit=null; if(proposal&&proposal.id!==openId) proposal=null; render(); break;
+    case "open": openId=openId===id?null:id; confirmId=null; planId=null; remId=null; stepsEdit=null; pickVal=null; if(proposal&&proposal.id!==openId) proposal=null; render(); break;
     case "save": {
       const text=val("et-")||t.text, note=val("en-"), r=val("er-"), pd=val("esd-");
       const patch={text:text.replace(/\s*\n+\s*/g," "), note};
       let msg="Saved";
       /* an open "Plan a time" box is saved too, so Save never drops what was picked */
-      const pms=pd?new Date(pd).getTime():NaN, pmins=readDur("esh-"+id,"esm-"+id);
+      const pk=pickVal&&pickVal.id===id?pickVal:null; pickVal=null;
+      const pms=pd?new Date(pd).getTime():(pk&&pk.kind==="plan"?new Date(pk.value).getTime():NaN), pmins=pd?readDur("esh-"+id,"esm-"+id):(t.schedMin||60);
+      if(!r&&pk&&pk.kind==="rem"){ const ms=new Date(pk.value).getTime(); if(!isNaN(ms)&&ms!==t.remindAt){ patch.remindAt=ms; patch.reminded=false; msg="Reminder set" } }
       if(document.getElementById("se-"+id)) patch.steps=readSteps(id,t);
       planId=null; remId=null; stepsEdit=null;
       if(!isNaN(pms)&&pms>Date.now()&&(pms!==t.scheduledAt||pmins!==(t.schedMin||60))){
@@ -989,9 +1017,9 @@ $("#main").addEventListener("click",e=>{
       scheduleTask(t,ms,mins).then(()=>render());
       break;
     }
-    case "plan-open": planId=planId===id?null:id; render(); if(planId) pickNow("esd-"+id); break;
+    case "plan-open": planId=planId===id?null:id; pickVal=null; render(); break;
     case "undue": write(()=>ref.update({due:"",dueDay:null,dueSrc:""}),"Due date removed"); break;
-    case "rem-open": remId=remId===id?null:id; render(); if(remId) pickNow("er-"+id); break;
+    case "rem-open": remId=remId===id?null:id; pickVal=null; render(); break;
     case "rem-set": { const v=val("er-"); const ms=v?new Date(v).getTime():NaN;
       if(isNaN(ms)){ toast("Pick a day and time first"); break }
       remId=null;
