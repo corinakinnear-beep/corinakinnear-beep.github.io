@@ -317,10 +317,13 @@ const fD=ms=>new Date(ms).toLocaleDateString("en-US",{weekday:"short",month:"sho
 const CHECK='<svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg>';
 
 const isLater=t=>!t.done&&!!t.deferUntil&&t.deferUntil>Date.now();
-const isPlanned=t=>!t.done&&!!t.scheduledAt&&t.scheduledAt>=sod()+DAY;
+/* forDay = the day they said they want to do it ("tomorrow", "Friday"), with no clock time */
+const whenOf=t=>t.scheduledAt||t.forDay||0;
+const isPlanned=t=>!t.done&&whenOf(t)>=sod()+DAY;
+const isTomorrow=t=>isPlanned(t)&&whenOf(t)<sod()+2*DAY;
 const schedToday=t=>!!t.scheduledAt&&t.scheduledAt>=sod()&&t.scheduledAt<sod()+DAY;
 const dueToday=t=>!!t.due&&!t.done&&parseDue(t.due)===sod();
-const isToday=t=>!isLater(t)&&!isPlanned(t)&&(!!t.today||schedToday(t)||dueToday(t));
+const isToday=t=>!isLater(t)&&!isPlanned(t)&&(!!t.today||schedToday(t)||dueToday(t)||(!!t.forDay&&!t.scheduledAt));
 
 /* best-effort read of a free-text date; returns start-of-day ms or null */
 function parseDue(s){
@@ -424,7 +427,8 @@ async function write(fn,msg){
 function itemHTML(t,ctx){
   const open=openId===t.id, sid=esc(t.id);
   const tags=[];
-  if(t.scheduledAt&&!t.done&&(ctx==="planned"||ctx==="today")) tags.push(`<span class="tag sage">${ctx==="planned"?esc(fD(t.scheduledAt))+" · ":""}${esc(fT(t.scheduledAt))}</span>`);
+  if(!t.scheduledAt&&t.forDay&&!t.done&&ctx==="planned") tags.push(`<span class="tag sage">${esc(fD(t.forDay))}</span>`);
+  if(t.scheduledAt&&!t.done&&(ctx==="planned"||ctx==="today"||ctx==="tomorrow")) tags.push(`<span class="tag sage">${ctx==="planned"?esc(fD(t.scheduledAt))+" · ":""}${esc(fT(t.scheduledAt))}</span>`);
   if(ctx==="later"&&t.deferUntil) tags.push(`<span class="tag">Back ${esc(fD(t.deferUntil))}</span>`);
   if(t.due) tags.push(`<span class="tag">Due ${esc(t.due)}</span>`);
   if(t.cue&&!t.done) tags.push(`<span class="tag">${esc(t.cue)}</span>`);
@@ -512,7 +516,9 @@ function render(){
     ${todays.length?`<div class="prog"><i style="width:${tDone/todays.length*100}%"></i></div><ul>${todays.map(t=>itemHTML(t,"today")).join("")}</ul>`
       :`<p class="hint">Nothing on today.</p>`}</section>`;
 
-  const planned=visible.filter(isPlanned).sort((a,b)=>a.scheduledAt-b.scheduledAt);
+  const tmrw=visible.filter(isTomorrow).sort((a,b)=>(a.scheduledAt||Infinity)-(b.scheduledAt||Infinity)||sortItems(a,b));
+  if(tmrw.length) html+=`<section aria-labelledby="h-tmrw"><div class="sh"><h2 id="h-tmrw">Tomorrow</h2><span class="label count">${tmrw.length}</span></div><ul>${tmrw.map(t=>itemHTML(t,"tomorrow")).join("")}</ul></section>`;
+  const planned=visible.filter(t=>isPlanned(t)&&!isTomorrow(t)).sort((a,b)=>whenOf(a)-whenOf(b));
   if(planned.length) html+=`<section aria-labelledby="h-planned"><div class="sh"><h2 id="h-planned">Planned</h2><span class="label count">${planned.length}</span></div><ul>${planned.map(t=>itemHTML(t,"planned")).join("")}</ul></section>`;
 
   for(const [k,n] of CATS){
@@ -541,29 +547,31 @@ $("#newText").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!
 const dueLabel=ms=>new Date(ms).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
 /* Words that plainly mean today. Used straight away, so "today" never depends on the AI answering. */
 const saysToday=text=>/\b(today|tonight|this (morning|afternoon|evening)|right now|asap)\b/i.test(text);
+const saysTomorrow=text=>/\b(tomorrow|tmrw|tmr)\b/i.test(text);
 $("#dump").addEventListener("submit",e=>{
   e.preventDefault();
   const inp=$("#newText"); const text=inp.value.trim();
   if(pendingShots.length){ const files=pendingShots; pendingShots=[]; shotButton(); addShots(files); return }   /* the note in the box goes with the screenshot */
   if(!text) return;
-  const cat=chosen, en=chosenEnergy, today=saysToday(text);
+  const cat=chosen, en=chosenEnergy, today=saysToday(text), tmrw=!today&&saysTomorrow(text);
   inp.value=""; growBox(); chosen="inbox"; chosenEnergy=null; renderPick();
   if(!col||readOnly){toast("Sign in first");return}
   (async()=>{
     let ref;
-    try{ ref=await col.add({text,cat,done:false,doneAt:null,today,pri:"soon",createdAt:Date.now(),src:"page",...(en?{energy:en}:{})}) }
+    try{ ref=await col.add({text,cat,done:false,doneAt:null,today,pri:"soon",createdAt:Date.now(),src:"page",...(tmrw?{forDay:sod()+DAY}:{}),...(en?{energy:en}:{})}) }
     catch(e){ toast(e&&e.code==="quota_exceeded"?"List is full. Clear some finished items":"Couldn't save. Try again"); return }
-    toast(today?"Added to Today":cat==="inbox"?"Added · sorting…":`Added to ${CATNAME[cat]}`);
+    toast(today?"Added to Today":tmrw?"Added to Tomorrow":cat==="inbox"?"Added · sorting…":`Added to ${CATNAME[cat]}`);
     const r=await autoSort(text);
-    if(!r) { if(cat==="inbox"&&!today) toast("Added to To sort"); return }
+    if(!r) { if(cat==="inbox"&&!today&&!tmrw) toast("Added to To sort"); return }
     const patch={}; if(cat==="inbox"&&r.cat&&r.cat!=="inbox") patch.cat=r.cat; if(r.energy&&!en) patch.energy=r.energy;
     /* when: a day with a time is planned for then; a day alone is today or a due date */
-    let said=patch.cat?`Filed in ${CATNAME[patch.cat]}`:"", plan=null;
+    let said=today?"Added to Today":tmrw?"Added to Tomorrow":patch.cat?`Filed in ${CATNAME[patch.cat]}`:"", plan=null;
     const w=r.when;
     if(w&&w.day!==null){
       if(w.time!==null&&w.day+w.time>Date.now()&&!w.deadline) plan=w.day+w.time;
       else if(w.day===sod()&&!w.deadline){ patch.today=true; said="Added to Today" }
-      else if(w.day>=sod()){ patch.due=dueLabel(w.day)+(w.time!==null?", "+fT(w.day+w.time):""); said=`Due ${patch.due}` }
+      else if(w.day>sod()&&!w.deadline&&!today){ patch.forDay=w.day; said=w.day===sod()+DAY?"Added to Tomorrow":`On your list for ${dueLabel(w.day)}` }
+      else if(w.day>=sod()&&w.deadline){ patch.due=dueLabel(w.day)+(w.time!==null?", "+fT(w.day+w.time):""); said=`Due ${patch.due}` }
     }
     try{ if(Object.keys(patch).length) await ref.update(patch) }catch(e){}
     if(plan){ const t=byId(ref.id); if(t&&await scheduleTask(t,plan,60)) return }
@@ -725,7 +733,7 @@ async function dropEvent(t){
   try{ await mcp.callTool(GCAL,"delete_event",{eventId:t.eventId,notificationLevel:"NONE"}) }catch(e){}
 }
 async function scheduleTask(t,ms,mins){
-  const patch={scheduledAt:ms,schedMin:mins,today:false,deferUntil:null,eventId:null};
+  const patch={scheduledAt:ms,schedMin:mins,today:false,forDay:null,deferUntil:null,eventId:null};
   let msg=`Planned for ${fD(ms)}, ${fT(ms)}`;
   const mcp=await getMcp();
   if(mcp){
@@ -786,7 +794,7 @@ $("#main").addEventListener("click",e=>{
       dropEvent(t); write(()=>ref.update({scheduledAt:null,eventId:null}),"Plan cleared"); break; }
     case "energy": write(()=>ref.update({energy:t.energy===b.dataset.e?null:b.dataset.e})); break;
     case "move": if(t.cat!==b.dataset.cat) write(()=>ref.update({cat:b.dataset.cat}),`Moved to ${CATNAME[b.dataset.cat]}`); break;
-    case "today": write(()=>ref.update({today:!t.today}), t.today?"Off today":"Added to today"); break;
+    case "today": write(()=>ref.update({today:!t.today,forDay:null}), t.today?"Off today":"Added to today"); break;
     case "unlater": write(()=>ref.update({deferUntil:null}),"Back on your list"); break;
     case "unremind": { const f=document.getElementById("er-"+id); if(f) f.value="";
       write(()=>ref.update({remindAt:null,reminded:false}),"Reminder cleared"); break; }
@@ -899,8 +907,8 @@ async function reviewAct(b,t,ref,next){
   switch(b.dataset.r){
     case "close": review=null; renderReview(); break;
     case "skip": next(); break;
-    case "do": if(t){ await write(()=>ref.update({today:true}),"On today"); next() } break;
-    case "defer7": case "defer30": if(t){ const d=b.dataset.r==="defer7"?7:30; await write(()=>ref.update({deferUntil:sod()+d*DAY,today:false}),`Back in ${d===7?"a week":"a month"}`); next() } break;
+    case "do": if(t){ await write(()=>ref.update({today:true,forDay:null}),"On today"); next() } break;
+    case "defer7": case "defer30": if(t){ const d=b.dataset.r==="defer7"?7:30; await write(()=>ref.update({deferUntil:sod()+d*DAY,today:false,forDay:null}),`Back in ${d===7?"a week":"a month"}`); next() } break;
     case "delegate": review.who=true; renderReview(); break;
     case "pick": review.pick=true; renderReview(); break;
     case "pick-no": review.pick=false; renderReview(); break;
@@ -1053,7 +1061,7 @@ async function applyAction(a,open){
     if(a.op==="add"){ if(typeof a.text==="string"&&a.text.trim()){ await col.add({text:a.text.trim().slice(0,300),cat:CATNAME[a.cat]?a.cat:"inbox",done:false,doneAt:null,today:false,pri:"soon",createdAt:Date.now(),src:"page"}); return true } return false }
     const t0=open[(+a.n)-1]; const t=t0&&byId(t0.id); if(!t) return false; const ref=col.doc(t.id);
     if(a.op==="done"){ await ref.update({done:true,doneAt:Date.now(),cleared:false}); return true }
-    if(a.op==="today"){ await ref.update({today:!!a.on}); return true }
+    if(a.op==="today"){ await ref.update({today:!!a.on,forDay:null}); return true }
     if(a.op==="move"&&CATNAME[a.cat]){ await ref.update({cat:a.cat}); return true }
     if(a.op==="due"&&typeof a.due==="string"){ const d=parseDue(a.due); await ref.update({due:a.due.slice(0,60),...(d!==null&&d!==sod()&&!t.daily?{today:false}:{})}); return true }
     if(a.op==="schedule"){ const ms=new Date(a.at).getTime(); if(isNaN(ms)||ms<=Date.now()) return false; return !!(await scheduleTask(t,ms,+a.minutes||60)) }
