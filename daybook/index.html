@@ -297,6 +297,13 @@ details[open] summary h2::after{content:" –"}
 .dtpok{width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:var(--surface);display:grid;place-items:center;cursor:pointer}
 .dtpok svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .biglink{font-size:16.5px}
+.ropt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line-2);padding:13px 2px;cursor:pointer;font:inherit;color:inherit}
+.ropt .tipic{background:var(--ground)}
+.ropt.on .tipic{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.rtext{flex:1;min-width:0}
+.rtext b{display:block;font:500 16.5px/1.3 var(--fb);color:var(--ink)}
+.rtext span{display:block;font-size:14.5px;line-height:1.4;color:var(--ink-2);margin-top:2px}
+.rmark{flex:none;width:18px;color:var(--accent);font-size:17px}
 .calbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100vw - 24px));z-index:30;
   background:var(--surface);border:1px solid var(--accent-2);border-radius:20px;padding:16px 16px 14px;box-shadow:0 10px 30px rgba(32,33,28,.14)}
 .calbar p{margin:0 0 10px;font-size:16px;line-height:1.4;color:var(--ink)}
@@ -372,7 +379,7 @@ a.chip{text-decoration:none}
   <div class="pitch">
     <h1>A calm place for everything on your mind.</h1>
     <p class="lede">Daybook is a journal that does the organizing for you. It can hold tasks, ideas, or even just things you're pondering. Write down whatever comes to mind, and it sorts it, plans your day, and reminds you.</p>
-    <div class="sell"><div class="sellcard"><h3><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Get it out of your head</h3><p>Type it, or drop in a screenshot. Daybook sorts each thing into your own categories for you.</p></div><div class="sellcard"><h3><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v4H6zM6 15h4v4H6zM14 7h5M14 17h5"/></svg></span>Big things made small</h3><p>Stuck on something? Daybook breaks it into small first steps, and can match tasks to the energy you have.</p></div><div class="sellcard"><h3><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg></span>Hear your day</h3><p>Tap play for a short spoken briefing, like a calm assistant reading you the plan.</p></div><div class="sellcard"><h3><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg></span>A gentle morning email</h3><p>Choose the days and the time. Get reminders for the things you can't miss.</p></div></div>
+    <div class="sell"><div class="sellcard"><h3><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Get it out of your head</h3><p>Type it, or drop in a screenshot. Daybook sorts each thing into your own categories for you.</p></div><div class="sellcard"><h3><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v4H6zM6 15h4v4H6zM14 7h5M14 17h5"/></svg></span>Big things made small</h3><p>Stuck on something? Daybook breaks it into small first steps. If you like, it can also match tasks to the energy you have.</p></div><div class="sellcard"><h3><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg></span>Hear your day</h3><p>Tap play for a short spoken briefing, like a calm assistant reading you the plan.</p></div><div class="sellcard"><h3><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg></span>A gentle morning email</h3><p>Choose the days and the time. Get reminders for the things you can't miss.</p></div></div>
     <p class="closer">It takes about a minute to start. Choose &ldquo;I'm new&rdquo; at the top, add your email and pick a PIN.</p>
     <div class="chips"><button type="button" class="btn" id="pitchGo">Start my Daybook</button></div>
   </div>
@@ -390,7 +397,7 @@ a.chip{text-decoration:none}
   <header class="mast"><span class="label"><b>Daybook</b></span><button type="button" class="chip" data-t="back">Back to my Daybook</button></header>
   <h1>App tips</h1>
   <p class="lede">What Daybook can do.</p>
-  <ul class="tips"><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><div><b>Add anything</b><span>Type what came to mind and tap Add. Daybook sorts it for you.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></span><div><b>Add a screenshot</b><span>Tap the picture button. Add a note if you like, then tap Add.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg></span><div><b>Say when</b><span>Write &ldquo;today&rdquo;, &ldquo;tomorrow&rdquo; or &ldquo;Friday at 3&rdquo; and it lands on the right day.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M12 6l6 6-6 6"/></svg></span><div><b>Swipe right</b><span>Plan a time, get an email reminder, or add it to your daily brief.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H7M12 6l-6 6 6 6"/></svg></span><div><b>Swipe left</b><span>Move a task to Today. On a finished task, it clears it away.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8L16 9.5"/></svg></span><div><b>Check it off</b><span>Tap the circle when a task is done.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg></span><div><b>Open a task</b><span>Tap its name to add notes, change the category or set the energy.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v4H6zM6 15h4v4H6zM14 7h5M14 17h5"/></svg></span><div><b>Break it up</b><span>Big task? Open it and tap Break it up for small first steps.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg></span><div><b>Play my briefing</b><span>Hear your day read out loud.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a6 6 0 0 0-3.5 10.9V17h7v-2.6A6 6 0 0 0 12 3.5zM9.5 20.5h5"/></svg></span><div><b>Coach me</b><span>Get a few gentle ideas for what to do next.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg></span><div><b>Show</b><span>Pick a category or an energy level to see less at once.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg></span><div><b>Emails</b><span>Choose which days your Daybook is emailed to you, under Menu, My Settings.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><div><b>On your phone</b><span>Add Daybook to your home screen, under Menu, My Settings.</span></div></li></ul>
+  <ul class="tips"><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><div><b>Add anything</b><span>Type what came to mind and tap Add. Daybook sorts it for you.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></span><div><b>Add a screenshot</b><span>Tap the picture button. Add a note if you like, then tap Add.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg></span><div><b>Say when</b><span>Write &ldquo;today&rdquo;, &ldquo;tomorrow&rdquo; or &ldquo;Friday at 3&rdquo; and it lands on the right day.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M12 6l6 6-6 6"/></svg></span><div><b>Swipe right</b><span>Three ways to be reminded: plan a time, get an email, or add it to your daily brief.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H7M12 6l-6 6 6 6"/></svg></span><div><b>Swipe left</b><span>Move a task to Today. On a finished task, it clears it away.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8L16 9.5"/></svg></span><div><b>Check it off</b><span>Tap the circle when a task is done.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg></span><div><b>Open a task</b><span>Tap its name to add notes, set reminders or change the category.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v4H6zM6 15h4v4H6zM14 7h5M14 17h5"/></svg></span><div><b>Break it up</b><span>Big task? Open it and tap Break it up for small first steps.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg></span><div><b>Play my briefing</b><span>Hear your day read out loud.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a6 6 0 0 0-3.5 10.9V17h7v-2.6A6 6 0 0 0 12 3.5zM9.5 20.5h5"/></svg></span><div><b>Coach me</b><span>Get a few gentle ideas for what to do next.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg></span><div><b>Show</b><span>Pick a category to see less at once.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10.5 21 19 10h-6z"/></svg></span><div><b>Energy levels</b><span>Want to mark tasks light, medium or heavy? Turn it on under Menu, My Settings.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg></span><div><b>Emails</b><span>Choose which days your Daybook is emailed to you, under Menu, My Settings.</span></div></li><li><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><div><b>On your phone</b><span>Add Daybook to your home screen, under Menu, My Settings.</span></div></li></ul>
   <div class="chips" style="margin-top:28px"><button type="button" class="btn small" data-t="back">Back to my Daybook</button></div>
 </div>
 
@@ -433,7 +440,7 @@ a.chip{text-decoration:none}
     <button class="btn" type="submit">Add</button>
   </form>
   <div class="opts" id="pick"></div>
-  <p class="fine" id="pickHelp" hidden>Daybook will try to sort each task and give it an energy level. You can also choose them yourself when you write a task, or change them later. If you know when you want to do it, write that in too, like "today", "Friday at 3" or "by Dec 12", and it is planned for then.</p>
+  <p class="fine" id="pickHelp" hidden>Daybook will try to sort each task into a category for you. You can also choose it yourself when you write a task, or change it later. If you know when you want to do it, write that in too, like "today", "Friday at 3" or "by Dec 12", and it is planned for then.</p>
   <p id="shotMsg" role="status" aria-live="polite" hidden></p>
   <input type="file" id="shotFile" multiple hidden aria-label="Choose a screenshot">
 
@@ -454,6 +461,7 @@ a.chip{text-decoration:none}
 
 </div>
 <div class="dtp" id="dtp" hidden><div class="dtpcard" id="dtpCard" role="dialog" aria-modal="true" aria-label="Pick a day and time"></div></div>
+<div class="dtp" id="rsheet" hidden><div class="dtpcard" id="rsheetCard" role="dialog" aria-modal="true" aria-label="Remind me"></div></div>
 <div class="calbar" id="calbar" role="status" aria-live="polite" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -461,7 +469,11 @@ a.chip{text-decoration:none}
 const DEFAULT_CATS=[["inbox","To sort"],["errands","Errands"],["projects","Projects"],["people","People & Follow Ups"]];
 const CAT_HINT={home:"house, car, guests, repairs, chores",errands:"shopping, appointments, bills, taxes, banking, paperwork",work:"job tasks, clients, deadlines",projects:"personal and creative projects",travel:"trips, flights, packing, bookings",people:"replying, calling or thanking someone"};
 let CATS=DEFAULT_CATS.map(c=>c.slice()), CATNAME=Object.fromEntries(CATS), catEdit=false;
-const catsRef={set:async d=>{ const {error}=await sb.from("daybook_profiles").update({cats:d}).eq("user_id",uid); if(error) throw error; profile.cats=d }};
+/* small switches a person sets for themselves are kept beside their categories */
+const opts=()=>(profile&&profile.cats&&profile.cats.opts)||{};
+const energyOn=()=>!!opts().energy;
+const catsRef={set:async d=>{ const full={...d,opts:{...opts(),...(d.opts||{})}}; const {error}=await sb.from("daybook_profiles").update({cats:full}).eq("user_id",uid); if(error) throw error; profile.cats=full }};
+async function setOpt(k,v){ try{ await catsRef.set({list:CATS.filter(c=>c[0]!=="inbox").map(([k2,n])=>({k:k2,n})),opts:{[k]:v}}); return true }catch(e){ toast("Couldn't save. Try again"); return false } }
 function setCats(list){
   const seen=new Set(["inbox"]), out=[["inbox","To sort"]];
   for(const c of (Array.isArray(list)?list:[])){ const k=c&&String(c.k||""), n=c&&String(c.n||"").trim().slice(0,40); if(!k||!n||seen.has(k)||!/^[A-Za-z0-9_-]{1,40}$/.test(k)) continue; seen.add(k); out.push([k,n]) }
@@ -554,7 +566,7 @@ function renderPick(){
       <option value="inbox"${chosen==="inbox"?" selected":""}>Sort it for me</option>
       ${CATS.filter(c=>c[0]!=="inbox").map(([k,n])=>`<option value="${esc(k)}"${k===chosen?" selected":""}>${esc(n)}</option>`).join("")}
       <option value="+">+ New category…</option></select>
-    <select class="sel" id="pickEnSel" aria-label="Energy for the new item">
+    <select class="sel" id="pickEnSel" aria-label="Energy for the new item"${energyOn()?"":" hidden"}>
       <option value=""${!chosenEnergy?" selected":""}>Energy: pick for me</option>
       ${EN.map(([k,n])=>`<option value="${k}"${chosenEnergy===k?" selected":""}>${n} energy</option>`).join("")}</select>
     <button type="button" class="qbtn" id="helpBtn" aria-expanded="${!$("#pickHelp").hidden}" aria-controls="pickHelp" aria-label="How sorting and energy work">?</button>`;
@@ -584,9 +596,10 @@ function showIfHidden(id){ const t=byId(id); if(!t||t.done||fitsShow(t)) return 
 document.addEventListener("click",e=>{ if(e.target.closest("#fClear")) showAll() });
 function renderFilter(){
   if(cfilter!=="all"&&!CATNAME[cfilter]) cfilter="all";
+  if(!energyOn()) efilter="all";
   $("#efilter").innerHTML=`<span class="label">Show</span>
     <select class="sel" id="fCat" aria-label="Show one category"><option value="all">All categories</option>${CATS.map(([k,n])=>`<option value="${esc(k)}"${cfilter===k?" selected":""}>${esc(n)}</option>`).join("")}</select>
-    <select class="sel" id="fEn" aria-label="Show one energy level"><option value="all">Any energy</option>${EN.map(([k,n])=>`<option value="${k}"${efilter===k?" selected":""}>${n} energy</option>`).join("")}</select>`;
+    <select class="sel" id="fEn" aria-label="Show one energy level"${energyOn()?"":" hidden"}><option value="all">Any energy</option>${EN.map(([k,n])=>`<option value="${k}"${efilter===k?" selected":""}>${n} energy</option>`).join("")}</select>`;
 }
 
 /* ---------- Claude + calendar handles ---------- */
@@ -678,23 +691,30 @@ function itemHTML(t,ctx){
       : hasRem ? `<p>Email on ${esc(fD(t.remindAt))} · ${esc(fT(t.remindAt))}</p>
           <p class="tsmall"><button type="button" class="linkbtn" data-act="pick-rem">Change</button> · <button type="button" class="linkbtn" data-act="unremind">Clear</button></p>`
         : `<button type="button" class="linkbtn biglink" data-act="pick-rem">Email me a reminder</button>`;
-    /* one calm column: the task, its notes, then one quiet line each for when, reminder, energy and category */
+    /* every way of being reminded lives in one place: what is set is listed plainly, and one link opens the choices */
+    const ways=[
+      has?`<div class="tline"><p>${esc(fD(t.scheduledAt))} · ${esc(fT(t.scheduledAt))} · ${durLabel(t.schedMin||60)}</p>
+        <p class="tsmall"><button type="button" class="linkbtn" data-act="pick-plan">Change</button> · <button type="button" class="linkbtn" data-act="unsched">Clear</button> · Add to calendar: ${calLinks(t.id,t.text,t.scheduledAt,t.schedMin||60,t.note,true)}</p></div>`:"",
+      hasRem&&owner?`<div class="tline"><p>Email on ${esc(fD(t.remindAt))} · ${esc(fT(t.remindAt))}</p>
+        <p class="tsmall"><button type="button" class="linkbtn" data-act="pick-rem">Change</button> · <button type="button" class="linkbtn" data-act="unremind">Clear</button></p></div>`:"",
+      t.inBrief?`<div class="tline"><p>Every day in my brief</p><p class="tsmall"><button type="button" class="linkbtn" data-act="inbrief">Stop</button></p></div>`:""
+    ].filter(Boolean);
+    const remindHTML=ways.join("")+(ways.length<(owner?3:2)?`<div class="tline"><button type="button" class="linkbtn biglink" data-act="remind-how">${ways.length?"Add another way":"Choose how"}</button></div>`:"");
+    /* one calm column: the task, its notes, then one quiet line each for reminders, energy and category */
     edit=`<div class="edit">${stepsHTML}
       <div class="fields">
       <textarea class="field grow" id="et-${sid}" rows="1" aria-label="Task">${esc(t.text)}</textarea>
       <textarea class="field grow" id="en-${sid}" rows="1" aria-label="Notes" placeholder="Notes: where, when, links">${esc(t.note)}</textarea>
       </div>
       <div class="trows">
-        <div class="trow${planId===t.id?" wide":""}"><span class="label">When</span><div class="tval">${planHTML}</div></div>
-        <div class="trow${remId===t.id?" wide":""}"><span class="label">Remind</span><div class="tval">${rem}
-          <div class="tline">${t.inBrief?`<p>In my daily brief</p><p class="tsmall"><button type="button" class="linkbtn" data-act="inbrief">Stop</button></p>`:`<button type="button" class="linkbtn biglink" data-act="inbrief">Mention in my daily brief</button>`}</div></div></div>
-        <div class="trow"><span class="label">Energy</span><div class="tval">${energy}</div></div>
+        <div class="trow"><span class="label">Remind me</span><div class="tval">${remindHTML}</div></div>
+        ${energyOn()?`<div class="trow"><span class="label">Energy</span><div class="tval">${energy}</div></div>`:""}
         <div class="trow"><span class="label">Category</span><div class="tval">${moves}</div></div>
       </div>
       <div class="chips"><button type="button" class="btn small" data-act="save">Save</button><button type="button" class="chip" data-act="open">Close</button></div>
       <p class="tlinks">${del}</p>${prop?`<div class="propbox">${prop}</div>`:""}</div>`;
   }
-  const dot=t.energy&&ENNAME[t.energy]&&!t.done?`<span class="dot e-${t.energy}" role="img" aria-label="${ENNAME[t.energy]} energy" title="${ENNAME[t.energy]} energy"></span>`:"";
+  const dot=energyOn()&&t.energy&&ENNAME[t.energy]&&!t.done?`<span class="dot e-${t.energy}" role="img" aria-label="${ENNAME[t.energy]} energy" title="${ENNAME[t.energy]} energy"></span>`:"";
   return `<li class="item${t.done?" done":""}${justChecked===t.id?" pop":""}" data-id="${sid}">
     <button type="button" class="check" data-act="toggle" aria-label="${t.done?"Mark not done":"Mark done"}: ${esc(t.text)}">${CHECK}</button>${dot}
     <div class="body"><button type="button" class="txt" data-act="open" aria-expanded="${open}">${esc(t.text)}</button>
@@ -809,6 +829,30 @@ $("#dtp").addEventListener("click",e=>{
   }
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&dtp) closePicker() });
+/* ---------- "Remind me": one question, several ways to answer it ---------- */
+let rsId=null;
+function openRemind(id){ rsId=id; renderRemind(); $("#rsheet").hidden=false }
+function closeRemind(){ rsId=null; $("#rsheet").hidden=true }
+function renderRemind(){
+  const t=byId(rsId); if(!t){ closeRemind(); return }
+  const has=t.scheduledAt&&!t.done, hasRem=t.remindAt&&!t.reminded&&!t.done;
+  const opt=(k,icon,title,desc,on)=>`<button type="button" class="ropt${on?" on":""}" data-r="${k}"><span class="tipic">${icon}</span><span class="rtext"><b>${title}</b><span>${desc}</span></span><span class="rmark" aria-hidden="true">${on?"✓":""}</span></button>`;
+  $("#rsheetCard").innerHTML=`<p class="dtptitle">Remind me</p>
+    <p class="fine" style="margin:0 0 10px">Pick one way, or a few. Use whatever works for you.</p>
+    ${opt("plan",SW_IC.plan,"At a day and time",has?`${esc(fD(t.scheduledAt))} · ${esc(fT(t.scheduledAt))}`:"Give it a slot. It shows under Planned, then on Today.",has)}
+    ${owner?opt("rem",SW_IC.rem,"By email",hasRem?`${esc(fD(t.remindAt))} · ${esc(fT(t.remindAt))}`:"An email at the moment you choose.",hasRem):""}
+    ${opt("brief",SW_IC.brief,"Every day in my brief","Mentioned in your briefing and morning email until it's done.",!!t.inBrief)}
+    <p class="fine" style="margin:12px 0 0">Your morning email days are under Menu, My Settings.</p>
+    <div class="dtpfoot"><span></span><button type="button" class="chip" id="rsDone">Done</button></div>`;
+}
+$("#rsheet").addEventListener("click",e=>{
+  if(!rsId) return;
+  if(e.target.id==="rsheet"||e.target.closest("#rsDone")){ closeRemind(); return }
+  const b=e.target.closest("[data-r]"); if(!b) return; const id=rsId, t=byId(id); if(!t) return;
+  if(b.dataset.r==="plan"){ closeRemind(); openPicker(id,"plan") }
+  else if(b.dataset.r==="rem"){ closeRemind(); openPicker(id,"rem") }
+  else write(()=>col.doc(id).update({inBrief:!t.inBrief})).then(()=>{ if(rsId===id) renderRemind() });
+});
 /* ---------- add a planned task to the person's own calendar ----------
    This site has no sign-in to anyone's calendar, so it hands the event over: a Google Calendar page with everything filled in,
    or a calendar file that the phone's own calendar (Apple, Outlook) opens with "Add". */
@@ -1333,6 +1377,7 @@ $("#main").addEventListener("click",e=>{
     case "sw-plan": openPicker(id,"plan"); break;
     case "sw-rem": openPicker(id,"rem"); break;
     case "inbrief": write(()=>ref.update({inBrief:!t.inBrief}),t.inBrief?"Removed from your daily brief":"Your daily brief will mention this until it's done"); break;
+    case "remind-how": openRemind(id); break;
     case "pick-plan": openPicker(id,"plan"); break;
     case "pick-rem": openPicker(id,"rem"); break;
     case "unsched": {
@@ -1936,6 +1981,9 @@ function renderSettings(){
   <details><summary>Daybook voice</summary><div class="sbody">
     <p class="fine">Tap one to hear it. It is saved right away.</p>
     <div class="chips" id="settVoice">${voiceChips()}</div></div></details>
+  <details><summary>Energy levels</summary><div class="sbody">
+    <p class="fine">Mark each task as light, medium or heavy, so you can match what you do to the energy you have. A small colored dot shows on each task, and you can show just one level. Off unless you turn it on.</p>
+    <div class="chips" id="settEnergy"><button type="button" class="chip" data-s="energy" data-v="on" aria-pressed="${energyOn()}">On</button><button type="button" class="chip" data-s="energy" data-v="off" aria-pressed="${!energyOn()}">Off</button></div></div></details>
   <details><summary>Change my PIN</summary><div class="sbody">
     <p class="fine">Choose a new 4-digit PIN for signing in.</p>
     <div class="chips"><button type="button" class="btn small" data-s="pin">Choose a new PIN</button></div></div></details>
@@ -1960,6 +2008,7 @@ $("#settings").addEventListener("click",async e=>{
     case "vsend": verifySend(); break;
     case "vok": verifyCheck(); break;
     case "pin": closeSettings(); changePin(); break;
+    case "energy": if(await setOpt("energy",b.dataset.v==="on")){ document.querySelectorAll("#settEnergy [data-s]").forEach(x=>x.setAttribute("aria-pressed",String((x.dataset.v==="on")===energyOn()))); renderPick(); render(); toast(energyOn()?"Energy levels are on":"Energy levels are off") } break;
     case "install": if(installAsk){ installAsk.prompt(); try{ await installAsk.userChoice }catch(e){} installAsk=null; $("#settInstall").innerHTML=installHTML() } break;
   }
 });
