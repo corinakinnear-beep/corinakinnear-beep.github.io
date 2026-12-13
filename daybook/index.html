@@ -1492,6 +1492,9 @@ function renderSet(){
     <span class="label setup-s">Categories</span>
     <div class="chips">${setup.cats.map((c,i)=>`<button type="button" class="chip" data-s="scat" data-i="${i}" aria-pressed="${c.on}">${esc(c.n)}</button>`).join("")}
       <span class="pickin"><input class="field" id="setupCat" placeholder="Name my own" maxlength="40" aria-label="Name my own category"><button type="button" class="chip" data-s="scatadd">Add</button></span></div>
+    <span class="label setup-s">New to Daybook?</span>
+    <div class="chips"><button type="button" class="chip" data-s="stips" aria-expanded="${!!setup.tips}">${setup.tips?"Hide app tips":"Show app tips"}</button></div>
+    ${setup.tips?`<ul class="tips" style="margin-top:12px">${$("#tips .tips").innerHTML}</ul>`:""}
     <div class="chips" style="margin-top:24px"><button type="button" class="btn small" data-s="sdone">Start my Daybook</button><button type="button" class="chip" data-s="sskip">Skip for now</button></div>`;
     renderVerify(); return;
   }
@@ -1625,6 +1628,7 @@ $("#setp").addEventListener("click",async e=>{
     case "close": setOpen=false; renderSet(); break;
     case "svoice": setupKeep(); setup.voice=b.dataset.v; renderSet(); hush(); primeAudio(); { const keep=profile.voice; profile.voice=setup.voice; say("Hello. This is how I sound."); profile.voice=keep } break;
     case "smail": setupKeep(); setup.mail=b.dataset.p; renderSet(); break;
+    case "stips": setupKeep(); setup.tips=!setup.tips; renderSet(); if(setup.tips) document.querySelector('#setp [data-s="stips"]')?.scrollIntoView({behavior:"smooth",block:"start"}); break;
     case "scat": setupKeep(); setup.cats[+b.dataset.i].on=!setup.cats[+b.dataset.i].on; renderSet(); break;
     case "scatadd": { const n=($("#setupCat")?.value||"").trim().slice(0,40); if(!n){ toast("Type a name first"); break }
       setupKeep();
