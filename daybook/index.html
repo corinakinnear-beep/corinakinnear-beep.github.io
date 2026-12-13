@@ -248,6 +248,10 @@ details[open] summary h2::after{content:" –"}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;
   background:var(--ink-2);color:var(--surface);font:500 12px/1.4 var(--fb);letter-spacing:.1em;text-transform:uppercase;padding:12px 20px;border-radius:22px;
   transition:opacity .25s,transform .25s;pointer-events:none;max-width:min(90vw,440px);text-align:center}
+.calbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100vw - 24px));z-index:30;
+  background:var(--surface);border:1px solid var(--accent-2);border-radius:20px;padding:16px 16px 14px;box-shadow:0 10px 30px rgba(32,33,28,.14)}
+.calbar p{margin:0 0 10px;font-size:16px;line-height:1.4;color:var(--ink)}
+.calbar b{font-weight:500}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .foot{margin-top:84px;padding-top:18px;border-top:1px solid var(--line)}
 .fb{margin-top:64px;max-width:560px}
@@ -396,6 +400,7 @@ a.chip{text-decoration:none}
   <div class="getapp" id="getapp" hidden><p class="fine" id="getappMsg">Put Daybook on your home screen, like an app.</p><div class="chips"><button type="button" class="chip" id="getappGo">Show me how</button><button type="button" class="chip" id="getappNo">No thanks</button></div></div>
 
 </div>
+<div class="calbar" id="calbar" role="status" aria-live="polite" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -604,7 +609,7 @@ function itemHTML(t,ctx){
          <div class="chips"><button type="button" class="btn small" data-act="sched">Plan it</button><button type="button" class="chip" data-act="plan-open">Cancel</button></div>`
       : `<div class="chips">${pickBtn("plan",has?`Planned ${esc(fD(t.scheduledAt))} · ${esc(fT(t.scheduledAt))} · ${durLabel(t.schedMin||60)}`:"Plan a time",localDT(at))}${has?'<button type="button" class="chip" data-act="unsched">Clear</button>':""}</div>`;
     const z=ms=>new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g,"");
-    const calLink=t.scheduledAt&&!t.done?`<div class="chips"><a class="chip" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t.text)}&dates=${z(t.scheduledAt)}/${z(t.scheduledAt+(t.schedMin||60)*6e4)}&details=${encodeURIComponent("From your Daybook")}">Add to Google Calendar ↗</a></div>`:"";
+    const calLink=t.scheduledAt&&!t.done?`<div class="chips">${calLinks(t.id,t.text,t.scheduledAt,t.schedMin||60,t.note)}</div>`:"";
     const hasRem=t.remindAt&&!t.reminded&&!t.done;
     const rem=!owner?"":remId===t.id
       ? `<div class="plan"><label class="label" for="er-${sid}">Email me a reminder at</label><input class="field" type="datetime-local" id="er-${sid}" value="${picked("rem")||localDT(hasRem?t.remindAt:nextSlot())}"></div>
@@ -695,6 +700,24 @@ $("#main").addEventListener("change",e=>{ const i=e.target.closest(".pickov"); i
   const lab=i.parentElement.querySelector(".chip"); if(lab) lab.textContent=`${fD(ms)} · ${fT(ms)}`;
 });
 $("#main").addEventListener("focusout",e=>{ const i=e.target.closest&&e.target.closest(".pickov"); if(i&&isIOS()) setTimeout(()=>pickDone(i),0) });
+/* ---------- add a planned task to the person's own calendar ----------
+   This site has no sign-in to anyone's calendar, so it hands the event over: a Google Calendar page with everything filled in,
+   or a calendar file that the phone's own calendar (Apple, Outlook) opens with "Add". */
+const calZ=ms=>new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g,"");
+function calLinks(id,text,ms,mins,note){
+  const end=ms+mins*6e4, title=String(text||"Daybook task");
+  const g=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${calZ(ms)}/${calZ(end)}&details=${encodeURIComponent((note?note+"\n\n":"")+"From your Daybook")}`;
+  const ic=s=>String(s).replace(/\\/g,"\\\\").replace(/([,;])/g,"\\$1").replace(/\r?\n/g,"\\n");
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Daybook//EN","BEGIN:VEVENT",`UID:${id}-${ms}@daybook`,`DTSTAMP:${calZ(Date.now())}`,`DTSTART:${calZ(ms)}`,`DTEND:${calZ(end)}`,`SUMMARY:${ic(title)}`,`DESCRIPTION:${ic((note?note+"\n\n":"")+"From your Daybook")}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");
+  return `<a class="chip" target="_blank" rel="noopener" href="${esc(g)}">Add to Google Calendar</a><a class="chip" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}" download="daybook-task.ics">Add to Apple Calendar</a>`;
+}
+let calT=null;
+function calOffer(id,text,ms,mins,note){
+  const el=$("#calbar"); clearTimeout(calT);
+  el.innerHTML=`<p><b>Planned for ${esc(fD(ms))}, ${esc(fT(ms))}.</b> Put it on your calendar too:</p><div class="chips">${calLinks(id,text,ms,mins,note)}<button type="button" class="chip" id="calNo">Not now</button></div>`;
+  el.hidden=false; calT=setTimeout(()=>{ el.hidden=true },20000);
+}
+document.addEventListener("click",e=>{ if(e.target.closest("#calbar a,#calNo")){ clearTimeout(calT); setTimeout(()=>{ $("#calbar").hidden=true },300) } });
 /* open the phone's own day-and-time picker straight away where the browser allows it */
 function pickNow(fid){ const f=document.getElementById(fid); if(!f) return; f.scrollIntoView({behavior:"smooth",block:"center"}); try{ f.showPicker() }catch(e){ try{ f.focus({preventScroll:true}) }catch(_){} } }
 /* steps typed one on each line; a step that was already ticked stays ticked */
@@ -809,7 +832,11 @@ function render(){
 
   for(const [k,n] of CATS){
     const items=visible.filter(t=>catOf(t)===k&&!isToday(t)&&!isPlanned(t)&&!isLater(t)).sort(sortItems);
-    if(!items.length) continue;
+    if(!items.length){
+      /* every category has its heading, even an empty one, unless Show is narrowing things down. "To sort" only shows when it holds something. */
+      if(k!=="inbox"&&efilter==="all"&&(cfilter==="all"||cfilter===k)) html+=`<section aria-labelledby="h-${k}"><div class="sh"><h2 id="h-${k}">${esc(n)}</h2><span class="label count">0</span></div><p class="fine" style="margin:8px 0 0">${tasks.some(t=>!t.done&&catOf(t)===k)?"Everything here is on Today or planned.":"Nothing here yet."}</p></section>`;
+      continue;
+    }
     html+=`<section aria-labelledby="h-${k}"><div class="sh"><h2 id="h-${k}">${esc(n)}</h2><span class="label count">${items.filter(t=>!t.done).length}</span></div>
       <ul>${items.map(t=>itemHTML(t,"cat")).join("")}</ul></section>`;
   }
@@ -1048,7 +1075,9 @@ async function scheduleTask(t,ms,mins){
       msg+=" · on your calendar";
     }catch(e){ msg=calWhy(e) }
   }
-  return write(()=>col.doc(t.id).update(patch),msg);
+  const ok=await write(()=>col.doc(t.id).update(patch),mcp?msg:null);
+  if(ok&&!mcp) calOffer(t.id,t.text,ms,mins,t.note);
+  return ok;
 }
 
 /* ---------- task actions ---------- */
