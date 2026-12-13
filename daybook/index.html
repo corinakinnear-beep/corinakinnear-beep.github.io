@@ -251,7 +251,10 @@ details[open] summary h2::after{content:" –"}
 .calbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100vw - 24px));z-index:30;
   background:var(--surface);border:1px solid var(--accent-2);border-radius:20px;padding:16px 16px 14px;box-shadow:0 10px 30px rgba(32,33,28,.14)}
 .calbar p{margin:0 0 10px;font-size:16px;line-height:1.4;color:var(--ink)}
-.calbar b{font-weight:500}
+.calbar .calq{font:300 24px/1.2 var(--fd);letter-spacing:-.01em;margin:0 0 4px}
+.calbar .calno{margin:12px 0 0;font-size:15px}
+.calbtn{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.calbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .foot{margin-top:84px;padding-top:18px;border-top:1px solid var(--line)}
 .fb{margin-top:64px;max-width:560px}
@@ -609,7 +612,7 @@ function itemHTML(t,ctx){
          <div class="chips"><button type="button" class="btn small" data-act="sched">Plan it</button><button type="button" class="chip" data-act="plan-open">Cancel</button></div>`
       : `<div class="chips">${pickBtn("plan",has?`Planned ${esc(fD(t.scheduledAt))} · ${esc(fT(t.scheduledAt))} · ${durLabel(t.schedMin||60)}`:"Plan a time",localDT(at))}${has?'<button type="button" class="chip" data-act="unsched">Clear</button>':""}</div>`;
     const z=ms=>new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g,"");
-    const calLink=t.scheduledAt&&!t.done?`<div class="chips">${calLinks(t.id,t.text,t.scheduledAt,t.schedMin||60,t.note)}</div>`:"";
+    const calLink=t.scheduledAt&&!t.done?`<span class="label" style="display:block;margin-top:14px">Add it to my calendar</span><div class="chips">${calLinks(t.id,t.text,t.scheduledAt,t.schedMin||60,t.note)}</div>`:"";
     const hasRem=t.remindAt&&!t.reminded&&!t.done;
     const rem=!owner?"":remId===t.id
       ? `<div class="plan"><label class="label" for="er-${sid}">Email me a reminder at</label><input class="field" type="datetime-local" id="er-${sid}" value="${picked("rem")||localDT(hasRem?t.remindAt:nextSlot())}"></div>
@@ -709,12 +712,13 @@ function calLinks(id,text,ms,mins,note){
   const g=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${calZ(ms)}/${calZ(end)}&details=${encodeURIComponent((note?note+"\n\n":"")+"From your Daybook")}`;
   const ic=s=>String(s).replace(/\\/g,"\\\\").replace(/([,;])/g,"\\$1").replace(/\r?\n/g,"\\n");
   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Daybook//EN","BEGIN:VEVENT",`UID:${id}-${ms}@daybook`,`DTSTAMP:${calZ(Date.now())}`,`DTSTART:${calZ(ms)}`,`DTEND:${calZ(end)}`,`SUMMARY:${ic(title)}`,`DESCRIPTION:${ic((note?note+"\n\n":"")+"From your Daybook")}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");
-  return `<a class="chip" target="_blank" rel="noopener" href="${esc(g)}">Add to Google Calendar</a><a class="chip" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}" download="daybook-task.ics">Add to Apple Calendar</a>`;
+  const CAL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>';
+  return `<a class="btn small calbtn" target="_blank" rel="noopener" href="${esc(g)}">${CAL}Google Calendar</a><a class="btn small calbtn" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}" download="daybook-task.ics">${CAL}Apple Calendar</a>`;
 }
 let calT=null;
 function calOffer(id,text,ms,mins,note){
   const el=$("#calbar"); clearTimeout(calT);
-  el.innerHTML=`<p><b>Planned for ${esc(fD(ms))}, ${esc(fT(ms))}.</b> Put it on your calendar too:</p><div class="chips">${calLinks(id,text,ms,mins,note)}<button type="button" class="chip" id="calNo">Not now</button></div>`;
+  el.innerHTML=`<p class="calq">Add it to your calendar?</p><p>Planned for ${esc(fD(ms))}, ${esc(fT(ms))}. Tap the calendar you use:</p><div class="chips">${calLinks(id,text,ms,mins,note)}</div><p class="calno"><button type="button" class="linkbtn" id="calNo">Not now</button></p>`;
   el.hidden=false; calT=setTimeout(()=>{ el.hidden=true },20000);
 }
 document.addEventListener("click",e=>{ if(e.target.closest("#calbar a,#calNo")){ clearTimeout(calT); setTimeout(()=>{ $("#calbar").hidden=true },300) } });
