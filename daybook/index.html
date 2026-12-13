@@ -895,10 +895,11 @@ $("#pushask").addEventListener("click",async e=>{
   else if(e.target.closest("#pushNo")){ $("#pushask").hidden=true; try{ localStorage.setItem("dbk-pushask","no") }catch(_){} }
 });
 function calSettingsHTML(){
-  if(calOn) return `<p class="fine" style="color:var(--ink)">✓ Connected to your Google Calendar.</p><p class="fine">When you plan a time, the task goes on your calendar by itself. Change the time and it moves. Clear the plan and it's removed.</p><div class="chips"><button type="button" class="chip" data-s="cal-off">Disconnect</button></div>`;
-  return `<p class="fine">Connect once, and every task you plan a time for goes on your Google Calendar by itself. Change the time in Daybook and your calendar follows.</p>
+  if(calOn) return `<p class="fine" style="color:var(--ink)">✓ Connected to your Google Calendar.</p><p class="fine">When you plan a time, the task goes on your "Daybook" calendar by itself. Change the time and it moves. Clear the plan and it's removed. Daybook can't see your other calendars.</p><div class="chips"><button type="button" class="chip" data-s="cal-off">Disconnect</button></div>`;
+  return `<p class="fine">Connect once, and every task you plan a time for goes on your Google Calendar by itself, in its own calendar named "Daybook". Change the time in Daybook and your calendar follows.</p>
+    <p class="fine" style="color:var(--ink)">Daybook can only use that one "Daybook" calendar. It cannot see or change your other calendars or events, and it cannot read your email.</p>
     <div class="chips"><button type="button" class="btn small" data-s="cal-on">Connect Google Calendar</button></div>
-    <p class="fine">Google will ask you to sign in and allow it. Daybook is new, so Google may first say it "hasn't verified this app". Tap "Advanced", then "Go to Daybook". Daybook can only add and change calendar events. It cannot read your email.</p>`;
+    <p class="fine">Google will ask you to sign in and allow it. Daybook is new, so Google may first say it "hasn't verified this app". Tap "Advanced", then "Go to Daybook".</p>`;
 }
 function pushSettingsHTML(){
   if(pushOn) return `<p class="fine" style="color:var(--ink)">✓ Notifications are on for this phone.</p><p class="fine">To get one for a task, open the task, tap "Remind me", and choose "Phone notification". Planning a time sends one too.</p><div class="chips"><button type="button" class="btn small" data-s="push-test">Send a test</button></div>`;
