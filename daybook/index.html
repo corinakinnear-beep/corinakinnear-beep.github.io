@@ -967,6 +967,10 @@ $("#newText").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!
 const dueLabel=ms=>new Date(ms).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
 /* Words that plainly mean today. Used straight away, so "today" never depends on the AI answering. */
 const saysToday=text=>/(?<!\bnot )\b(today|tonight|this (morning|afternoon|evening)|right now|asap)\b(?!['’]s)/i.test(text);
+/* "add to my briefing", "mention in my daily brief", "remind me every day": the task is mentioned in the daily brief until it is done */
+const BRIEF_RE=/[,;:.]?\s*\b(?:and |then |please )*(?:(?:add|put|mention|include|keep|say)(?: (?:it|this|that))? (?:to|in|on) (?:my|the) (?:daily |morning )?brief(?:ing)?|(?:in|for) (?:my|the) (?:daily |morning )?brief(?:ing)?|remind me(?: (?:of|about) (?:it|this|that))? (?:every ?day|each day|daily|every morning))\b/ig;
+const saysBrief=text=>{ BRIEF_RE.lastIndex=0; return BRIEF_RE.test(text) };
+const dropBrief=text=>{ const c=text.replace(BRIEF_RE,"").replace(/\s{2,}/g," ").replace(/\s+([,.!?])/g,"$1").replace(/^[\s,;:.-]+|[\s,;:-]+$/g,"").replace(/^to\s+/i,""); return c.length>=2?c.charAt(0).toUpperCase()+c.slice(1):text };
 const saysNextWeek=text=>/\bnext week\b/i.test(text);
 const nextMonday=()=>{ const d=new Date(sod()); const add=((8-d.getDay())%7)||7; d.setDate(d.getDate()+add); return d.getTime() };
 let chosenWhen=null;          // "today" | "tomorrow" | "week": the When? button tapped for the task being written
@@ -982,15 +986,16 @@ $("#dump").addEventListener("submit",e=>{
   const cw=chosenWhen, cat=chosen, en=chosenEnergy;
   const today=cw?cw==="today":saysToday(text), tmrw=cw?cw==="tomorrow":(!today&&saysTomorrow(text)), week=cw?cw==="week":(!today&&!tmrw&&saysNextWeek(text));
   const later=tmrw?sod()+DAY:week?nextMonday():0;
-  const title=(today||tmrw||week)?dropDayWord(text):text;
+  const brief=saysBrief(text), text1=brief?dropBrief(text):text;
+  const title=(today||tmrw||week)?dropDayWord(text1):text1;
   inp.value=""; growBox(); chosen="inbox"; chosenEnergy=null; chosenWhen=null; whenPaint(); renderPick();
   if(!col||readOnly){toast("Sign in first");return}
   (async()=>{
     let ref;
-    try{ ref=await col.add({text:title,cat,done:false,doneAt:null,today,pri:"soon",createdAt:Date.now(),src:"page",...(later?{forDay:later}:{}),...(en?{energy:en}:{})}) }
+    try{ ref=await col.add({text:title,cat,done:false,doneAt:null,today,pri:"soon",createdAt:Date.now(),src:"page",...(later?{forDay:later}:{}),...(brief?{inBrief:true}:{}),...(en?{energy:en}:{})}) }
     catch(e){ toast(e&&e.code==="quota_exceeded"?"Your Daybook is full. Clear some finished items":"Couldn't save. Try again"); return }
     const whenSaid=today?"Added to Today":tmrw?"Added to Tomorrow":week?`Planned for ${dueLabel(later)}`:"";
-    toast(whenSaid||(cat==="inbox"?"Added · sorting…":`Added to ${CATNAME[cat]}`));
+    toast((whenSaid||(cat==="inbox"?"Added · sorting…":`Added to ${CATNAME[cat]}`))+(brief?" · in your daily brief":""));
     const r=await autoSort(text);
     if(showIfHidden(ref.id)){ /* told them */ }
     if(!r) { if(cat==="inbox"&&!whenSaid) toast("Added to To sort"); return }
@@ -1243,9 +1248,10 @@ $("#main").addEventListener("click",e=>{
       openId=null; proposal=null;
       /* the task's words changed: if they now say when ("today", "tomorrow", "Friday at 3"), put it on that day, the same as when adding */
       const typed=patch.text, changed=typed!==String(t.text||"");
+      if(changed&&saysBrief(typed)){ patch.inBrief=true; patch.text=dropBrief(typed); msg="Saved · in your daily brief" }
       if(changed){
         const td=saysToday(typed), tm=!td&&saysTomorrow(typed), wk=!td&&!tm&&saysNextWeek(typed);
-        if(td||tm||wk){ patch.text=dropDayWord(typed); if(td){ patch.today=true; patch.forDay=null; msg="Saved · on Today" } else { patch.today=false; patch.forDay=tm?sod()+DAY:nextMonday(); msg=tm?"Saved · on Tomorrow":`Saved · planned for ${dueLabel(patch.forDay)}` } }
+        if(td||tm||wk){ patch.text=dropDayWord(patch.text); if(td){ patch.today=true; patch.forDay=null; msg="Saved · on Today" } else { patch.today=false; patch.forDay=tm?sod()+DAY:nextMonday(); msg=tm?"Saved · on Tomorrow":`Saved · planned for ${dueLabel(patch.forDay)}` } }
         write(()=>ref.update(patch),msg).then(ok=>{ if(ok) rewhen(id,typed,td,tm||wk?patch.forDay:0) });
         break;
       }
