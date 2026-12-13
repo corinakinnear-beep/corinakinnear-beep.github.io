@@ -77,6 +77,9 @@ form.dump textarea{flex:1 1 100%;min-height:54px}
 .tval p{margin:0}
 .tval .tsmall{margin-top:5px;font-size:14.5px;color:var(--muted)}
 .tval .sel{width:100%}
+.tval .tline{margin-top:12px}
+.tval .linkbtn{text-align:left}
+.tval .tline:first-child{margin-top:0}
 .tval .plan{margin-top:0}
 .tval>.pickwrap .linkbtn{font-size:16.5px}
 .edit .trows + .chips{margin-top:16px}
@@ -637,7 +640,6 @@ function itemHTML(t,ctx){
       ? `Delete for good? <button type="button" class="linkbtn warn" data-act="del-yes">Yes, delete</button> · <button type="button" class="linkbtn" data-act="del-no">Keep</button>`
       : [`<button type="button" class="linkbtn" data-act="breakup">${steps.length?"Break it up again":"Break it up"}</button>`,
          `<button type="button" class="linkbtn" data-act="today">${t.today?"Take off Today":"Add to Today"}</button>`,
-         `<button type="button" class="linkbtn" data-act="inbrief">${t.inBrief?"Stop reminding me in my daily brief":"Remind me in my daily brief"}</button>`,
          isLater(t)?'<button type="button" class="linkbtn" data-act="unlater">Bring back now</button>':"",
          t.due?'<button type="button" class="linkbtn" data-act="undue">Remove due date</button>':"",
          `<button type="button" class="linkbtn" data-act="del">Delete</button>`].filter(Boolean).join(" · ");
@@ -669,7 +671,8 @@ function itemHTML(t,ctx){
       </div>
       <div class="trows">
         <div class="trow${planId===t.id?" wide":""}"><span class="label">When</span><div class="tval">${planHTML}</div></div>
-        ${rem?`<div class="trow${remId===t.id?" wide":""}"><span class="label">Remind</span><div class="tval">${rem}</div></div>`:""}
+        <div class="trow${remId===t.id?" wide":""}"><span class="label">Remind</span><div class="tval">${rem}
+          <div class="tline">${t.inBrief?`<p>In my daily brief</p><p class="tsmall"><button type="button" class="linkbtn" data-act="inbrief">Stop</button></p>`:`<button type="button" class="linkbtn biglink" data-act="inbrief">Remind me in my daily brief</button>`}</div></div></div>
         <div class="trow"><span class="label">Energy</span><div class="tval">${energy}</div></div>
         <div class="trow"><span class="label">Category</span><div class="tval">${moves}</div></div>
       </div>
