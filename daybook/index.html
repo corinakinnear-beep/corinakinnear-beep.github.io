@@ -698,7 +698,7 @@ function itemHTML(t,ctx){
     /* every way of being reminded lives in one place: what is set is listed plainly, and one link opens the choices */
     const hasPush=t.notifyAt&&!t.notified&&!t.done;
     const whenHTML=has?`<p>${esc(fD(t.scheduledAt))} · ${esc(fT(t.scheduledAt))} · ${durLabel(t.schedMin||60)}</p>
-        <p class="tsmall"><button type="button" class="linkbtn" data-act="pick-plan">Change</button> · <button type="button" class="linkbtn" data-act="unsched">Clear</button> · Add to calendar: ${calLinks(t.id,t.text,t.scheduledAt,t.schedMin||60,t.note,true)}</p>`
+        <p class="tsmall"><button type="button" class="linkbtn" data-act="pick-plan">Change</button> · <button type="button" class="linkbtn" data-act="unsched">Clear</button> · ${calOn&&t.eventId?"On your Google Calendar":`Add to calendar: ${calLinks(t.id,t.text,t.scheduledAt,t.schedMin||60,t.note,true)}`}</p>`
       :`<button type="button" class="linkbtn biglink" data-act="pick-plan">Plan a time</button>`;
     const ways=[
       hasPush?`<div class="tline"><p>Phone notification ${esc(fD(t.notifyAt))} · ${esc(fT(t.notifyAt))}</p>
@@ -894,6 +894,12 @@ $("#pushask").addEventListener("click",async e=>{
   if(e.target.closest("#pushYes")){ const r=await pushEnable(); $("#pushask").hidden=true; toast(r==="ok"?"Notifications are on":"Notifications weren't turned on. You can do it later in My Settings") }
   else if(e.target.closest("#pushNo")){ $("#pushask").hidden=true; try{ localStorage.setItem("dbk-pushask","no") }catch(_){} }
 });
+function calSettingsHTML(){
+  if(calOn) return `<p class="fine" style="color:var(--ink)">✓ Connected to your Google Calendar.</p><p class="fine">When you plan a time, the task goes on your calendar by itself. Change the time and it moves. Clear the plan and it's removed.</p><div class="chips"><button type="button" class="chip" data-s="cal-off">Disconnect</button></div>`;
+  return `<p class="fine">Connect once, and every task you plan a time for goes on your Google Calendar by itself. Change the time in Daybook and your calendar follows.</p>
+    <div class="chips"><button type="button" class="btn small" data-s="cal-on">Connect Google Calendar</button></div>
+    <p class="fine">Google will ask you to sign in and allow it. Daybook is new, so Google may first say it "hasn't verified this app". Tap "Advanced", then "Go to Daybook". Daybook can only add and change calendar events. It cannot read your email.</p>`;
+}
 function pushSettingsHTML(){
   if(pushOn) return `<p class="fine" style="color:var(--ink)">✓ Notifications are on for this phone.</p><p class="fine">To get one for a task, open the task, tap "Remind me", and choose "Phone notification". Planning a time sends one too.</p><div class="chips"><button type="button" class="btn small" data-s="push-test">Send a test</button></div>`;
   const why=pushWhyNot();
@@ -1350,27 +1356,37 @@ function calWhy(e){
     default: return "Planned here. Calendar didn't answer, so check it";
   }
 }
+/* ---------- Google Calendar, a real connection ----------
+   Once a person connects (My Settings), planning a time puts the task on their calendar, changing the time moves it,
+   and clearing the plan removes it. The server holds the connection; this page only asks it to act. */
+let calOn=false;
+async function calApi(body){
+  try{ const {data:{session}}=await sb.auth.getSession(); if(!session) return null;
+    const r=await fetch(FN+"/daybook-cal",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SB_KEY},body:JSON.stringify(body)});
+    let d={}; try{ d=await r.json() }catch(e){} return {ok:r.ok,...d} }catch(e){ return null }
+}
+async function calInit(){
+  const m=location.search.match(/[?&]cal=(\w+)/);
+  if(m){ try{ history.replaceState(null,"",location.pathname) }catch(e){} }
+  const r=await calApi({action:"status"}); calOn=!!(r&&r.connected);
+  if(m) toast(m[1]==="ok"&&calOn?"Google Calendar is connected":"Google Calendar wasn't connected. Try again in My Settings");
+}
 async function dropEvent(t){
-  if(!t.eventId) return;
-  const mcp=await getMcp(); if(!mcp) return;
-  try{ await mcp.callTool(GCAL,"delete_event",{eventId:t.eventId,notificationLevel:"NONE"}) }catch(e){}
+  if(!t.eventId||!calOn) return;
+  await calApi({action:"delete",eventId:t.eventId});
 }
 async function scheduleTask(t,ms,mins){
-  const patch={scheduledAt:ms,schedMin:mins,today:false,forDay:null,deferUntil:null,eventId:null,...(pushOn?{notifyAt:ms,notified:false}:{})};
+  const patch={scheduledAt:ms,schedMin:mins,today:false,forDay:null,deferUntil:null,eventId:t.eventId||null,...(pushOn?{notifyAt:ms,notified:false}:{})};
   let msg=`Planned for ${fD(ms)}, ${fT(ms)}`;
-  const mcp=await getMcp();
-  if(mcp){
-    await dropEvent(t);
-    try{
-      const r=await mcp.callTool(GCAL,"create_event",{summary:t.text,startTime:localDT(ms)+":00",endTime:localDT(ms+mins*6e4)+":00",
-        description:(t.note?t.note+"\n\n":"")+"From your Daybook",notificationLevel:"NONE"});
-      const p=r&&r.payload;
-      patch.eventId=(p&&typeof p==="object"&&(p.id||(p.event&&p.event.id)||p.eventId))||null;
-      msg+=" · on your calendar";
-    }catch(e){ msg=calWhy(e) }
+  const useCal=calOn;
+  if(useCal){
+    const r=await calApi({action:"upsert",eventId:t.eventId||null,title:t.text,start:ms,minutes:mins,note:t.note||""});
+    if(r&&r.ok&&r.eventId){ patch.eventId=r.eventId; msg+=" · on your calendar" }
+    else if(r&&(r.error==="reconnect"||r.error==="not connected")){ calOn=false; msg+=" · reconnect Google Calendar in My Settings" }
+    else msg+=" · couldn't reach your calendar just now";
   }
-  const ok=await write(()=>col.doc(t.id).update(patch),mcp?msg:null);
-  if(ok&&!mcp) calOffer(t.id,t.text,ms,mins,t.note);
+  const ok=await write(()=>col.doc(t.id).update(patch),useCal?msg:null);
+  if(ok&&!useCal) calOffer(t.id,t.text,ms,mins,t.note);
   return ok;
 }
 
@@ -1415,6 +1431,7 @@ $("#main").addEventListener("click",e=>{
       }
       if(r){ const ms=new Date(r).getTime(); if(!isNaN(ms)&&ms!==t.remindAt){ patch.remindAt=ms; patch.reminded=false; msg=ms<Date.now()?"Saved. That time has passed":verified?"Reminder set":"Saved. Confirm your email under Menu, My Settings, to get reminders" } }
       openId=null; proposal=null;
+      if(calOn&&t.eventId&&t.scheduledAt&&!t.done&&(patch.text!==t.text||patch.note!==(t.note||""))) calApi({action:"upsert",eventId:t.eventId,title:patch.text,start:t.scheduledAt,minutes:t.schedMin||60,note:patch.note});
       /* the task's words changed: if they now say when ("today", "tomorrow", "Friday at 3"), put it on that day, the same as when adding */
       const typed=patch.text, changed=typed!==String(t.text||"");
       if(changed&&saysBrief(typed)){ patch.inBrief=true; patch.text=dropBrief(typed); msg="Saved · in your daily brief" }
@@ -2055,6 +2072,7 @@ function renderSettings(){
   <details><summary>Daybook voice</summary><div class="sbody">
     <p class="fine">Tap one to hear it. It is saved right away.</p>
     <div class="chips" id="settVoice">${voiceChips()}</div></div></details>
+  <details><summary>Google Calendar</summary><div class="sbody" id="settCal">${calSettingsHTML()}</div></details>
   <details><summary>Phone notifications</summary><div class="sbody" id="settPush">${pushSettingsHTML()}</div></details>
   <details><summary>Energy levels</summary><div class="sbody">
     <p class="fine">Mark each task as light, medium or heavy, so you can match what you do to the energy you have. A small colored dot shows on each task, and you can show just one level. Off unless you turn it on.</p>
@@ -2085,6 +2103,8 @@ $("#settings").addEventListener("click",async e=>{
     case "pin": closeSettings(); changePin(); break;
     case "push-on": { const r=await pushEnable(); $("#settPush").innerHTML=pushSettingsHTML(); toast(r==="ok"?"Notifications are on":r==="denied"?"Notifications weren't allowed":"Couldn't turn them on. Try again"); pushAsk(); break }
     case "push-test": pushTest(); break;
+    case "cal-on": { b.disabled=true; const r=await calApi({action:"url"}); if(r&&r.url) location.href=r.url; else { b.disabled=false; toast("Couldn't start. Try again in a moment") } break }
+    case "cal-off": { await calApi({action:"disconnect"}); calOn=false; $("#settCal").innerHTML=calSettingsHTML(); render(); toast("Google Calendar disconnected"); break }
     case "energy": if(await setOpt("energy",b.dataset.v==="on")){ document.querySelectorAll("#settEnergy [data-s]").forEach(x=>x.setAttribute("aria-pressed",String((x.dataset.v==="on")===energyOn()))); renderPick(); render(); toast(energyOn()?"Energy levels are on":"Energy levels are off") } break;
     case "install": if(installAsk){ installAsk.prompt(); try{ await installAsk.userChoice }catch(e){} installAsk=null; $("#settInstall").innerHTML=installHTML() } break;
   }
@@ -2254,7 +2274,7 @@ $("#gateBody").addEventListener("submit",async e=>{
 });
 let started=false;
 async function start(session){
-  if(started) return; started=true; uid=session.user.id; myEmail=session.user.email||""; pushInit();
+  if(started) return; started=true; uid=session.user.id; myEmail=session.user.email||""; pushInit(); calInit();
   $("#gate").hidden=true; $("#app").hidden=false;
   try{
     let r=await sb.from("daybook_profiles").select("*").eq("user_id",uid).maybeSingle();
