@@ -58,7 +58,12 @@ h1{font:300 clamp(36px,8.4vw,76px)/1.02 var(--fd);letter-spacing:-.02em;margin:3
 .btn.icon{flex:none;width:44px;height:44px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-2)}
 .btn.icon:hover,.btn.icon:focus-visible{background:var(--frame)}
 .btn.icon.on{background:var(--accent);color:var(--surface);box-shadow:none}
-form.dump{flex-wrap:wrap;justify-content:flex-end}
+form.dump{flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
+.ask{display:block;margin-top:30px;font:300 clamp(24px,3.2vw,30px)/1.15 var(--fd);letter-spacing:-.02em;color:var(--ink)}
+.whenrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.whenrow .label{margin-right:2px}
+.whenhint{margin:8px 0 0}
+.whenrow + .whenhint + .opts{margin-top:16px}
 form.dump textarea{flex:1 1 100%;min-height:54px}
 .pickwrap{position:relative;display:inline-flex}
 .pickov{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px;-webkit-appearance:none;appearance:none}
@@ -363,13 +368,20 @@ a.chip{text-decoration:none}
   <h1 id="greet">Hello</h1>
   <p class="lede" id="lede">Your Daybook is loading.</p>
 
+  <label for="newText" class="ask">What's on your mind?</label>
   <form class="dump" id="dump" autocomplete="off">
-    <label for="newText" class="label" style="position:absolute;left:-9999px">New item</label>
-    <textarea id="newText" rows="2" placeholder="What came to mind? Say when, if you know." enterkeyhint="done"></textarea>
+    <textarea id="newText" rows="2" placeholder="Type it here, big or small." enterkeyhint="done"></textarea>
     <button type="button" class="btn icon" id="shotBtn" hidden aria-label="Add a screenshot" title="Add a screenshot"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="img"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" data-i="ok" hidden><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <button type="button" class="btn icon" id="micBtn" hidden aria-label="Speak a task" aria-pressed="false" title="Speak a task"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
     <button class="btn" type="submit">Add</button>
   </form>
+  <div class="whenrow" id="whenRow" role="group" aria-label="When do you want to do it?">
+    <span class="label">When?</span>
+    <button type="button" class="chip" data-w="today" aria-pressed="false">Today</button>
+    <button type="button" class="chip" data-w="tomorrow" aria-pressed="false">Tomorrow</button>
+    <button type="button" class="chip" data-w="week" aria-pressed="false">Next week</button>
+  </div>
+  <p class="fine whenhint">Tap one, or just write it: &ldquo;Friday at 3&rdquo;, &ldquo;Dec 20&rdquo;, &ldquo;by next month&rdquo;. Leave it blank if you don't know yet.</p>
   <div class="opts" id="pick"></div>
   <p class="fine" id="pickHelp" hidden>Daybook will try to sort each task and give it an energy level. You can also choose them yourself when you write a task, or change them later. If you know when you want to do it, write that in too, like "today", "Friday at 3" or "by Dec 12", and it is planned for then.</p>
   <p id="shotMsg" role="status" aria-live="polite" hidden></p>
@@ -801,33 +813,44 @@ $("#newText").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!
 const dueLabel=ms=>new Date(ms).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
 /* Words that plainly mean today. Used straight away, so "today" never depends on the AI answering. */
 const saysToday=text=>/(?<!\bnot )\b(today|tonight|this (morning|afternoon|evening)|right now|asap)\b(?!['’]s)/i.test(text);
+const saysNextWeek=text=>/\bnext week\b/i.test(text);
+const nextMonday=()=>{ const d=new Date(sod()); const add=((8-d.getDay())%7)||7; d.setDate(d.getDate()+add); return d.getTime() };
+let chosenWhen=null;          // "today" | "tomorrow" | "week": the When? button tapped for the task being written
+const whenPaint=()=>document.querySelectorAll("#whenRow [data-w]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.w===chosenWhen)));
+$("#whenRow").addEventListener("click",e=>{ const b=e.target.closest("[data-w]"); if(!b) return; chosenWhen=chosenWhen===b.dataset.w?null:b.dataset.w; whenPaint(); $("#newText").focus() });
 const saysTomorrow=text=>/(?<!\bnot )\b(tomorrow|tmrw|tmr)\b(?!['’]s)/i.test(text);
 /* once it is on the Today or Tomorrow list, the word itself is no longer needed in the title */
-const dropDayWord=text=>{ const c=text.replace(/[,;:]?\s*\b(?:for |on )?(today|tomorrow|tmrw|tmr)\b(?!['’]s)/ig,"").replace(/\s{2,}/g," ").replace(/\s+([,.!?])/g,"$1").replace(/^[\s,;:.-]+|[\s,;:-]+$/g,""); return c.length>=2?c.charAt(0).toUpperCase()+c.slice(1):text };
+const dropDayWord=text=>{ const c=text.replace(/[,;:]?\s*\b(?:for |on )?(today|tomorrow|tmrw|tmr|next week)\b(?!['’]s)/ig,"").replace(/\s{2,}/g," ").replace(/\s+([,.!?])/g,"$1").replace(/^[\s,;:.-]+|[\s,;:-]+$/g,""); return c.length>=2?c.charAt(0).toUpperCase()+c.slice(1):text };
 $("#dump").addEventListener("submit",e=>{
   e.preventDefault();
   const inp=$("#newText"); const text=inp.value.trim();
   if(pendingShots.length){ const files=pendingShots; pendingShots=[]; shotButton(); addShots(files); return }   /* the note in the box goes with the screenshot */
   if(!text) return;
-  const cat=chosen, en=chosenEnergy, today=saysToday(text), tmrw=!today&&saysTomorrow(text);
-  const title=(today||tmrw)?dropDayWord(text):text;
-  inp.value=""; growBox(); chosen="inbox"; chosenEnergy=null; renderPick();
+  const cw=chosenWhen, cat=chosen, en=chosenEnergy;
+  const today=cw?cw==="today":saysToday(text), tmrw=cw?cw==="tomorrow":(!today&&saysTomorrow(text)), week=cw?cw==="week":(!today&&!tmrw&&saysNextWeek(text));
+  const later=tmrw?sod()+DAY:week?nextMonday():0;
+  const title=(today||tmrw||week)?dropDayWord(text):text;
+  inp.value=""; growBox(); chosen="inbox"; chosenEnergy=null; chosenWhen=null; whenPaint(); renderPick();
   if(!col||readOnly){toast("Sign in first");return}
   (async()=>{
     let ref;
-    try{ ref=await col.add({text:title,cat,done:false,doneAt:null,today,pri:"soon",createdAt:Date.now(),src:"page",...(tmrw?{forDay:sod()+DAY}:{}),...(en?{energy:en}:{})}) }
+    try{ ref=await col.add({text:title,cat,done:false,doneAt:null,today,pri:"soon",createdAt:Date.now(),src:"page",...(later?{forDay:later}:{}),...(en?{energy:en}:{})}) }
     catch(e){ toast(e&&e.code==="quota_exceeded"?"Your Daybook is full. Clear some finished items":"Couldn't save. Try again"); return }
-    toast(today?"Added to Today":tmrw?"Added to Tomorrow":cat==="inbox"?"Added · sorting…":`Added to ${CATNAME[cat]}`);
+    const whenSaid=today?"Added to Today":tmrw?"Added to Tomorrow":week?`Planned for ${dueLabel(later)}`:"";
+    toast(whenSaid||(cat==="inbox"?"Added · sorting…":`Added to ${CATNAME[cat]}`));
     const r=await autoSort(text);
-    if(!r) { if(cat==="inbox"&&!today&&!tmrw) toast("Added to To sort"); return }
+    if(!r) { if(cat==="inbox"&&!whenSaid) toast("Added to To sort"); return }
     const patch={}; if(cat==="inbox"&&r.cat&&r.cat!=="inbox") patch.cat=r.cat; if(r.energy&&!en) patch.energy=r.energy;
     /* when: a day with a time is planned for then; a day alone is today or a due date */
-    let said=today?"Added to Today":tmrw?"Added to Tomorrow":patch.cat?`Filed in ${CATNAME[patch.cat]}`:"", plan=null;
+    let said=whenSaid||(patch.cat?`Filed in ${CATNAME[patch.cat]}`:""), plan=null;
     const w=r.when;
     if(w&&w.day!==null){
-      if(w.time!==null&&w.day+w.time>Date.now()&&!w.deadline) plan=w.day+w.time;
+      /* a day chosen with the When? buttons, or the words today / tomorrow / next week, wins over the AI's guess at the day */
+      const day=later||(today?sod():w.day);
+      if(w.time!==null&&day+w.time>Date.now()&&!w.deadline) plan=day+w.time;
+      else if(later||today){}
       else if(w.day===sod()&&!w.deadline){ patch.today=true; said="Added to Today" }
-      else if(w.day>sod()&&!w.deadline&&!today){ patch.forDay=w.day; said=w.day===sod()+DAY?"Added to Tomorrow":`Planned for ${dueLabel(w.day)}` }
+      else if(w.day>sod()&&!w.deadline){ patch.forDay=w.day; said=w.day===sod()+DAY?"Added to Tomorrow":`Planned for ${dueLabel(w.day)}` }
       else if(w.day>=sod()&&w.deadline){ patch.due=dueLabel(w.day)+(w.time!==null?", "+fT(w.day+w.time):""); said=`Due ${patch.due}` }
     }
     try{ if(Object.keys(patch).length) await ref.update(patch) }catch(e){}
