@@ -58,13 +58,13 @@ h1{font:300 clamp(36px,8.4vw,76px)/1.02 var(--fd);letter-spacing:-.02em;margin:3
 .btn.icon{flex:none;width:44px;height:44px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-2)}
 .btn.icon:hover,.btn.icon:focus-visible{background:var(--frame)}
 .btn.icon.on{background:var(--accent);color:var(--surface);box-shadow:none}
-form.dump{flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
+form.dump{flex-wrap:wrap;justify-content:flex-end}
 .ask{display:block;margin-top:30px;font:300 clamp(24px,3.2vw,30px)/1.15 var(--fd);letter-spacing:-.02em;color:var(--ink)}
 .whenrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
 .whenrow .label{margin-right:2px}
 .whenhint{margin:8px 0 0}
 .whenrow + .whenhint + .opts{margin-top:16px}
-form.dump textarea{flex:1 1 100%;min-height:78px}
+form.dump textarea{flex:1 1 100%;min-height:54px}
 .pickwrap{position:relative;display:inline-flex}
 .pickov{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px;-webkit-appearance:none;appearance:none}
 .pickwrap:focus-within .chip{border-color:var(--accent)}
@@ -368,9 +368,9 @@ a.chip{text-decoration:none}
   <h1 id="greet">Hello</h1>
   <p class="lede" id="lede">Your Daybook is loading.</p>
 
-  <label for="newText" class="ask">What's on your mind?</label>
+  <label for="newText" class="label" style="position:absolute;left:-9999px">What's on your mind?</label>
   <form class="dump" id="dump" autocomplete="off">
-    <textarea id="newText" rows="3" placeholder="Write it here. If you know when, add it: today, tomorrow, Friday at 3, next week." enterkeyhint="done"></textarea>
+    <textarea id="newText" rows="2" placeholder="What's on your mind?" enterkeyhint="done"></textarea>
     <button type="button" class="btn icon" id="shotBtn" hidden aria-label="Add a screenshot" title="Add a screenshot"><svg viewBox="0 0 24 24" aria-hidden="true" data-i="img"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" data-i="ok" hidden><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <button type="button" class="btn icon" id="micBtn" hidden aria-label="Speak a task" aria-pressed="false" title="Speak a task"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
     <button class="btn" type="submit">Add</button>
