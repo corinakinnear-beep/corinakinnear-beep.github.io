@@ -801,7 +801,7 @@ function render(){
   for(const [k,n] of CATS){
     const items=visible.filter(t=>catOf(t)===k&&!isToday(t)&&!isPlanned(t)&&!isLater(t)).sort(sortItems);
     if(!items.length) continue;
-    html+=`<section aria-labelledby="h-${k}"><div class="sh"><h2 id="h-${k}">${n}</h2><span class="label count">${items.filter(t=>!t.done).length}</span></div>
+    html+=`<section aria-labelledby="h-${k}"><div class="sh"><h2 id="h-${k}">${esc(n)}</h2><span class="label count">${items.filter(t=>!t.done).length}</span></div>
       <ul>${items.map(t=>itemHTML(t,"cat")).join("")}</ul></section>`;
   }
   const later=tasks.filter(t=>isLater(t)&&fits(t)).sort((a,b)=>a.deferUntil-b.deferUntil);
@@ -1532,6 +1532,9 @@ async function setupFinish(useDefaults){
   if(!useDefaults) setupKeep();
   const d=useDefaults?{name:"",voice:profile.voice||"narrator",mail:"all",hour:7,cats:SETUP_CATS.map(([k,n])=>({k,n,on:true}))}:setup;
   let cats=d.cats.filter(c=>c.on).map(c=>[c.k,c.n]); if(!cats.length) cats=SETUP_CATS.map(c=>c.slice());
+  /* a category the person already made themselves (from "+ New category" while this box was still open) is kept, and so is any category that already holds a task */
+  const mine=CATS.filter(([k])=>k!=="inbox"&&!cats.some(c=>c[0]===k)&&(!SETUP_CATS.some(c=>c[0]===k)||tasks.some(t=>!t.done&&t.cat===k)));
+  cats=[...cats,...mine].slice(0,11);
   const email_days={}; if(d.mail!=="none") for(const day of (d.mail==="week"?[1,2,3,4,5]:[0,1,2,3,4,5,6])) email_days[day]=d.hour;
   const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles";
   if(!(await saveCats([["inbox","To sort"],...cats]))) return;
