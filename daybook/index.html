@@ -303,6 +303,9 @@ details[open] summary h2::after{content:" –"}
 .rtext{flex:1;min-width:0}
 .rtext b{display:block;font:500 16.5px/1.3 var(--fb);color:var(--ink)}
 .rtext span{display:block;font-size:14.5px;line-height:1.4;color:var(--ink-2);margin-top:2px}
+.rhelp{background:var(--ground);border-radius:14px;padding:12px 14px;margin:2px 0 10px}
+.rhelp .fine{margin:0 0 6px}
+.rhelp .howto{font-size:15.5px;margin-top:4px}
 .rmark{flex:none;width:18px;color:var(--accent);font-size:17px}
 .calbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100vw - 24px));z-index:30;
   background:var(--surface);border:1px solid var(--accent-2);border-radius:20px;padding:16px 16px 14px;box-shadow:0 10px 30px rgba(32,33,28,.14)}
@@ -432,6 +435,7 @@ a.chip{text-decoration:none}
   <h1 id="greet">Hello</h1>
   <p class="lede" id="lede">Your Daybook is loading.</p>
 
+  <div class="getapp" id="pushask" hidden style="margin-top:22px"><p class="fine" style="color:var(--ink)">Want a notification on your phone when something is due?</p><div class="chips"><button type="button" class="btn small" id="pushYes">Turn on notifications</button><button type="button" class="chip" id="pushNo">Not now</button></div></div>
   <label for="newText" class="label" style="position:absolute;left:-9999px">What idea, thought, or task is on your mind?</label>
   <form class="dump" id="dump" autocomplete="off">
     <textarea id="newText" rows="2" placeholder="What idea, thought, or task is on your mind?" enterkeyhint="done"></textarea>
@@ -692,9 +696,13 @@ function itemHTML(t,ctx){
           <p class="tsmall"><button type="button" class="linkbtn" data-act="pick-rem">Change</button> · <button type="button" class="linkbtn" data-act="unremind">Clear</button></p>`
         : `<button type="button" class="linkbtn biglink" data-act="pick-rem">Email me a reminder</button>`;
     /* every way of being reminded lives in one place: what is set is listed plainly, and one link opens the choices */
+    const hasPush=t.notifyAt&&!t.notified&&!t.done;
+    const whenHTML=has?`<p>${esc(fD(t.scheduledAt))} · ${esc(fT(t.scheduledAt))} · ${durLabel(t.schedMin||60)}</p>
+        <p class="tsmall"><button type="button" class="linkbtn" data-act="pick-plan">Change</button> · <button type="button" class="linkbtn" data-act="unsched">Clear</button> · Add to calendar: ${calLinks(t.id,t.text,t.scheduledAt,t.schedMin||60,t.note,true)}</p>`
+      :`<button type="button" class="linkbtn biglink" data-act="pick-plan">Plan a time</button>`;
     const ways=[
-      has?`<div class="tline"><p>${esc(fD(t.scheduledAt))} · ${esc(fT(t.scheduledAt))} · ${durLabel(t.schedMin||60)}</p>
-        <p class="tsmall"><button type="button" class="linkbtn" data-act="pick-plan">Change</button> · <button type="button" class="linkbtn" data-act="unsched">Clear</button> · Add to calendar: ${calLinks(t.id,t.text,t.scheduledAt,t.schedMin||60,t.note,true)}</p></div>`:"",
+      hasPush?`<div class="tline"><p>Phone notification ${esc(fD(t.notifyAt))} · ${esc(fT(t.notifyAt))}</p>
+        <p class="tsmall"><button type="button" class="linkbtn" data-act="pick-push">Change</button> · <button type="button" class="linkbtn" data-act="unpush">Clear</button></p></div>`:"",
       hasRem&&owner?`<div class="tline"><p>Email on ${esc(fD(t.remindAt))} · ${esc(fT(t.remindAt))}</p>
         <p class="tsmall"><button type="button" class="linkbtn" data-act="pick-rem">Change</button> · <button type="button" class="linkbtn" data-act="unremind">Clear</button></p></div>`:"",
       t.inBrief?`<div class="tline"><p>Every day in my brief</p><p class="tsmall"><button type="button" class="linkbtn" data-act="inbrief">Stop</button></p></div>`:""
@@ -707,6 +715,7 @@ function itemHTML(t,ctx){
       <textarea class="field grow" id="en-${sid}" rows="1" aria-label="Notes" placeholder="Notes: where, when, links">${esc(t.note)}</textarea>
       </div>
       <div class="trows">
+        <div class="trow"><span class="label">When</span><div class="tval">${whenHTML}</div></div>
         <div class="trow"><span class="label">Remind me</span><div class="tval">${remindHTML}</div></div>
         ${energyOn()?`<div class="trow"><span class="label">Energy</span><div class="tval">${energy}</div></div>`:""}
         <div class="trow"><span class="label">Category</span><div class="tval">${moves}</div></div>
@@ -791,8 +800,8 @@ $("#main").addEventListener("focusout",e=>{ const i=e.target.closest&&e.target.c
 let dtp=null;
 function openPicker(id,kind){
   const t=byId(id); if(!t) return;
-  const has=kind==="plan"?(t.scheduledAt&&!t.done):(t.remindAt&&!t.reminded&&!t.done);
-  const d=new Date(has?(kind==="plan"?t.scheduledAt:t.remindAt):nextSlot());
+  const cur=kind==="plan"?(t.scheduledAt&&!t.done&&t.scheduledAt):kind==="push"?(t.notifyAt&&!t.notified&&!t.done&&t.notifyAt):(t.remindAt&&!t.reminded&&!t.done&&t.remindAt);
+  const d=new Date(cur||nextSlot());
   dtp={id,kind,y:d.getFullYear(),m:d.getMonth(),day:new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),time:p2(d.getHours())+":"+p2(d.getMinutes()),mins:t.schedMin||60};
   renderPicker(); $("#dtp").hidden=false; document.body.style.overflow="hidden";
 }
@@ -803,7 +812,7 @@ function renderPicker(){
   let cells=""; for(let i=0;i<first.getDay();i++) cells+="<span></span>";
   for(let d=1;d<=n;d++){ const ms=new Date(y,m,d).getTime();
     cells+=`<button type="button" data-d="${ms}" class="${ms===dtp.day?"sel":""}${ms===today?" now":""}"${ms<today?" disabled":""}${ms===dtp.day?' aria-pressed="true"':""}>${d}</button>` }
-  $("#dtpCard").innerHTML=`<p class="dtptitle">${kind==="plan"?"Plan a time":"Email me a reminder"}</p>
+  $("#dtpCard").innerHTML=`<p class="dtptitle">${kind==="plan"?"Plan a time":kind==="push"?"Notify my phone":"Email me a reminder"}</p>
     <div class="dtphead"><b>${first.toLocaleDateString("en-US",{month:"long",year:"numeric"})}</b><span><button type="button" data-nav="-1" aria-label="Earlier month">‹</button><button type="button" data-nav="1" aria-label="Later month">›</button></span></div>
     <div class="dtpgrid dtpdow">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>`<span>${x}</span>`).join("")}</div>
     <div class="dtpgrid">${cells}</div>
@@ -825,21 +834,84 @@ $("#dtp").addEventListener("click",e=>{
     closePicker(); if(!t) return;
     planId=null; remId=null; pickVal=null;
     if(kind==="plan") scheduleTask(t,ms,mins).then(()=>render());
+    else if(kind==="push") write(()=>col.doc(id).update({notifyAt:ms,notified:false}),`Your phone will notify you ${fD(ms)}, ${fT(ms)}`);
     else write(()=>col.doc(id).update({remindAt:ms,reminded:false}),verified?`Reminder set for ${fD(ms)}, ${fT(ms)}`:"Saved. Confirm your email under Menu, My Settings, to get reminders");
   }
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&dtp) closePicker() });
+/* ---------- phone notifications ----------
+   A website may send real notifications once the person says yes. On an iPhone that only works when Daybook was added to the
+   home screen and opened from its icon, so anyone in a plain browser tab there is shown how to add it first. */
+const pushOK=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+let pushOn=false;
+const b64u=str=>{ const pad="=".repeat((4-str.length%4)%4), raw=atob((str+pad).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(raw,c=>c.charCodeAt(0)) };
+async function pushSave(sub){ try{ const j=sub.toJSON(); if(uid&&j.endpoint&&j.keys) await sb.from("daybook_push").upsert({user_id:uid,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:"endpoint"}) }catch(e){} }
+async function pushInit(){
+  if(!pushOK()) return;
+  try{ const reg=await navigator.serviceWorker.register("sw.js"); const sub=await reg.pushManager.getSubscription();
+    pushOn=!!sub&&Notification.permission==="granted"; if(pushOn) pushSave(sub) }catch(e){}
+  pushAsk();
+}
+/* called straight from a tap: asks the phone's permission, then signs this phone up. Returns "ok", "denied", "unsupported" or "failed". */
+async function pushEnable(){
+  if(!pushOK()) return "unsupported";
+  let perm; try{ perm=await Notification.requestPermission() }catch(e){ return "failed" }
+  if(perm!=="granted") return "denied";
+  try{
+    const reg=await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub){ const r=await fetch(FN+"/daybook-push",{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY},body:JSON.stringify({action:"key"})}); const k=(await r.json()).key; if(!k) return "failed";
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k)}) }
+    await pushSave(sub); pushOn=true; return "ok";
+  }catch(e){ return "failed" }
+}
+async function pushTest(){
+  try{ const {data:{session}}=await sb.auth.getSession();
+    const r=await fetch(FN+"/daybook-push",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SB_KEY},body:JSON.stringify({action:"test"})});
+    const d=await r.json(); toast(d.sent?"Sent. It should pop up in a moment":"It didn't send. Try turning notifications on again") }catch(e){ toast("It didn't send. Try again") }
+}
+/* why this phone can't get notifications yet, in plain words, with the way to fix it */
+function pushWhyNot(){
+  if(pushOK()) return Notification.permission==="denied"?`<p class="fine">Notifications are blocked for Daybook on this phone. Open your phone's Settings, find Notifications, choose Daybook, and allow them. Then come back and try again.</p>`:"";
+  if(isIOS()&&!isStandalone()) return `<p class="fine" style="color:var(--ink)">Phone notifications work once Daybook is on your home screen. It takes a minute:</p>${installSteps()}<p class="fine">Then open Daybook from the new icon and choose this again.</p>`;
+  return `<p class="fine">This browser can't show notifications. Email reminders and your daily brief still work.</p>`;
+}
+/* "Phone notification" was chosen for a task: turn notifications on if needed, then pick the moment */
+async function pushPick(id){
+  if(!pushOn){
+    const why=pushWhyNot(); if(why){ if(!rsId) openRemind(id); rsHelp=why; renderRemind(); return }
+    const r=await pushEnable();
+    if(r!=="ok"){ if(!rsId) openRemind(id); rsHelp=r==="denied"?pushWhyNot()||`<p class="fine">Notifications weren't allowed, so nothing was set.</p>`:`<p class="fine">Notifications couldn't be turned on just now. Try again in a moment.</p>`; renderRemind(); return }
+  }
+  closeRemind(); openPicker(id,"push");
+}
+/* the first time Daybook is opened from the home screen: one small card offering to turn notifications on */
+function pushAsk(){
+  const box=$("#pushask"); let no=false; try{ no=localStorage.getItem("dbk-pushask")==="no" }catch(e){}
+  box.hidden=!(isStandalone()&&pushOK()&&!pushOn&&Notification.permission==="default"&&!no);
+}
+$("#pushask").addEventListener("click",async e=>{
+  if(e.target.closest("#pushYes")){ const r=await pushEnable(); $("#pushask").hidden=true; toast(r==="ok"?"Notifications are on":"Notifications weren't turned on. You can do it later in My Settings") }
+  else if(e.target.closest("#pushNo")){ $("#pushask").hidden=true; try{ localStorage.setItem("dbk-pushask","no") }catch(_){} }
+});
+function pushSettingsHTML(){
+  if(pushOn) return `<p class="fine" style="color:var(--ink)">✓ Notifications are on for this phone.</p><p class="fine">To get one for a task, open the task, tap "Remind me", and choose "Phone notification". Planning a time sends one too.</p><div class="chips"><button type="button" class="btn small" data-s="push-test">Send a test</button></div>`;
+  const why=pushWhyNot();
+  return why||`<p class="fine">Get a notification on this phone when something is due, like a text message.</p><div class="chips"><button type="button" class="btn small" data-s="push-on">Turn on notifications</button></div><p class="fine">Your phone will ask once. Tap "Allow".</p>`;
+}
 /* ---------- "Remind me": one question, several ways to answer it ---------- */
 let rsId=null;
-function openRemind(id){ rsId=id; renderRemind(); $("#rsheet").hidden=false }
+let rsHelp="";
+function openRemind(id){ rsId=id; rsHelp=""; renderRemind(); $("#rsheet").hidden=false }
 function closeRemind(){ rsId=null; $("#rsheet").hidden=true }
 function renderRemind(){
   const t=byId(rsId); if(!t){ closeRemind(); return }
-  const has=t.scheduledAt&&!t.done, hasRem=t.remindAt&&!t.reminded&&!t.done;
+  const hasPush=t.notifyAt&&!t.notified&&!t.done, hasRem=t.remindAt&&!t.reminded&&!t.done;
   const opt=(k,icon,title,desc,on)=>`<button type="button" class="ropt${on?" on":""}" data-r="${k}"><span class="tipic">${icon}</span><span class="rtext"><b>${title}</b><span>${desc}</span></span><span class="rmark" aria-hidden="true">${on?"✓":""}</span></button>`;
   $("#rsheetCard").innerHTML=`<p class="dtptitle">Remind me</p>
     <p class="fine" style="margin:0 0 10px">Pick one way, or a few. Use whatever works for you.</p>
-    ${opt("plan",SW_IC.plan,"At a day and time",has?`${esc(fD(t.scheduledAt))} · ${esc(fT(t.scheduledAt))}`:"Give it a slot. It shows under Planned, then on Today.",has)}
+    ${opt("push",SW_IC.phone,"Phone notification",hasPush?`${esc(fD(t.notifyAt))} · ${esc(fT(t.notifyAt))}`:"A notification pops up on your phone at the moment you choose.",hasPush)}
+    ${rsHelp?`<div class="rhelp">${rsHelp}</div>`:""}
     ${owner?opt("rem",SW_IC.rem,"By email",hasRem?`${esc(fD(t.remindAt))} · ${esc(fT(t.remindAt))}`:"An email at the moment you choose.",hasRem):""}
     ${opt("brief",SW_IC.brief,"Every day in my brief","Mentioned in your briefing and morning email until it's done.",!!t.inBrief)}
     <p class="fine" style="margin:12px 0 0">Your morning email days are under Menu, My Settings.</p>
@@ -849,7 +921,7 @@ $("#rsheet").addEventListener("click",e=>{
   if(!rsId) return;
   if(e.target.id==="rsheet"||e.target.closest("#rsDone")){ closeRemind(); return }
   const b=e.target.closest("[data-r]"); if(!b) return; const id=rsId, t=byId(id); if(!t) return;
-  if(b.dataset.r==="plan"){ closeRemind(); openPicker(id,"plan") }
+  if(b.dataset.r==="push"){ pushPick(id) }
   else if(b.dataset.r==="rem"){ closeRemind(); openPicker(id,"rem") }
   else write(()=>col.doc(id).update({inBrief:!t.inBrief})).then(()=>{ if(rsId===id) renderRemind() });
 });
@@ -1284,7 +1356,7 @@ async function dropEvent(t){
   try{ await mcp.callTool(GCAL,"delete_event",{eventId:t.eventId,notificationLevel:"NONE"}) }catch(e){}
 }
 async function scheduleTask(t,ms,mins){
-  const patch={scheduledAt:ms,schedMin:mins,today:false,forDay:null,deferUntil:null,eventId:null};
+  const patch={scheduledAt:ms,schedMin:mins,today:false,forDay:null,deferUntil:null,eventId:null,...(pushOn?{notifyAt:ms,notified:false}:{})};
   let msg=`Planned for ${fD(ms)}, ${fT(ms)}`;
   const mcp=await getMcp();
   if(mcp){
@@ -1378,6 +1450,8 @@ $("#main").addEventListener("click",e=>{
     case "sw-rem": openPicker(id,"rem"); break;
     case "inbrief": write(()=>ref.update({inBrief:!t.inBrief}),t.inBrief?"Removed from your daily brief":"Your daily brief will mention this until it's done"); break;
     case "remind-how": openRemind(id); break;
+    case "pick-push": pushPick(id); break;
+    case "unpush": write(()=>ref.update({notifyAt:null,notified:false}),"Notification cleared"); break;
     case "pick-plan": openPicker(id,"plan"); break;
     case "pick-rem": openPicker(id,"rem"); break;
     case "unsched": {
@@ -1981,6 +2055,7 @@ function renderSettings(){
   <details><summary>Daybook voice</summary><div class="sbody">
     <p class="fine">Tap one to hear it. It is saved right away.</p>
     <div class="chips" id="settVoice">${voiceChips()}</div></div></details>
+  <details><summary>Phone notifications</summary><div class="sbody" id="settPush">${pushSettingsHTML()}</div></details>
   <details><summary>Energy levels</summary><div class="sbody">
     <p class="fine">Mark each task as light, medium or heavy, so you can match what you do to the energy you have. A small colored dot shows on each task, and you can show just one level. Off unless you turn it on.</p>
     <div class="chips" id="settEnergy"><button type="button" class="chip" data-s="energy" data-v="on" aria-pressed="${energyOn()}">On</button><button type="button" class="chip" data-s="energy" data-v="off" aria-pressed="${!energyOn()}">Off</button></div></div></details>
@@ -2008,6 +2083,8 @@ $("#settings").addEventListener("click",async e=>{
     case "vsend": verifySend(); break;
     case "vok": verifyCheck(); break;
     case "pin": closeSettings(); changePin(); break;
+    case "push-on": { const r=await pushEnable(); $("#settPush").innerHTML=pushSettingsHTML(); toast(r==="ok"?"Notifications are on":r==="denied"?"Notifications weren't allowed":"Couldn't turn them on. Try again"); pushAsk(); break }
+    case "push-test": pushTest(); break;
     case "energy": if(await setOpt("energy",b.dataset.v==="on")){ document.querySelectorAll("#settEnergy [data-s]").forEach(x=>x.setAttribute("aria-pressed",String((x.dataset.v==="on")===energyOn()))); renderPick(); render(); toast(energyOn()?"Energy levels are on":"Energy levels are off") } break;
     case "install": if(installAsk){ installAsk.prompt(); try{ await installAsk.userChoice }catch(e){} installAsk=null; $("#settInstall").innerHTML=installHTML() } break;
   }
@@ -2177,7 +2254,7 @@ $("#gateBody").addEventListener("submit",async e=>{
 });
 let started=false;
 async function start(session){
-  if(started) return; started=true; uid=session.user.id; myEmail=session.user.email||"";
+  if(started) return; started=true; uid=session.user.id; myEmail=session.user.email||""; pushInit();
   $("#gate").hidden=true; $("#app").hidden=false;
   try{
     let r=await sb.from("daybook_profiles").select("*").eq("user_id",uid).maybeSingle();
@@ -2211,6 +2288,7 @@ document.addEventListener("focusout",()=>setTimeout(()=>{ if(pending&&!typing())
 /* Swipe a task. Left: move it to Today. Right: plan a time, or email a reminder. A finished task swiped left is cleared into Finished. */
 const SW_IC={today:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>',
   plan:'<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
+  phone:'<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
   rem:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7.5l8 6 8-6"/></svg>',
   brief:'<svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14zM10 20.5a2 2 0 0 0 4 0"/></svg>'};
 let sw=null, swiped=false, swOpen=null;
