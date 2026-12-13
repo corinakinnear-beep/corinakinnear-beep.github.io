@@ -629,7 +629,7 @@ function itemHTML(t,ctx){
     edit=`<div class="edit">${stepsHTML}
       <div class="fields">
       <label class="label" for="et-${sid}">Task</label><textarea class="field grow" id="et-${sid}" rows="1">${esc(t.text)}</textarea>
-      <label class="label" for="en-${sid}">Notes</label><textarea class="field grow" id="en-${sid}" rows="1" placeholder="Who, where, what to bring, links">${esc(t.note)}</textarea>
+      <textarea class="field grow" id="en-${sid}" rows="1" aria-label="Notes" placeholder="Notes: where, when, links" style="margin-top:8px">${esc(t.note)}</textarea>
       ${planHTML}
       ${calLink}
       ${rem}
