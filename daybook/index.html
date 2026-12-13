@@ -1531,7 +1531,7 @@ function renderSet(){
       <span class="pickin"><input class="field" id="setupCat" placeholder="Name my own" maxlength="40" aria-label="Name my own category"><button type="button" class="chip" data-s="scatadd">Add</button></span></div>
     <span class="label setup-s">New to Daybook?</span>
     <div class="chips"><button type="button" class="chip" data-s="stips" aria-expanded="${!!setup.tips}">${setup.tips?"Hide app tips":"Show app tips"}</button></div>
-    ${setup.tips?`<ul class="tips" style="margin-top:12px">${$("#tips .tips").innerHTML}</ul>`:""}
+    ${setup.tips?`<ul class="tips" style="margin-top:12px">${setupTips()}</ul>`:""}
     <div class="chips" style="margin-top:24px"><button type="button" class="btn small" data-s="sdone">Start my Daybook</button><button type="button" class="chip" data-s="sskip">Skip for now</button></div>`;
     renderVerify(); return;
   }
@@ -1621,6 +1621,17 @@ $("#menu").addEventListener("click",async e=>{
 });
 $("#fbClose").addEventListener("click",()=>openPanel(null));
 $("#tips").addEventListener("click",e=>{ if(e.target.closest('[data-t="back"]')){ $("#tips").hidden=true; $("#app").hidden=false; window.scrollTo(0,0) } });
+/* a shorter set of tips for first-time setup, made from the full App tips page */
+function setupTips(){
+  const all={}; document.querySelectorAll("#tips .tips li").forEach(li=>{ all[li.querySelector("b").textContent]=li });
+  const row=(icon,h,t)=>`<li><span class="tipic">${icon}</span><div><b>${h}</b><span>${t}</span></div></li>`;
+  const ic=k=>all[k]?all[k].querySelector(".tipic").innerHTML:"";
+  const keep=k=>all[k]?all[k].outerHTML:"";
+  return row(ic("Add anything"),"Add anything","Type it, say it with the microphone, or add a screenshot. Daybook sorts it for you.")
+    +keep("Say when")
+    +row('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h13M13 4.5l4 4-4 4M20 15.5H7M11 11.5l-4 4 4 4"/></svg>',"Swipe a task","Right to plan a time or get a reminder. Left to move it to Today.")
+    +["Check it off","Open a task","Break it up","Play my briefing","Coach me","Emails","On your phone"].map(keep).join("");
+}
 /* ---------- My Settings: its own page, one line per thing, each opens to change it ---------- */
 const hourOptions=sel=>Array.from({length:18},(_,i)=>i+5).map(h=>`<option value="${h}"${sel===h?" selected":""}>${h%12||12} ${h<12?"am":"pm"}</option>`).join("");
 const voiceChips=()=>VOICES.map(([k,n,d])=>`<button type="button" class="chip" data-s="voice" data-v="${k}" aria-pressed="${(profile.voice||"narrator")===k}">${n} · ${d}</button>`).join("");
