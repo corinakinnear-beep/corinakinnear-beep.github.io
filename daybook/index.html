@@ -1012,6 +1012,21 @@ $("#dump").addEventListener("submit",e=>{
     if(!showIfHidden(ref.id)&&said) toast(said);
   })();
 });
+/* After a task is reworded: ask the AI whether the new words name a day or a time, and plan it for then.
+   Only asked when the words look like they might (a number, a weekday, a month…), so plain edits cost nothing. */
+const WHENISH=/\b(\d{1,2}(:\d{2})?\s*(am|pm)?|noon|midnight|morning|afternoon|evening|tonight|mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday|jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|next|by|weekend)\b/i;
+async function rewhen(id,text,today,later){
+  if(!WHENISH.test(text)) return;
+  const r=await autoSort(text); const w=r&&r.when, t=byId(id); if(!w||w.day===null||!t||t.done) return;
+  const day=later||(today?sod():w.day);
+  try{
+    if(w.time!==null&&day+w.time>Date.now()&&!w.deadline){ if(day+w.time!==t.scheduledAt) await scheduleTask(t,day+w.time,t.schedMin||60); return }
+    if(later||today) return;
+    if(w.deadline&&w.day>=sod()){ const due=dueLabel(w.day)+(w.time!==null?", "+fT(w.day+w.time):""); if(due!==t.due) await write(()=>col.doc(id).update({due}),`Due ${due}`) }
+    else if(w.day===sod()){ if(!t.today) await write(()=>col.doc(id).update({today:true,forDay:null}),"Moved to Today") }
+    else if(w.day>sod()&&w.day!==t.forDay&&!t.scheduledAt) await write(()=>col.doc(id).update({today:false,forDay:w.day}),w.day===sod()+DAY?"Moved to Tomorrow":`Planned for ${dueLabel(w.day)}`);
+  }catch(e){}
+}
 async function autoSort(text){
   try{
     const sample=await getSample(); if(!sample) return null;
@@ -1226,6 +1241,14 @@ $("#main").addEventListener("click",e=>{
       }
       if(r){ const ms=new Date(r).getTime(); if(!isNaN(ms)&&ms!==t.remindAt){ patch.remindAt=ms; patch.reminded=false; msg=ms<Date.now()?"Saved. That time has passed":verified?"Reminder set":"Saved. Confirm your email under Menu, My Settings, to get reminders" } }
       openId=null; proposal=null;
+      /* the task's words changed: if they now say when ("today", "tomorrow", "Friday at 3"), put it on that day, the same as when adding */
+      const typed=patch.text, changed=typed!==String(t.text||"");
+      if(changed){
+        const td=saysToday(typed), tm=!td&&saysTomorrow(typed), wk=!td&&!tm&&saysNextWeek(typed);
+        if(td||tm||wk){ patch.text=dropDayWord(typed); if(td){ patch.today=true; patch.forDay=null; msg="Saved · on Today" } else { patch.today=false; patch.forDay=tm?sod()+DAY:nextMonday(); msg=tm?"Saved · on Tomorrow":`Saved · planned for ${dueLabel(patch.forDay)}` } }
+        write(()=>ref.update(patch),msg).then(ok=>{ if(ok) rewhen(id,typed,td,tm||wk?patch.forDay:0) });
+        break;
+      }
       write(()=>ref.update(patch),msg);
       break;
     }
