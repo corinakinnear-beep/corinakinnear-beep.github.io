@@ -554,7 +554,7 @@ async function pickAddCat(){
   const have=CATS.find(c=>c[1].toLowerCase()===n.toLowerCase());
   if(have){ chosen=have[0]; pickAdding=false; renderPick(); return }
   const k="c"+Date.now().toString(36);
-  if(await saveCats([...CATS,[k,n]],`${n} added`)){ chosen=k; pickAdding=false; renderPick(); $("#newText").focus() }
+  if(await saveCats([...CATS,[k,n]],`${n} added`)){ chosen=k; pickAdding=false; renderPick(); focusBox() }
 }
 $("#pick").addEventListener("change",e=>{
   if(e.target.id==="pickCat"){ if(e.target.value==="+"){ pickAdding=true; renderPick(); $("#pickNew")?.focus(); return } chosen=e.target.value }
@@ -826,6 +826,14 @@ function durFields(hid,mid,mins){
     <select class="field" id="${mid}" aria-label="Minutes">${ms.sort((a,b)=>a-b).map(v=>`<option value="${v}"${v===r?" selected":""}>${v} min</option>`).join("")}</select>`;
 }
 const readDur=(hid,mid)=>{ const g=i=>+(document.getElementById(i)?.value)||0; const v=g(hid)*60+g(mid); return Math.min(540,v>0?v:60) };
+/* On phones, putting the cursor in the box from code (not from a tap) shows the cursor but no keyboard, and the next tap
+   then does nothing. So on touch screens the box is only ever focused by the person's own tap; and if it somehow already
+   holds the cursor when tapped, it is let go and taken again inside the tap, which brings the keyboard up. */
+const TOUCH=matchMedia("(pointer:coarse)").matches||navigator.maxTouchPoints>0;
+function focusBox(){ if(!TOUCH) try{ $("#newText").focus() }catch(e){} }
+{ const box=$("#newText"); let had=false;
+  box.addEventListener("touchstart",()=>{ had=document.activeElement===box&&!box.value },{passive:true});
+  box.addEventListener("touchend",()=>{ if(had){ had=false; box.blur(); box.focus() } }); }
 /* ---------- speak a task ----------
    Tap the microphone, talk, tap it again to stop. It keeps listening through short pauses (the browser stops by itself
    after each sentence, so it is started again), and gives up after a quiet spell or two minutes. */
@@ -859,7 +867,7 @@ const readDur=(hid,mid)=>{ const g=i=>+(document.getElementById(i)?.value)||0; c
     }catch(e){ finish("The microphone isn't available here. Use the microphone on your keyboard") }
   }
   b.addEventListener("click",()=>{
-    if(want){ finish(); box.focus(); return }
+    if(want){ finish(); focusBox(); return }
     want=true; began=Date.now(); quiet=0; show(true); listen();
   });
   $("#dump").addEventListener("submit",()=>{ if(want) finish() },true);
@@ -1067,7 +1075,7 @@ function attachShots(list){
   if(!col||readOnly){ toast("Sign in first"); return }
   if(!shotLimits){ toast("Screenshots aren't available in this view"); return }
   if(shotBusy){ toast("Still reading the last one"); return }
-  pendingShots=[...pendingShots,...files].slice(0,shotLimits.maxCount||1); shotButton(); $("#newText").focus();
+  pendingShots=[...pendingShots,...files].slice(0,shotLimits.maxCount||1); shotButton(); focusBox();
 }
 async function addShots(list){
   const files=[...list].filter(f=>f&&/^image\//.test(f.type));
@@ -1672,7 +1680,7 @@ async function setupFinish(useDefaults){
   const email_days={}; if(d.mail!=="none") for(const day of (d.mail==="week"?[1,2,3,4,5]:[0,1,2,3,4,5,6])) email_days[day]=d.hour;
   const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles";
   if(!(await saveCats([["inbox","To sort"],...cats]))) return;
-  if(await saveProfile({name:d.name||"friend",voice:d.voice,tz,email_days,morning_email:Object.keys(email_days).length>0},"You're all set")){ setOpen=false; renderSet(); header(); $("#newText").focus() }
+  if(await saveProfile({name:d.name||"friend",voice:d.voice,tz,email_days,morning_email:Object.keys(email_days).length>0},"You're all set")){ setOpen=false; renderSet(); header(); focusBox() }
 }
 const DAY_ORDER=[1,2,3,4,5,6,0], DAY_NAME=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 /* which days the list email goes out, and the hour for each: {"1":7,"3":18}. Keys are 0 (Sunday) to 6. */
