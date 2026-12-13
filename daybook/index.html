@@ -114,6 +114,12 @@ form.dump textarea{flex:1 1 100%;min-height:54px}
 .sett details[open] summary::after{content:"–"}
 .sett .sbody{padding:0 2px 22px}
 .sett .sbody .fine:first-child{margin-top:0}
+.search input::-webkit-search-cancel-button{display:none}
+.search{display:flex;align-items:center;gap:8px;margin-top:18px;width:100%;box-sizing:border-box;border-bottom:1px solid var(--line);padding:2px 2px 6px}
+.search:focus-within{border-color:var(--accent)}
+.search svg{flex:none;width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:1.7;stroke-linecap:round}
+.search input{flex:1;min-width:0;border:0;background:none;outline:none;font:400 16.5px/1.4 var(--fb);color:var(--ink);padding:4px 0;-webkit-appearance:none;appearance:none}
+.search input::placeholder{color:var(--muted)}
 .getapp{margin-top:44px;padding-top:14px;border-top:1px solid var(--line)}
 .getapp .fine{margin:0 0 8px}
 .nudge{margin-top:8px}
@@ -434,6 +440,7 @@ a.chip{text-decoration:none}
     <div class="row"><button type="button" class="btn play" id="playBtn"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg><span id="playLbl">Play my briefing</span></button>
     <button type="button" class="btn ghost" id="coachBtn">Coach me</button></div>
     <div class="opts" id="efilter"></div>
+    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="q" placeholder="Search" aria-label="Search your Daybook" autocomplete="off" enterkeyhint="search"></label>
     <p class="fine" id="fNote" hidden style="margin:10px 0 0;color:var(--ink)"></p>
   </div>
   <div class="bp" id="bp" hidden></div>
@@ -565,8 +572,12 @@ $("#pick").addEventListener("change",e=>{
 });
 document.addEventListener("keydown",e=>{ if(e.target.id==="pickNew"){ if(e.key==="Enter"){ e.preventDefault(); pickAddCat() } else if(e.key==="Escape"){ pickAdding=false; renderPick() } } });
 /* "Show" can hide tasks (one category, or one energy level). Anything just added must never vanish because of it. */
-const fitsShow=t=>(efilter==="all"||t.energy===efilter)&&(cfilter==="all"||!CATNAME[cfilter]||catOf(t)===cfilter);
-function showAll(msg){ efilter="all"; cfilter="all"; try{ localStorage.setItem("ef","all"); localStorage.setItem("cf","all") }catch(e){} renderFilter(); render(); if(msg) toast(msg) }
+let query="";
+const fitsQuery=t=>!query||(String(t.text||"")+" "+String(t.note||"")+" "+(Array.isArray(t.steps)?t.steps.map(x=>x.t).join(" "):"")).toLowerCase().includes(query);
+const fitsFilters=t=>(efilter==="all"||t.energy===efilter)&&(cfilter==="all"||!CATNAME[cfilter]||catOf(t)===cfilter);
+const fitsShow=t=>fitsFilters(t)&&fitsQuery(t);
+{ let qT=null; $("#q").addEventListener("input",e=>{ clearTimeout(qT); qT=setTimeout(()=>{ query=e.target.value.trim().toLowerCase(); render() },140) }); }
+function showAll(msg){ efilter="all"; cfilter="all"; query=""; $("#q").value=""; try{ localStorage.setItem("ef","all"); localStorage.setItem("cf","all") }catch(e){} renderFilter(); render(); if(msg) toast(msg) }
 function showIfHidden(id){ const t=byId(id); if(!t||t.done||fitsShow(t)) return false; showAll("Showing everything, so you can see what you added"); return true }
 document.addEventListener("click",e=>{ if(e.target.closest("#fClear")) showAll() });
 function renderFilter(){
@@ -914,10 +925,12 @@ function render(){
   const drafts={}; document.querySelectorAll("#main .edit .field").forEach(el=>{ if(el.id) drafts[el.id]=el.value });
   const today0=sod();
   const fits=fitsShow;
-  { const n=tasks.filter(t=>!t.done&&!fits(t)).length, note=$("#fNote");
-    note.hidden=!n; if(n) note.innerHTML=`${n} ${n===1?"task is":"tasks are"} hidden by Show. <button type="button" class="linkbtn" id="fClear">Show everything</button>` }
+  { const n=tasks.filter(t=>!t.done&&!fitsFilters(t)).length, found=query?tasks.filter(t=>fits(t)).length:0, note=$("#fNote");
+    note.hidden=!n&&!query;
+    if(query) note.innerHTML=`${found?`${found} found`:"Nothing found"} for &ldquo;${esc(query)}&rdquo;. <button type="button" class="linkbtn" id="fClear">Clear</button>`;
+    else if(n) note.innerHTML=`${n} ${n===1?"task is":"tasks are"} hidden by Show. <button type="button" class="linkbtn" id="fClear">Show everything</button>` }
   const visible=tasks.filter(t=>(!t.done||((t.doneAt||0)>=today0&&!t.cleared))&&fits(t));
-  const finished=tasks.filter(t=>t.done&&((t.doneAt||0)<today0||t.cleared)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  const finished=tasks.filter(t=>t.done&&((t.doneAt||0)<today0||t.cleared)&&fitsQuery(t)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const openN=tasks.filter(t=>!t.done&&!isLater(t)).length;
   const plannedN=tasks.filter(isPlanned).length;
   $("#lede").textContent = openN===0 ? "A clear page."
@@ -941,7 +954,7 @@ function render(){
     const items=visible.filter(t=>catOf(t)===k&&!isToday(t)&&!isPlanned(t)&&!isLater(t)).sort(sortItems);
     if(!items.length){
       /* every category has its heading, even an empty one, unless Show is narrowing things down. "To sort" only shows when it holds something. */
-      if(k!=="inbox"&&efilter==="all"&&(cfilter==="all"||cfilter===k)) html+=`<section aria-labelledby="h-${k}"><div class="sh"><h2 id="h-${k}">${esc(n)}</h2><span class="label count">0</span></div><p class="fine" style="margin:8px 0 0">${tasks.some(t=>!t.done&&catOf(t)===k)?"Everything here is on Today or planned.":"Nothing here yet."}</p></section>`;
+      if(k!=="inbox"&&!query&&efilter==="all"&&(cfilter==="all"||cfilter===k)) html+=`<section aria-labelledby="h-${k}"><div class="sh"><h2 id="h-${k}">${esc(n)}</h2><span class="label count">0</span></div><p class="fine" style="margin:8px 0 0">${tasks.some(t=>!t.done&&catOf(t)===k)?"Everything here is on Today or planned.":"Nothing here yet."}</p></section>`;
       continue;
     }
     html+=`<section aria-labelledby="h-${k}"><div class="sh"><h2 id="h-${k}">${esc(n)}</h2><span class="label count">${items.filter(t=>!t.done).length}</span></div>
