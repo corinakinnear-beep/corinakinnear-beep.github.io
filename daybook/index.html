@@ -250,7 +250,39 @@ details[open] summary h2::after{content:" –"}
 .catrow .field{flex:1;min-width:0}
 @media (max-width:520px){ .btn{padding:14px 13px} .tools .row{width:100%} .tools .row .btn{flex:1 1 0;min-width:0;justify-content:center;text-align:center;padding:14px 8px;letter-spacing:.08em} .tools .opts{flex-basis:100%} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.gate{max-width:520px;margin:0 auto;padding-block:22px 110px}
+.gate{max-width:960px;margin:0 auto;padding-block:22px 110px}
+.gate.sett{max-width:560px}
+.vbox{background:var(--ground);border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin:14px 0}
+.vhead{font:500 17.5px/1.3 var(--fb);color:var(--ink);margin:0 0 6px}
+.vbox>.fine{margin:0 0 6px}
+.vsteps{list-style:none;margin:10px 0 0;padding:0}
+.vsteps li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);opacity:.6}
+.vsteps li.vnow,.vsteps li.vdone{opacity:1}
+.vnum{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--accent-2);display:grid;place-items:center;font:500 13px/1 var(--fb);color:var(--accent)}
+.vdone .vnum{background:var(--accent);border-color:var(--accent)}
+.vnum svg{width:15px;height:15px;stroke:var(--surface);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.vsteps b{display:block;font:500 16.5px/1.3 var(--fb);color:var(--ink)}
+.vsteps div>span{display:block;font-size:15.5px;line-height:1.45;color:var(--ink-2);margin-top:2px}
+.vsteps .chips,.vsteps .setrow{margin-top:10px}
+.vsteps .field{background:var(--surface)}
+.gcard{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px 20px 24px;max-width:440px;margin-top:26px}
+.gcard h2{font:300 28px/1.15 var(--fd);letter-spacing:-.02em;color:var(--ink);margin:0 0 6px}
+.gcard .gsub{margin:0;color:var(--ink-2);font-size:16px;line-height:1.5}
+.gcard .gform{margin-top:18px}
+.gcard .gform .field{background:var(--ground)}
+.seg{display:flex;gap:4px;background:var(--ground);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:22px}
+.seg button{flex:1;border:0;border-radius:999px;background:none;padding:12px 6px;font:500 12px/1.2 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+.pitch{margin-top:56px}
+.gate:not(.land) .pitch{display:none}
+.pitch h1{max-width:17ch;margin:0 0 14px}
+.pitch .lede{max-width:46ch;margin-bottom:30px}
+.sell{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.sellcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 20px 22px}
+.sellcard h3{display:flex;align-items:center;gap:12px;font:500 17.5px/1.3 var(--fb);color:var(--ink);margin:0 0 10px}
+.sellcard .tipic{background:var(--ground)}
+.sellcard p{margin:0;font-size:16px;line-height:1.5;color:var(--ink-2)}
+.pitch .closer{margin:28px 0 16px;font-size:16.5px;line-height:1.5;color:var(--ink-2);max-width:46ch}
 .gate .dump{margin-top:28px}
 .gform{display:grid;gap:10px;margin-top:28px}
 .gform .field{font-size:17.5px;padding:13px 14px}
@@ -273,10 +305,15 @@ a.chip{text-decoration:none}
 </head>
 <body>
 <div class="gate" id="gate" hidden>
-  <header class="mast"><span class="label"><b>Daybook</b></span></header>
-  <h1>Daybook</h1>
-  <p class="lede">A calm place for everything on your mind.</p>
-  <div id="gateBody"></div>
+  <header class="mast"><span class="label"><b>Daybook</b></span><span class="label">A calm to-do journal</span></header>
+  <div class="gcard"><div id="gateBody"></div></div>
+  <div class="pitch">
+    <h1>A calm place for everything on your mind.</h1>
+    <p class="lede">Daybook is a to-do journal that does the organizing for you. Write down whatever comes to mind, and it sorts it, plans your day, and reminds you.</p>
+    <div class="sell"><div class="sellcard"><h3><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Get it out of your head</h3><p>Type it, say it, or drop in a screenshot. Daybook sorts each thing into your own categories for you.</p></div><div class="sellcard"><h3><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg></span>Just say when</h3><p>Write &ldquo;today&rdquo;, &ldquo;tomorrow&rdquo; or &ldquo;Friday at 3&rdquo; and it lands on the right day. Today only shows what matters today.</p></div><div class="sellcard"><h3><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v4H6zM6 15h4v4H6zM14 7h5M14 17h5"/></svg></span>Big things made small</h3><p>Stuck on something? Daybook breaks it into small first steps, and can match tasks to the energy you have.</p></div><div class="sellcard"><h3><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg></span>Hear your day</h3><p>Tap play for a short spoken briefing, like a calm assistant reading you the plan.</p></div><div class="sellcard"><h3><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg></span>A gentle morning email</h3><p>Choose the days and the time. Get reminders for the things you can't miss.</p></div><div class="sellcard"><h3><span class="tipic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>Simple to get into</h3><p>An email and a 4-digit PIN. Free, no ads. Add it to your phone's home screen like an app.</p></div></div>
+    <p class="closer">It takes about a minute to start. Choose &ldquo;I'm new&rdquo; at the top, add your email and pick a PIN.</p>
+    <div class="chips"><button type="button" class="btn" id="pitchGo">Start my Daybook</button></div>
+  </div>
 </div>
 
 <div class="gate sett" id="settings" hidden>
@@ -1522,13 +1559,22 @@ let myEmail="", verified=true, vState={sent:false,busy:false,msg:""};
 function renderVerify(){
   const el=$("#vBox"); if(!el) return;
   if(myEmail===DEMO){ el.innerHTML=`<p class="fine" style="color:var(--ink)">This is the test account, so emails are off.</p>`; return }
-  if(verified){ el.innerHTML=`<p class="fine">Emails go to ${esc(myEmail)}.</p>`; return }
-  const dis=vState.busy?" disabled":"";
-  el.innerHTML=`<p class="fine" style="color:var(--ink)">Emails are off until you confirm ${esc(myEmail)}.</p>
-    ${vState.sent?`<div class="setrow"><input class="field" id="vCode" inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="Code from the email" aria-label="Code from the email"><button type="button" class="btn small" data-s="vok"${dis}>Confirm</button></div>
-      <p class="fine"><button type="button" class="linkbtn" data-s="vsend">Send a new code</button></p>`
-    :`<div class="chips"><button type="button" class="btn small" data-s="vsend"${dis}>Email me a code</button></div>`}
-    ${vState.msg?`<p class="fine" role="status">${esc(vState.msg)}</p>`:""}`;
+  if(verified){ el.innerHTML=`<p class="fine">✓ Email confirmed. Emails go to ${esc(myEmail)}.</p>`; return }
+  const dis=vState.busy?" disabled":"", sent=vState.sent;
+  const tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg>';
+  el.innerHTML=`<div class="vbox">
+    <p class="vhead">Confirm your email to turn on emails</p>
+    <p class="fine">Emails and reminders stay off until we know <b>${esc(myEmail)}</b> is really yours. It takes one minute.</p>
+    <ol class="vsteps">
+      <li class="${sent?"vdone":"vnow"}"><span class="vnum">${sent?tick:"1"}</span><div><b>${sent?"Code sent":"Ask for a code"}</b><span>${sent?`We emailed a code to ${esc(myEmail)}.`:"Tap the button and we email you a short code."}</span>
+        ${sent?"":`<div class="chips"><button type="button" class="btn small" data-s="vsend"${dis}>Email me a code</button></div>`}</div></li>
+      <li class="${sent?"vnow":""}"><span class="vnum">2</span><div><b>Open your email</b><span>Look for &ldquo;Your Daybook code&rdquo; from Daybook. If you don't see it, check your spam or junk folder.</span></div></li>
+      <li class="${sent?"vnow":""}"><span class="vnum">3</span><div><b>Type the code here</b><span>Come back to this page, type the code and tap Confirm.</span>
+        ${sent?`<div class="setrow"><input class="field" id="vCode" inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="Code" aria-label="Code from the email"><button type="button" class="btn small" data-s="vok"${dis}>Confirm</button></div>
+        <p class="fine"><button type="button" class="linkbtn" data-s="vsend">Send a new code</button></p>`:""}</div></li>
+    </ol>
+    ${vState.msg?`<p class="fine" role="status" style="color:var(--ink)">${esc(vState.msg)}</p>`:""}
+  </div>`;
 }
 async function verifySend(){
   vState={sent:vState.sent,busy:true,msg:"Sending…"}; renderVerify();
@@ -1665,7 +1711,10 @@ const showEmail=v=>v===DEMO?"test":v;
 let gate={step:"signin",email:"",msg:"",busy:false,change:false}, pendingSession=null, justJoined=false;
 const PIN_FLAG="daybook-pin-set";
 const pinKnown=id=>{ try{ return localStorage.getItem(PIN_FLAG)===id }catch(e){ return false } };
-const pinMark=id=>{ try{ localStorage.setItem(PIN_FLAG,id) }catch(e){} };
+const pinMark=id=>{ try{ localStorage.setItem(PIN_FLAG,id); localStorage.setItem("dbk-been","1") }catch(e){} };
+/* someone who has never signed in on this device starts on "I'm new" */
+try{ if(!localStorage.getItem("dbk-been")&&!localStorage.getItem(PIN_FLAG)) gate.step="new" }catch(e){}
+$("#pitchGo").addEventListener("click",()=>{ gateSet({step:"new",msg:""}); window.scrollTo({top:0,behavior:"smooth"}) });
 async function pinCall(body,token){
   const r=await fetch(FN+"/daybook-pin",{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY,...(token?{"Authorization":"Bearer "+token}:{})},body:JSON.stringify(body)});
   let d={}; try{ d=await r.json() }catch(e){}
@@ -1674,32 +1723,32 @@ async function pinCall(body,token){
 function renderGate(){
   const el=$("#gateBody"), g=gate, dis=g.busy?" disabled":"";
   const msg=g.msg?`<p class="fine" role="status">${esc(g.msg)}</p>`:"";
-  if(g.step==="signin") el.innerHTML=`<form class="gform" data-g="signin" autocomplete="on">
+  $("#gate").classList.toggle("land",["signin","new","asknew"].includes(g.step));
+  const seg=`<div class="seg" role="group" aria-label="New or returning"><button type="button" data-g="go-new" aria-pressed="${g.step==="new"}">I'm new</button><button type="button" data-g="go-signin" aria-pressed="${g.step==="signin"}">I have a Daybook</button></div>`;
+  if(g.step==="signin") el.innerHTML=`${seg}<h2>Sign in to your Daybook</h2><p class="gsub">Your email and your 4-digit PIN.</p><form class="gform" data-g="signin" autocomplete="on">
       <label class="label" for="gEmail">Your email</label><input class="field" id="gEmail" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" value="${esc(showEmail(g.email))}" required>
       <label class="label" for="gPin">Your 4-digit PIN</label><input class="field pin" id="gPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
       <button class="btn" type="submit"${dis}>Sign in</button></form>${msg}
-      <p class="fine"><button type="button" class="linkbtn" data-g="go-email">Forgot your PIN?</button></p>
-      <div class="newbox"><span class="label">New here?</span><button type="button" class="btn ghost" data-g="go-new">Start my Daybook</button></div>`;
+      <p class="fine"><button type="button" class="linkbtn" data-g="go-email">Forgot your PIN?</button></p>`;
   else if(g.step==="asknew") el.innerHTML=`<div class="gform" role="alertdialog" aria-labelledby="askT">
       <p class="askt" id="askT">Are you new here?</p>
       <p class="fine" style="margin:0">We don't have a Daybook for <b>${esc(showEmail(g.email))}</b> yet.</p>
       <button type="button" class="btn" data-g="go-new">Yes, start my Daybook</button>
       <button type="button" class="btn ghost" data-g="ask-no">No, I have one. Try again</button></div>`;
-  else if(g.step==="new") el.innerHTML=`<form class="gform" data-g="new" autocomplete="on">
+  else if(g.step==="new") el.innerHTML=`${seg}<h2>Start your Daybook</h2><p class="gsub">Just your email and a 4-digit PIN you choose. No code to wait for. You're in straight away.</p><form class="gform" data-g="new" autocomplete="on">
       <label class="label" for="gEmail">Your email</label><input class="field" id="gEmail" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" value="${esc(showEmail(g.email))}" required>
       <label class="label" for="gNew">Choose a 4-digit PIN</label><input class="field pin" id="gNew" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required>
       <label class="label" for="gNew2">Type it again</label><input class="field pin" id="gNew2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required>
-      <button class="btn" type="submit"${dis}>Start my Daybook</button></form>${msg||`<p class="fine">Check your email is spelled right. It's how you reset your PIN, and where your Daybook emails go.</p>`}
-      <p class="fine"><button type="button" class="linkbtn" data-g="go-signin">Back to sign in</button></p>`;
-  else if(g.step==="email") el.innerHTML=`<form class="gform" data-g="email" autocomplete="on">
+      <button class="btn" type="submit"${dis}>Start my Daybook</button></form>${msg||`<p class="fine">Check your email is spelled right. It's how you reset your PIN, and where your Daybook emails go.</p>`}`;
+  else if(g.step==="email") el.innerHTML=`<h2>Forgot your PIN?</h2><form class="gform" data-g="email" autocomplete="on">
       <label class="label" for="gEmail">Your email</label><input class="field" id="gEmail" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" value="${esc(showEmail(g.email))}" required>
       <button class="btn" type="submit"${dis}>Email me a code</button></form>${msg||`<p class="fine">We'll email you a code. Then you choose a new PIN.</p>`}
       <p class="fine"><button type="button" class="linkbtn" data-g="go-signin">Back to sign in</button></p>`;
-  else if(g.step==="code") el.innerHTML=`<form class="gform" data-g="code">
+  else if(g.step==="code") el.innerHTML=`<h2>Check your email</h2><form class="gform" data-g="code">
       <label class="label" for="gCode">The code we emailed to ${esc(showEmail(g.email))}</label><input class="field pin" id="gCode" inputmode="numeric" pattern="[0-9]{6,10}" maxlength="10" autocomplete="one-time-code" required>
       <button class="btn" type="submit"${dis}>Continue</button></form>${msg}
       <p class="fine"><button type="button" class="linkbtn" data-g="resend">Send a new code</button> · <button type="button" class="linkbtn" data-g="go-signin">Back to sign in</button></p>`;
-  else el.innerHTML=`<form class="gform" data-g="pin">
+  else el.innerHTML=`<h2>Choose your PIN</h2><form class="gform" data-g="pin">
       <label class="label" for="gNew">Choose a 4-digit PIN</label><input class="field pin" id="gNew" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required>
       <label class="label" for="gNew2">Type it again</label><input class="field pin" id="gNew2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required>
       <button class="btn" type="submit"${dis}>Save my PIN</button></form>${msg||`<p class="fine">You'll use this PIN with your email to sign in.</p>`}
@@ -1720,7 +1769,7 @@ $("#gateBody").addEventListener("click",e=>{
   switch(b.dataset.g){
     case "go-email": gateSet({step:"email",email,msg:""}); break;
     case "go-new": gateSet({step:"new",email,msg:""}); break;
-    case "go-signin": gateSet({step:"signin",msg:""}); break;
+    case "go-signin": gateSet({step:"signin",email:email||gate.email,msg:""}); break;
     case "ask-no": gateSet({step:"signin",email:"",msg:"Check the spelling of your email, then try again."}); break;
     case "resend": sendCode(gate.email); break;
     case "cancel-pin": $("#gate").hidden=true; $("#app").hidden=false; break;
