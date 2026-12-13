@@ -611,6 +611,7 @@ function itemHTML(t,ctx){
   if(t.delegatedTo&&!t.done) tags.push(`<span class="tag">With ${esc(t.delegatedTo)}</span>`);
   if(t.remindAt&&!t.reminded&&!t.done) tags.push(`<span class="tag sage">Reminder ${esc(fD(t.remindAt))} ${esc(fT(t.remindAt))}</span>`);
   if(t.daily&&!t.done) tags.push('<span class="tag">Every day</span>');
+  if(t.inBrief&&!t.done) tags.push('<span class="tag">In my brief</span>');
   const steps=Array.isArray(t.steps)?t.steps:[];
   const nx=!t.done&&steps.find(s=>!s.done);
   if(nx) tags.push(`<span class="next">Next: ${esc(nx.t)}</span>`);
@@ -636,6 +637,7 @@ function itemHTML(t,ctx){
       ? `Delete for good? <button type="button" class="linkbtn warn" data-act="del-yes">Yes, delete</button> · <button type="button" class="linkbtn" data-act="del-no">Keep</button>`
       : [`<button type="button" class="linkbtn" data-act="breakup">${steps.length?"Break it up again":"Break it up"}</button>`,
          `<button type="button" class="linkbtn" data-act="today">${t.today?"Take off Today":"Add to Today"}</button>`,
+         `<button type="button" class="linkbtn" data-act="inbrief">${t.inBrief?"Stop reminding me in my daily brief":"Remind me in my daily brief"}</button>`,
          isLater(t)?'<button type="button" class="linkbtn" data-act="unlater">Bring back now</button>':"",
          t.due?'<button type="button" class="linkbtn" data-act="undue">Remove due date</button>':"",
          `<button type="button" class="linkbtn" data-act="del">Delete</button>`].filter(Boolean).join(" · ");
@@ -1245,6 +1247,7 @@ $("#main").addEventListener("click",e=>{
     case "sw-today": { const on=isToday(t)&&!!t.today; write(()=>ref.update({today:!on,forDay:null}), on?"Off Today":"Moved to Today"); break }
     case "sw-plan": openPicker(id,"plan"); break;
     case "sw-rem": openPicker(id,"rem"); break;
+    case "inbrief": write(()=>ref.update({inBrief:!t.inBrief}),t.inBrief?"Removed from your daily brief":"Your daily brief will mention this until it's done"); break;
     case "pick-plan": openPicker(id,"plan"); break;
     case "pick-rem": openPicker(id,"rem"); break;
     case "unsched": {
@@ -1445,6 +1448,8 @@ function localScript(){
   const open=openTasks(), td=open.filter(isToday), pl=open.filter(isPlanned).sort((a,b)=>a.scheduledAt-b.scheduledAt);
   let s=`${hi()}. It's ${d}. `;
   s+=td.length?`On today: ${td.map(t=>t.text.replace(/[.!?]+$/,"")+(schedToday(t)?", at "+fT(t.scheduledAt):"")).join(". ")}. `:"Nothing is set for today. ";
+  const keep=open.filter(t=>t.inBrief&&!isToday(t));
+  if(keep.length) s+=`Keep in mind: ${keep.slice(0,4).map(t=>t.text.replace(/[.!?]+$/,"")).join(". ")}. `;
   if(pl.length) s+=`Coming up: ${pl.slice(0,3).map(t=>`${t.text.replace(/[.!?]+$/,"")}, ${fD(t.scheduledAt)} at ${fT(t.scheduledAt)}`).join(". ")}. `;
   const rest=open.length-td.length-pl.length;
   if(rest>0) s+=`${rest} other ${rest===1?"thing is":"things are"} waiting. `;
@@ -1456,13 +1461,14 @@ function briefData(){
     return "- "+String(t.text).slice(0,160)+(t.scheduledAt?` | planned ${fD(t.scheduledAt)} ${fT(t.scheduledAt)}`:"")+(t.due?` | due ${t.due}`:"")+(t.cue?` | cue: ${t.cue}`:"")+(nx?` | next step: ${nx.t}`:"")+(t.energy?` | ${t.energy} energy`:"") };
   const rest=open.filter(t=>!isToday(t)&&!isPlanned(t));
   const counts=CATS.map(([k,n])=>[n,rest.filter(t=>catOf(t)===k).length]).filter(x=>x[1]).map(x=>`${x[0]}: ${x[1]}`).join(", ");
-  return `TODAY:\n${td.map(line).join("\n")||"(nothing)"}\n\nPLANNED (already has a time, no action needed now):\n${pl.slice(0,6).map(line).join("\n")||"(nothing)"}\n\nWAITING, not urgent (counts only): ${counts||"none"}`;
+  const keep=open.filter(t=>t.inBrief&&!isToday(t));
+  return `TODAY:\n${td.map(line).join("\n")||"(nothing)"}\n\nKEEP IN MIND (they asked to be reminded of these every day until done):\n${keep.slice(0,6).map(line).join("\n")||"(nothing)"}\n\nPLANNED (already has a time, no action needed now):\n${pl.slice(0,6).map(line).join("\n")||"(nothing)"}\n\nWAITING, not urgent (counts only): ${counts||"none"}`;
 }
 async function makeScript(){
   const sample=await getSample(); if(!sample) return localScript();
   try{
     const {text}=await sample(`Write a spoken briefing for ${WHO()} about their own Daybook to-dos, in the voice of an efficient, friendly personal secretary. It will be read aloud by a text-to-speech voice.
-Rules: under 90 words. Start with exactly "${hi()}." then today's date (${new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}). Then state the facts and nothing else: what is on today, in order, with times; mention a cue or next step ONLY if one is listed for that task; then what is planned next and when; then one short sentence giving the number of other items waiting. No advice, no opinions, no encouragement, no commentary on how to do things, no filler or scene-setting. Plain short sentences. No lists, no symbols, no markdown. Do not invent anything. End with exactly "Anything to change?"
+Rules: under 110 words. Start with exactly "${hi()}." then today's date (${new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}). Then state the facts and nothing else: what is on today, in order, with times; mention a cue or next step ONLY if one is listed for that task; then, only if KEEP IN MIND lists anything, one sentence starting "Keep in mind:" naming those items; then what is planned next and when; then one short sentence giving the number of other items waiting. No advice, no opinions, no encouragement, no commentary on how to do things, no filler or scene-setting. Plain short sentences. No lists, no symbols, no markdown. Do not invent anything. End with exactly "Anything to change?"
 
 ${briefData()}`,{modelTier:"quick",cache:false});
     const s=String(text||"").replace(/[*_#`>]/g,"").trim();
