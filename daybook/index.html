@@ -385,6 +385,7 @@ a.chip{text-decoration:none}
     <div class="row"><button type="button" class="btn play" id="playBtn"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg><span id="playLbl">Play my briefing</span></button>
     <button type="button" class="btn ghost" id="coachBtn">Coach me</button></div>
     <div class="opts" id="efilter"></div>
+    <p class="fine" id="fNote" hidden style="margin:10px 0 0;color:var(--ink)"></p>
   </div>
   <div class="bp" id="bp" hidden></div>
   <div class="bp" id="cp" hidden></div>
@@ -512,6 +513,11 @@ $("#pick").addEventListener("change",e=>{
   else if(e.target.id==="pickEnSel") chosenEnergy=e.target.value||null;
 });
 document.addEventListener("keydown",e=>{ if(e.target.id==="pickNew"){ if(e.key==="Enter"){ e.preventDefault(); pickAddCat() } else if(e.key==="Escape"){ pickAdding=false; renderPick() } } });
+/* "Show" can hide tasks (one category, or one energy level). Anything just added must never vanish because of it. */
+const fitsShow=t=>(efilter==="all"||t.energy===efilter)&&(cfilter==="all"||!CATNAME[cfilter]||catOf(t)===cfilter);
+function showAll(msg){ efilter="all"; cfilter="all"; try{ localStorage.setItem("ef","all"); localStorage.setItem("cf","all") }catch(e){} renderFilter(); render(); if(msg) toast(msg) }
+function showIfHidden(id){ const t=byId(id); if(!t||t.done||fitsShow(t)) return false; showAll("Showing everything, so you can see what you added"); return true }
+document.addEventListener("click",e=>{ if(e.target.closest("#fClear")) showAll() });
 function renderFilter(){
   if(cfilter!=="all"&&!CATNAME[cfilter]) cfilter="all";
   $("#efilter").innerHTML=`<span class="label">Show</span>
@@ -776,7 +782,9 @@ function render(){
   if(!loaded) return;
   const drafts={}; document.querySelectorAll("#main .edit .field").forEach(el=>{ if(el.id) drafts[el.id]=el.value });
   const today0=sod();
-  const fits=t=>(efilter==="all"||t.energy===efilter)&&(cfilter==="all"||!CATNAME[cfilter]||catOf(t)===cfilter);
+  const fits=fitsShow;
+  { const n=tasks.filter(t=>!t.done&&!fits(t)).length, note=$("#fNote");
+    note.hidden=!n; if(n) note.innerHTML=`${n} ${n===1?"task is":"tasks are"} hidden by Show. <button type="button" class="linkbtn" id="fClear">Show everything</button>` }
   const visible=tasks.filter(t=>(!t.done||((t.doneAt||0)>=today0&&!t.cleared))&&fits(t));
   const finished=tasks.filter(t=>t.done&&((t.doneAt||0)<today0||t.cleared)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   const openN=tasks.filter(t=>!t.done&&!isLater(t)).length;
@@ -851,6 +859,7 @@ $("#dump").addEventListener("submit",e=>{
     const whenSaid=today?"Added to Today":tmrw?"Added to Tomorrow":week?`Planned for ${dueLabel(later)}`:"";
     toast(whenSaid||(cat==="inbox"?"Added · sorting…":`Added to ${CATNAME[cat]}`));
     const r=await autoSort(text);
+    if(showIfHidden(ref.id)){ /* told them */ }
     if(!r) { if(cat==="inbox"&&!whenSaid) toast("Added to To sort"); return }
     const patch={}; if(cat==="inbox"&&r.cat&&r.cat!=="inbox") patch.cat=r.cat; if(r.energy&&!en) patch.energy=r.energy;
     /* when: a day with a time is planned for then; a day alone is today or a due date */
@@ -867,7 +876,7 @@ $("#dump").addEventListener("submit",e=>{
     }
     try{ if(Object.keys(patch).length) await ref.update(patch) }catch(e){}
     if(plan){ const t=byId(ref.id); if(t&&await scheduleTask(t,plan,60)) return }
-    if(said) toast(said);
+    if(!showIfHidden(ref.id)&&said) toast(said);
   })();
 });
 async function autoSort(text){
