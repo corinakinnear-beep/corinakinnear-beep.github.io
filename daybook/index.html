@@ -588,11 +588,13 @@ async function aiCall(prompt,json,images){
 }
 const sampleShim=async p=>({text:await aiCall(p,false)});
 sampleShim.limits=async()=>({images:{maxCount:4,maxInputBytes:3e6,mediaTypes:["image/jpeg","image/png","image/webp"]}});
+/* Every question asks for one JSON object. This AI sometimes hands it back wrapped in a one-item list: unwrap it. */
+const oneObj=v=>Array.isArray(v)&&v.length===1&&v[0]&&typeof v[0]==="object"&&!Array.isArray(v[0])?v[0]:v;
 sampleShim.json=async(p,o)=>{ const t=(await aiCall(p,true,o&&o.images)).trim();
-  try{ return JSON.parse(t) }catch(e){}
-  const f=t.match(/```(?:json)?\s*([\s\S]*?)```/); if(f){ try{ return JSON.parse(f[1]) }catch(e){} }
+  try{ return oneObj(JSON.parse(t)) }catch(e){}
+  const f=t.match(/```(?:json)?\s*([\s\S]*?)```/); if(f){ try{ return oneObj(JSON.parse(f[1])) }catch(e){} }
   const i=Math.min(...["{","["].map(c=>t.indexOf(c)).filter(x=>x>=0)), j=Math.max(t.lastIndexOf("}"),t.lastIndexOf("]"));
-  if(isFinite(i)&&j>i) return JSON.parse(t.slice(i,j+1));
+  if(isFinite(i)&&j>i) return oneObj(JSON.parse(t.slice(i,j+1)));
   const e=new Error("invalid_json"); e.code="invalid_json"; throw e };
 const getSample=async()=>sampleShim;
 const getMcp=async()=>null;
@@ -1000,6 +1002,7 @@ $("#dump").addEventListener("submit",e=>{
     if(showIfHidden(ref.id)){ /* told them */ }
     if(!r) { if(cat==="inbox"&&!whenSaid) toast("Added to To sort"); return }
     const patch={}; if(cat==="inbox"&&r.cat&&r.cat!=="inbox") patch.cat=r.cat; if(r.energy&&!en) patch.energy=r.energy;
+    const ex=extrasPatch(r,{dayWord:today||tmrw||week,inBrief:brief,current:title}); Object.assign(patch,ex.patch);
     /* when: a day with a time is planned for then; a day alone is today or a due date */
     let said=whenSaid||(patch.cat?`Filed in ${CATNAME[patch.cat]}`:""), plan=null;
     const w=r.when;
@@ -1013,24 +1016,46 @@ $("#dump").addEventListener("submit",e=>{
       else if(w.day>=sod()&&w.deadline){ patch.due=dueLabel(w.day)+(w.time!==null?", "+fT(w.day+w.time):""); said=`Due ${patch.due}` }
     }
     try{ if(Object.keys(patch).length) await ref.update(patch) }catch(e){}
-    if(plan){ const t=byId(ref.id); if(t&&await scheduleTask(t,plan,60)) return }
-    if(!showIfHidden(ref.id)&&said) toast(said);
+    if(plan){ const t=byId(ref.id); if(t&&await scheduleTask(t,plan,r.minutes||60)) return }
+    said=[said,...ex.said].filter(Boolean).join(" · ");
+    if(!showIfHidden(ref.id)&&said) toast(said.charAt(0).toUpperCase()+said.slice(1));
+    if(r.breakup){ const t=byId(ref.id); if(t){ openId=t.id; render(); breakUp(t) } }
   })();
 });
 /* After a task is reworded: ask the AI whether the new words name a day or a time, and plan it for then.
    Only asked when the words look like they might (a number, a weekday, a month…), so plain edits cost nothing. */
-const WHENISH=/\b(\d{1,2}(:\d{2})?\s*(am|pm)?|noon|midnight|morning|afternoon|evening|tonight|mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday|jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|next|by|weekend)\b/i;
+const WHENISH=/\b(remind|nudge|ping|alert|email|brief|briefing|forget|steps|break|category|under|energy|easy|quick|hour|hours|hr|hrs|min|mins|minutes|\d{1,2}(:\d{2})?\s*(am|pm)?|noon|midnight|morning|afternoon|evening|tonight|mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday|jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|next|by|weekend)\b/i;
 async function rewhen(id,text,today,later){
   if(!WHENISH.test(text)) return;
-  const r=await autoSort(text); const w=r&&r.when, t=byId(id); if(!w||w.day===null||!t||t.done) return;
+  const r=await autoSort(text); let t=byId(id); if(!r||!t||t.done) return;
+  const ex=extrasPatch(r,{dayWord:today||!!later,inBrief:t.inBrief,current:t.text});
+  if(Object.keys(ex.patch).length){ await write(()=>col.doc(id).update(ex.patch),ex.said.length?"Saved · "+ex.said.join(" · "):null); t=byId(id)||t }
+  if(r.breakup){ openId=id; render(); breakUp(t) }
+  const w=r.when; if(!w||w.day===null) return;
   const day=later||(today?sod():w.day);
   try{
-    if(w.time!==null&&day+w.time>Date.now()&&!w.deadline){ if(day+w.time!==t.scheduledAt) await scheduleTask(t,day+w.time,t.schedMin||60); return }
+    if(w.time!==null&&day+w.time>Date.now()&&!w.deadline){ if(day+w.time!==t.scheduledAt||(r.minutes&&r.minutes!==t.schedMin)) await scheduleTask(t,day+w.time,r.minutes||t.schedMin||60); return }
     if(later||today) return;
     if(w.deadline&&w.day>=sod()){ const due=dueLabel(w.day)+(w.time!==null?", "+fT(w.day+w.time):""); if(due!==t.due) await write(()=>col.doc(id).update({due}),`Due ${due}`) }
     else if(w.day===sod()){ if(!t.today) await write(()=>col.doc(id).update({today:true,forDay:null}),"Moved to Today") }
     else if(w.day>sod()&&w.day!==t.forDay&&!t.scheduledAt) await write(()=>col.doc(id).update({today:false,forDay:w.day}),w.day===sod()+DAY?"Moved to Tomorrow":`Planned for ${dueLabel(w.day)}`);
   }catch(e){}
+}
+/* The AI may only take words OUT of what the person wrote (the instructions to Daybook). If its title has any word they did not
+   write, or is empty, it is ignored and their own words stay. */
+function cleanTitle(orig,ti){
+  if(typeof ti!=="string") return null;
+  const c=ti.trim().replace(/\s+/g," ").replace(/^[\s,;:.-]+|[\s,;:-]+$/g,""); if(c.length<2||c.length>orig.length) return null;
+  const W=x=>x.toLowerCase().match(/[\p{L}\p{N}']+/gu)||[], have=new Set(W(orig)), w=W(c);
+  return w.length&&w.every(x=>have.has(x))?c.charAt(0).toUpperCase()+c.slice(1):null;
+}
+/* the extra things read from an item (daily brief, an email reminder, a cleaner title), as a patch and a few words to show */
+function extrasPatch(r,opts){
+  const patch={}, said=[];
+  if(r.title){ let ti=r.title; if(opts&&opts.dayWord) ti=dropDayWord(ti); ti=dropBrief(ti); if(ti&&ti!==opts.current) patch.text=ti }
+  if(r.brief&&!(opts&&opts.inBrief)){ patch.inBrief=true; said.push("in your daily brief") }
+  if(r.remindAt&&owner){ patch.remindAt=r.remindAt; patch.reminded=false; said.push(`reminder ${fD(r.remindAt)}, ${fT(r.remindAt)}`) }
+  return {patch,said};
 }
 async function autoSort(text){
   try{
@@ -1043,17 +1068,30 @@ Also read WHEN they want to do it, only if the item says so. Right now it is ${n
 - "date": the day as YYYY-MM-DD ("today", "tonight", "tomorrow", "Friday", "Dec 12", "next week" = the coming Monday). null if no day is given or implied.
 - "time": the clock time as 24-hour HH:MM if one is given ("at 3" in the afternoon = 15:00, "tonight" = null). null otherwise.
 - "deadline": true only if the day is a deadline ("by Friday", "due the 12th", "before Monday"), false if it is when they will do it.
-Do not guess a day or time that is not in the item.
+Do not guess a day or time that is not in the item. A weekday name means the next time that day comes; if it is that day today but the time they give has already passed, use the same day next week.
+People phrase things many ways. Also read these, only when the item really asks for them:
+- "minutes": how long it will take, as a number, if they say ("for 2 hours" = 120, "a quick 15 min call" = 15, "half an hour" = 30). null otherwise.
+- "brief": true if they want to be reminded of it every day or have it mentioned in their daily brief or briefing ("add to my brief", "keep reminding me", "don't let me forget this", "nag me daily", "remind me every morning"). false otherwise.
+- "remind_date" and "remind_time": only if they ask for a reminder, nudge, ping, alert or email at a particular moment ("remind me Thursday at 9", "email me the day before", "ping me at noon"). Same formats as date and time; if they give a day but no time use "09:00". This is separate from when they will do the task. null otherwise.
+- "breakup": true if they ask for it to be broken into steps or made smaller ("break this down", "what are the steps", "make this manageable"). false otherwise.
+- If they name one of the categories ("put it under Errands", "this is a People one"), use that category. If they say how hard it is ("easy", "quick", "big job", "draining"), use that for energy.
+- "title": the item as a short task title in THEIR OWN WORDS, with the instructions to you taken out: remove the words that only say when to do it, how long, when to remind them, which category, how much energy, or what to do with it. Do not add, change, translate or reorder any other word. If nothing needs removing, repeat the item exactly.
 Item: """${text.slice(0,400)}"""
-Reply with JSON only: {"cat":"<one key>","energy":"light|med|heavy","date":null,"time":null,"deadline":false}. Use "inbox" for cat only if it truly fits none.`;
-    const r=await sample.json(prompt,{modelTier:"quick",cache:false});
+Reply with JSON only: {"cat":"<one key>","energy":"light|med|heavy","date":null,"time":null,"deadline":false,"minutes":null,"brief":false,"remind_date":null,"remind_time":null,"breakup":false,"title":"..."}. Use "inbox" for cat only if it truly fits none.`;
+    let r=await sample.json(prompt,{modelTier:"quick",cache:false});
+    if(Array.isArray(r)) r=r[0];          /* the AI sometimes wraps its answer in a list */
     const c=r&&r.cat, en=r&&r.energy;
     let day=null, time=null;
     const dm=typeof r?.date==="string"&&r.date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if(dm){ const d=new Date(+dm[1],+dm[2]-1,+dm[3]); if(!isNaN(d)&&d.getTime()>=sod()-DAY&&d.getTime()<sod()+400*DAY) day=d.getTime() }
     const tm=typeof r?.time==="string"&&r.time.match(/^(\d{1,2}):(\d{2})$/);
     if(day!==null&&tm&&+tm[1]<24&&+tm[2]<60) time=(+tm[1]*60+ +tm[2])*6e4;
-    return {cat:(c==="inbox"||CATNAME[c])?c:null, energy:ENNAME[en]?en:null, when:{day,time,deadline:r?.deadline===true}};
+    let remindAt=null;
+    const rd=typeof r?.remind_date==="string"&&r.remind_date.match(/^(\d{4})-(\d{2})-(\d{2})$/), rt=typeof r?.remind_time==="string"&&r.remind_time.match(/^(\d{1,2}):(\d{2})$/);
+    if(rd||rt){ const d=rd?new Date(+rd[1],+rd[2]-1,+rd[3]):new Date(sod()); d.setHours(rt&&+rt[1]<24?+rt[1]:9, rt&&+rt[2]<60?+rt[2]:0,0,0); if(!isNaN(d)&&d.getTime()>Date.now()&&d.getTime()<Date.now()+400*DAY) remindAt=d.getTime() }
+    const mins=Number.isFinite(+r?.minutes)&&+r.minutes>=5?Math.min(540,Math.round(+r.minutes)):null;
+    return {cat:(c==="inbox"||CATNAME[c])?c:null, energy:ENNAME[en]?en:null, when:{day,time,deadline:r?.deadline===true},
+      minutes:mins, brief:r?.brief===true, remindAt, breakup:r?.breakup===true, title:cleanTitle(text,r?.title)};
   }catch(e){ return null }
 }
 $("#pick").addEventListener("click",e=>{
@@ -1544,7 +1582,12 @@ const actionsText=()=>`{"n":<task number>,"op":"done"}
 {"n":<n>,"op":"today","on":true|false}
 {"n":<n>,"op":"move","cat":"${catKeys()}"}
 {"n":<n>,"op":"due","due":"Fri Nov 13"}            (a day with no clock time)
-{"n":<n>,"op":"schedule","at":"YYYY-MM-DDTHH:MM","minutes":60}   (a day AND a clock time; this goes on her calendar)
+{"n":<n>,"op":"schedule","at":"YYYY-MM-DDTHH:MM","minutes":60}   (a day AND a clock time; minutes is how long it takes)
+{"n":<n>,"op":"day","date":"YYYY-MM-DD"}            (do it on that day, no clock time: "move it to tomorrow", "do it Friday", "next week" = the coming Monday)
+{"n":<n>,"op":"unplan"}            (take away its planned day or time: "unschedule it", "not this week")
+{"n":<n>,"op":"brief","on":true|false}            (mention it in the daily brief every day until done, or stop)
+{"n":<n>,"op":"remind","at":"YYYY-MM-DDTHH:MM"}            (email a reminder at that moment)
+{"n":<n>,"op":"note","text":"..."}            (add a note to it)
 {"n":<n>,"op":"energy","level":"light|med|heavy"}
 {"n":<n>,"op":"rename","text":"..."}`;
 const taskList=open=>open.map((t,i)=>`${i+1} | ${String(t.text).slice(0,140)} | ${catOf(t)}${isToday(t)?" | today":""}${t.scheduledAt?` | planned ${fD(t.scheduledAt)} ${fT(t.scheduledAt)}`:""}${t.due?` | due ${t.due}`:""}${t.energy?` | ${t.energy} energy`:""} | added ${Math.floor((Date.now()-(t.createdAt||Date.now()))/DAY)} days ago`).join("\n");
@@ -1568,6 +1611,13 @@ async function applyAction(a,open){
     if(a.op==="due"&&typeof a.due==="string"){ const d=parseDue(a.due); await ref.update({due:a.due.slice(0,60),...(d!==null&&d!==sod()&&!t.daily?{today:false}:{})}); return true }
     if(a.op==="schedule"){ const ms=new Date(a.at).getTime(); if(isNaN(ms)||ms<=Date.now()) return false; return !!(await scheduleTask(t,ms,+a.minutes||60)) }
     if(a.op==="energy"&&ENNAME[a.level]){ await ref.update({energy:a.level}); return true }
+    if(a.op==="day"){ const m=typeof a.date==="string"&&a.date.match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return false; const d=new Date(+m[1],+m[2]-1,+m[3]).getTime(); if(isNaN(d)||d<sod()) return false;
+      if(t.scheduledAt) await dropEvent(t).catch(()=>{});
+      await ref.update(d===sod()?{today:true,forDay:null,scheduledAt:null,eventId:null}:{today:false,forDay:d,scheduledAt:null,eventId:null}); return true }
+    if(a.op==="unplan"){ if(t.scheduledAt) await dropEvent(t).catch(()=>{}); await ref.update({scheduledAt:null,eventId:null,forDay:null,today:false}); return true }
+    if(a.op==="brief"){ await ref.update({inBrief:a.on!==false}); return true }
+    if(a.op==="remind"){ const ms=new Date(a.at).getTime(); if(isNaN(ms)||ms<=Date.now()) return false; await ref.update({remindAt:ms,reminded:false}); return true }
+    if(a.op==="note"&&typeof a.text==="string"&&a.text.trim()){ await ref.update({note:((t.note?t.note+"\n":"")+a.text.trim()).slice(0,2000)}); return true }
     if(a.op==="rename"&&typeof a.text==="string"&&a.text.trim()){ await ref.update({text:a.text.trim().slice(0,300)}); return true }
     if(a.op==="breakup"){ openId=t.id; render(); document.querySelector(`[data-id="${CSS.escape(t.id)}"]`)?.scrollIntoView({behavior:"smooth",block:"center"}); breakUp(t); return true }
   }catch(e){}
