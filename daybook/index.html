@@ -68,6 +68,20 @@ form.dump textarea{flex:1 1 100%;min-height:54px}
 .pickwrap{position:relative;display:inline-flex}
 .pickov{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px;-webkit-appearance:none;appearance:none}
 .pickwrap:focus-within .chip{border-color:var(--accent)}
+.fields{gap:8px}
+.trows{margin-top:14px;border-top:1px solid var(--line-2)}
+.trow{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:start;padding:13px 0;border-bottom:1px solid var(--line-2)}
+.trow>.label{padding-top:5px}
+.trow.wide{grid-template-columns:minmax(0,1fr)}
+.tval{min-width:0;font-size:16.5px;line-height:1.45;color:var(--ink)}
+.tval p{margin:0}
+.tval .tsmall{margin-top:5px;font-size:14.5px;color:var(--muted)}
+.tval .sel{width:100%}
+.tval .plan{margin-top:0}
+.tval>.pickwrap .linkbtn{font-size:16.5px}
+.edit .trows + .chips{margin-top:16px}
+.tlinks{margin:16px 0 4px;font-size:15px;line-height:1.9;color:var(--muted)}
+.linkbtn.warn{color:#9A4A3A}
 .said{margin:16px 0 0;font-size:17.5px;line-height:1.4;color:var(--ink)}
 .said .label{display:block;margin-bottom:4px}
 .saidlinks{margin:4px 0 0;font-size:15px;color:var(--muted)}
@@ -595,49 +609,49 @@ function itemHTML(t,ctx){
             :`<ul class="prop">${proposal.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`}
           <div class="chips"><button type="button" class="btn small" data-act="use-steps">Use these</button>${proposal.editing?"":'<button type="button" class="chip" data-act="edit-steps">Edit these</button>'}<button type="button" class="chip" data-act="breakup">Try again</button><button type="button" class="chip" data-act="no-steps">No thanks</button></div>`;
     }
-    const energy=EN.map(([k,n])=>`<button type="button" class="chip" data-act="energy" data-e="${k}" aria-pressed="${t.energy===k}"><span class="dot e-${k}"></span>${n}</button>`).join("");
+    const energy=`<select class="sel" data-energy aria-label="Energy"><option value="">Not set</option>${EN.map(([k,n])=>`<option value="${k}"${t.energy===k?" selected":""}>${n}</option>`).join("")}</select>`;
     const moves=`<select class="sel" data-move aria-label="Move to another category">${CATS.map(([k,n])=>`<option value="${esc(k)}"${k===catOf(t)?" selected":""}>${esc(n)}</option>`).join("")}</select>`;
     const del=confirmId===t.id
-      ? `<span class="label">Delete for good?</span><button type="button" class="chip warn" data-act="del-yes">Delete</button><button type="button" class="chip" data-act="del-no">Keep</button>`
-      : `<button type="button" class="chip" data-act="breakup">${steps.length?"Break it up again":"Break it up"}</button>
-         <button type="button" class="chip" data-act="today" aria-pressed="${!!t.today}">${t.today?"On today":"Add to today"}</button>
-         ${isLater(t)?'<button type="button" class="chip" data-act="unlater">Bring back now</button>':""}
-         ${t.due?'<button type="button" class="chip" data-act="undue">Remove due date</button>':""}
-         <button type="button" class="chip" data-act="del">Delete</button>`;
+      ? `Delete for good? <button type="button" class="linkbtn warn" data-act="del-yes">Yes, delete</button> · <button type="button" class="linkbtn" data-act="del-no">Keep</button>`
+      : [`<button type="button" class="linkbtn" data-act="breakup">${steps.length?"Break it up again":"Break it up"}</button>`,
+         `<button type="button" class="linkbtn" data-act="today">${t.today?"Take off Today":"Add to Today"}</button>`,
+         isLater(t)?'<button type="button" class="linkbtn" data-act="unlater">Bring back now</button>':"",
+         t.due?'<button type="button" class="linkbtn" data-act="undue">Remove due date</button>':"",
+         `<button type="button" class="linkbtn" data-act="del">Delete</button>`].filter(Boolean).join(" · ");
     const has=t.scheduledAt&&!t.done, at=has?t.scheduledAt:nextSlot();
     const picked=k=>pickVal&&pickVal.id===t.id&&pickVal.kind===k?pickVal.value:null;
     const dt=picked("plan")||localDT(at);
     /* the day-and-time box sits invisibly on top of the button, so one tap opens the phone's own calendar */
     const pickBtn=(kind,label,value,cls="chip")=>`<span class="pickwrap"><span class="${cls} picklab" aria-hidden="true">${label}</span><input type="datetime-local" class="pickov" data-pick="${kind}" value="${value}" aria-label="${kind==="plan"?"Plan a time":"Email me a reminder"}"></span>`;
     const planHTML=planId===t.id
-      ? `<span class="label">Plan a time</span>
-         <div class="plan"><label class="label" for="esd-${sid}">Day and time</label><input class="field" type="datetime-local" id="esd-${sid}" value="${dt}">
+      ? `<div class="plan"><input class="field" type="datetime-local" id="esd-${sid}" value="${dt}" aria-label="Day and time">
          <span class="label">How long</span><div class="row">${durFields("esh-"+sid,"esm-"+sid,t.schedMin||60)}</div></div>
          <div class="chips"><button type="button" class="btn small" data-act="sched">Plan it</button><button type="button" class="chip" data-act="plan-open">Cancel</button></div>`
-      : has ? `<p class="said"><span class="label">Planned</span>${esc(fD(t.scheduledAt))} · ${esc(fT(t.scheduledAt))} · ${durLabel(t.schedMin||60)}</p>
-          <p class="saidlinks">${pickBtn("plan","Change",localDT(at),"linkbtn")} · <button type="button" class="linkbtn" data-act="unsched">Clear</button></p>`
-        : `<div class="chips">${pickBtn("plan","Plan a time",localDT(at))}</div>`;
-    const z=ms=>new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g,"");
-    const calLink=t.scheduledAt&&!t.done?`<span class="label" style="display:block;margin-top:14px">Add it to my calendar</span><div class="chips">${calLinks(t.id,t.text,t.scheduledAt,t.schedMin||60,t.note)}</div>`:"";
+      : has ? `<p>${esc(fD(t.scheduledAt))} · ${esc(fT(t.scheduledAt))} · ${durLabel(t.schedMin||60)}</p>
+          <p class="tsmall">${pickBtn("plan","Change",localDT(at),"linkbtn")} · <button type="button" class="linkbtn" data-act="unsched">Clear</button></p>
+          <p class="tsmall">Add to calendar: ${calLinks(t.id,t.text,t.scheduledAt,t.schedMin||60,t.note,true)}</p>`
+        : pickBtn("plan","Plan a time",localDT(at),"linkbtn");
     const hasRem=t.remindAt&&!t.reminded&&!t.done;
     const rem=!owner?"":remId===t.id
-      ? `<div class="plan"><label class="label" for="er-${sid}">Email me a reminder at</label><input class="field" type="datetime-local" id="er-${sid}" value="${picked("rem")||localDT(hasRem?t.remindAt:nextSlot())}"></div>
+      ? `<div class="plan"><input class="field" type="datetime-local" id="er-${sid}" value="${picked("rem")||localDT(hasRem?t.remindAt:nextSlot())}" aria-label="Email me a reminder at"></div>
          <div class="chips"><button type="button" class="btn small" data-act="rem-set">Set reminder</button><button type="button" class="chip" data-act="rem-open">Cancel</button></div>`
-      : hasRem ? `<p class="said"><span class="label">Email reminder</span>${esc(fD(t.remindAt))} · ${esc(fT(t.remindAt))}</p>
-          <p class="saidlinks">${pickBtn("rem","Change",localDT(t.remindAt),"linkbtn")} · <button type="button" class="linkbtn" data-act="unremind">Clear</button></p>`
-        : `<div class="chips">${pickBtn("rem","Email me a reminder",localDT(nextSlot()))}</div>`;
+      : hasRem ? `<p>Email on ${esc(fD(t.remindAt))} · ${esc(fT(t.remindAt))}</p>
+          <p class="tsmall">${pickBtn("rem","Change",localDT(t.remindAt),"linkbtn")} · <button type="button" class="linkbtn" data-act="unremind">Clear</button></p>`
+        : pickBtn("rem","Email me a reminder",localDT(nextSlot()),"linkbtn");
+    /* one calm column: the task, its notes, then one quiet line each for when, reminder, energy and category */
     edit=`<div class="edit">${stepsHTML}
       <div class="fields">
-      <label class="label" for="et-${sid}">Task</label><textarea class="field grow" id="et-${sid}" rows="1">${esc(t.text)}</textarea>
-      <textarea class="field grow" id="en-${sid}" rows="1" aria-label="Notes" placeholder="Notes: where, when, links" style="margin-top:8px">${esc(t.note)}</textarea>
-      ${planHTML}
-      ${calLink}
-      ${rem}
-      <div class="chips"><button type="button" class="btn small" data-act="save">Save</button><button type="button" class="chip" data-act="open">Close</button></div>
+      <textarea class="field grow" id="et-${sid}" rows="1" aria-label="Task">${esc(t.text)}</textarea>
+      <textarea class="field grow" id="en-${sid}" rows="1" aria-label="Notes" placeholder="Notes: where, when, links">${esc(t.note)}</textarea>
       </div>
-      <span class="label">Energy</span><div class="chips">${energy}</div>
-      <span class="label">Category</span><div class="chips">${moves}</div>
-      <div class="chips">${del}</div>${prop?`<div class="propbox">${prop}</div>`:""}</div>`;
+      <div class="trows">
+        <div class="trow${planId===t.id?" wide":""}"><span class="label">When</span><div class="tval">${planHTML}</div></div>
+        ${rem?`<div class="trow${remId===t.id?" wide":""}"><span class="label">Remind</span><div class="tval">${rem}</div></div>`:""}
+        <div class="trow"><span class="label">Energy</span><div class="tval">${energy}</div></div>
+        <div class="trow"><span class="label">Category</span><div class="tval">${moves}</div></div>
+      </div>
+      <div class="chips"><button type="button" class="btn small" data-act="save">Save</button><button type="button" class="chip" data-act="open">Close</button></div>
+      <p class="tlinks">${del}</p>${prop?`<div class="propbox">${prop}</div>`:""}</div>`;
   }
   const dot=t.energy&&ENNAME[t.energy]&&!t.done?`<span class="dot e-${t.energy}" role="img" aria-label="${ENNAME[t.energy]} energy" title="${ENNAME[t.energy]} energy"></span>`:"";
   return `<li class="item${t.done?" done":""}${justChecked===t.id?" pop":""}" data-id="${sid}">
@@ -715,12 +729,13 @@ $("#main").addEventListener("focusout",e=>{ const i=e.target.closest&&e.target.c
    This site has no sign-in to anyone's calendar, so it hands the event over: a Google Calendar page with everything filled in,
    or a calendar file that the phone's own calendar (Apple, Outlook) opens with "Add". */
 const calZ=ms=>new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g,"");
-function calLinks(id,text,ms,mins,note){
+function calLinks(id,text,ms,mins,note,plain){
   const end=ms+mins*6e4, title=String(text||"Daybook task");
   const g=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${calZ(ms)}/${calZ(end)}&details=${encodeURIComponent((note?note+"\n\n":"")+"From your Daybook")}`;
   const ic=s=>String(s).replace(/\\/g,"\\\\").replace(/([,;])/g,"\\$1").replace(/\r?\n/g,"\\n");
   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Daybook//EN","BEGIN:VEVENT",`UID:${id}-${ms}@daybook`,`DTSTAMP:${calZ(Date.now())}`,`DTSTART:${calZ(ms)}`,`DTEND:${calZ(end)}`,`SUMMARY:${ic(title)}`,`DESCRIPTION:${ic((note?note+"\n\n":"")+"From your Daybook")}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");
   const CAL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>';
+  if(plain) return `<a class="linkbtn" target="_blank" rel="noopener" href="${esc(g)}">Google</a> · <a class="linkbtn" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}" download="daybook-task.ics">Apple</a>`;
   return `<a class="btn small calbtn" target="_blank" rel="noopener" href="${esc(g)}">${CAL}Google Calendar</a><a class="btn small calbtn" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}" download="daybook-task.ics">${CAL}Apple Calendar</a>`;
 }
 let calT=null;
@@ -1094,6 +1109,8 @@ async function scheduleTask(t,ms,mins){
 
 /* ---------- task actions ---------- */
 $("#main").addEventListener("change",e=>{
+  const en=e.target.closest("select[data-energy]");
+  if(en){ const id=en.closest("[data-id]")?.dataset.id, t=byId(id); if(t&&col&&(t.energy||"")!==en.value) write(()=>col.doc(id).update({energy:en.value||null}),en.value?`${ENNAME[en.value]} energy`:"Energy cleared"); return }
   const sel=e.target.closest("select[data-move]"); if(!sel) return;
   const id=sel.closest("[data-id]")?.dataset.id, t=byId(id); if(!t||!col) return;
   if(t.cat!==sel.value) write(()=>col.doc(id).update({cat:sel.value}),`Moved to ${CATNAME[sel.value]}`);
