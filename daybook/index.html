@@ -266,6 +266,26 @@ details[open] summary h2::after{content:" –"}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;
   background:var(--ink-2);color:var(--surface);font:500 12px/1.4 var(--fb);letter-spacing:.1em;text-transform:uppercase;padding:12px 20px;border-radius:22px;
   transition:opacity .25s,transform .25s;pointer-events:none;max-width:min(90vw,440px);text-align:center}
+.dtp{position:fixed;inset:0;z-index:40;background:rgba(32,33,28,.28);display:grid;place-items:center;padding:14px;overflow:auto}
+.dtpcard{width:min(400px,100%);background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:20px 18px 18px;box-shadow:0 18px 50px rgba(32,33,28,.22)}
+.dtptitle{margin:0 0 12px;font:300 24px/1.2 var(--fd);letter-spacing:-.01em;color:var(--ink)}
+.dtphead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dtphead b{font:500 17.5px/1.2 var(--fb);color:var(--ink)}
+.dtphead button{width:40px;height:40px;border:0;background:none;font:300 28px/1 var(--fb);color:var(--accent);cursor:pointer;border-radius:50%}
+.dtphead button:hover{background:var(--ground)}
+.dtpgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;justify-items:center}
+.dtpdow span{font:500 10.5px/1 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 0}
+.dtpgrid button{width:40px;height:40px;border-radius:50%;border:0;background:none;font:400 16.5px/1 var(--fb);color:var(--ink);cursor:pointer;padding:0}
+.dtpgrid button.now{box-shadow:inset 0 0 0 1px var(--accent-2);color:var(--accent)}
+.dtpgrid button.sel{background:var(--accent);color:var(--surface);box-shadow:none}
+.dtpgrid button[disabled]{color:var(--line);cursor:default}
+.dtprow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px 0;margin-top:12px;border-top:1px solid var(--line-2);font:500 16.5px/1.2 var(--fb);color:var(--ink)}
+.dtprow .field{width:auto;padding:9px 12px;background:var(--ground);border-radius:12px;font-size:16.5px}
+.dtpdur{display:flex;gap:6px}
+.dtpfoot{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.dtpok{width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:var(--surface);display:grid;place-items:center;cursor:pointer}
+.dtpok svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.biglink{font-size:16.5px}
 .calbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100vw - 24px));z-index:30;
   background:var(--surface);border:1px solid var(--accent-2);border-radius:20px;padding:16px 16px 14px;box-shadow:0 10px 30px rgba(32,33,28,.14)}
 .calbar p{margin:0 0 10px;font-size:16px;line-height:1.4;color:var(--ink)}
@@ -421,6 +441,7 @@ a.chip{text-decoration:none}
   <div class="getapp" id="getapp" hidden><p class="fine" id="getappMsg">Put Daybook on your home screen, like an app.</p><div class="chips"><button type="button" class="chip" id="getappGo">Show me how</button><button type="button" class="chip" id="getappNo">No thanks</button></div></div>
 
 </div>
+<div class="dtp" id="dtp" hidden><div class="dtpcard" id="dtpCard" role="dialog" aria-modal="true" aria-label="Pick a day and time"></div></div>
 <div class="calbar" id="calbar" role="status" aria-live="polite" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -628,16 +649,16 @@ function itemHTML(t,ctx){
          <span class="label">How long</span><div class="row">${durFields("esh-"+sid,"esm-"+sid,t.schedMin||60)}</div></div>
          <div class="chips"><button type="button" class="btn small" data-act="sched">Plan it</button><button type="button" class="chip" data-act="plan-open">Cancel</button></div>`
       : has ? `<p>${esc(fD(t.scheduledAt))} · ${esc(fT(t.scheduledAt))} · ${durLabel(t.schedMin||60)}</p>
-          <p class="tsmall">${pickBtn("plan","Change",localDT(at),"linkbtn")} · <button type="button" class="linkbtn" data-act="unsched">Clear</button></p>
+          <p class="tsmall"><button type="button" class="linkbtn" data-act="pick-plan">Change</button> · <button type="button" class="linkbtn" data-act="unsched">Clear</button></p>
           <p class="tsmall">Add to calendar: ${calLinks(t.id,t.text,t.scheduledAt,t.schedMin||60,t.note,true)}</p>`
-        : pickBtn("plan","Plan a time",localDT(at),"linkbtn");
+        : `<button type="button" class="linkbtn biglink" data-act="pick-plan">Plan a time</button>`;
     const hasRem=t.remindAt&&!t.reminded&&!t.done;
     const rem=!owner?"":remId===t.id
       ? `<div class="plan"><input class="field" type="datetime-local" id="er-${sid}" value="${picked("rem")||localDT(hasRem?t.remindAt:nextSlot())}" aria-label="Email me a reminder at"></div>
          <div class="chips"><button type="button" class="btn small" data-act="rem-set">Set reminder</button><button type="button" class="chip" data-act="rem-open">Cancel</button></div>`
       : hasRem ? `<p>Email on ${esc(fD(t.remindAt))} · ${esc(fT(t.remindAt))}</p>
-          <p class="tsmall">${pickBtn("rem","Change",localDT(t.remindAt),"linkbtn")} · <button type="button" class="linkbtn" data-act="unremind">Clear</button></p>`
-        : pickBtn("rem","Email me a reminder",localDT(nextSlot()),"linkbtn");
+          <p class="tsmall"><button type="button" class="linkbtn" data-act="pick-rem">Change</button> · <button type="button" class="linkbtn" data-act="unremind">Clear</button></p>`
+        : `<button type="button" class="linkbtn biglink" data-act="pick-rem">Email me a reminder</button>`;
     /* one calm column: the task, its notes, then one quiet line each for when, reminder, energy and category */
     edit=`<div class="edit">${stepsHTML}
       <div class="fields">
@@ -725,6 +746,49 @@ $("#main").addEventListener("change",e=>{ const i=e.target.closest(".pickov"); i
   const lab=i.parentElement.querySelector(".picklab"); if(lab) lab.textContent=`${fD(ms)} · ${fT(ms)}`;
 });
 $("#main").addEventListener("focusout",e=>{ const i=e.target.closest&&e.target.closest(".pickov"); if(i&&isIOS()) setTimeout(()=>pickDone(i),0) });
+/* ---------- Daybook's own day-and-time picker ----------
+   One card: the month, the time, how long it takes (for a plan), and a tick that saves it. Nothing else to press afterwards. */
+let dtp=null;
+function openPicker(id,kind){
+  const t=byId(id); if(!t) return;
+  const has=kind==="plan"?(t.scheduledAt&&!t.done):(t.remindAt&&!t.reminded&&!t.done);
+  const d=new Date(has?(kind==="plan"?t.scheduledAt:t.remindAt):nextSlot());
+  dtp={id,kind,y:d.getFullYear(),m:d.getMonth(),day:new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),time:p2(d.getHours())+":"+p2(d.getMinutes()),mins:t.schedMin||60};
+  renderPicker(); $("#dtp").hidden=false; document.body.style.overflow="hidden";
+}
+function closePicker(){ dtp=null; $("#dtp").hidden=true; document.body.style.overflow="" }
+function dtpKeep(){ if(!dtp) return; const tm=$("#dtpTime"); if(tm&&tm.value) dtp.time=tm.value; if($("#dtpH")) dtp.mins=readDur("dtpH","dtpM") }
+function renderPicker(){
+  const {y,m,kind}=dtp, first=new Date(y,m,1), n=new Date(y,m+1,0).getDate(), today=sod();
+  let cells=""; for(let i=0;i<first.getDay();i++) cells+="<span></span>";
+  for(let d=1;d<=n;d++){ const ms=new Date(y,m,d).getTime();
+    cells+=`<button type="button" data-d="${ms}" class="${ms===dtp.day?"sel":""}${ms===today?" now":""}"${ms<today?" disabled":""}${ms===dtp.day?' aria-pressed="true"':""}>${d}</button>` }
+  $("#dtpCard").innerHTML=`<p class="dtptitle">${kind==="plan"?"Plan a time":"Email me a reminder"}</p>
+    <div class="dtphead"><b>${first.toLocaleDateString("en-US",{month:"long",year:"numeric"})}</b><span><button type="button" data-nav="-1" aria-label="Earlier month">‹</button><button type="button" data-nav="1" aria-label="Later month">›</button></span></div>
+    <div class="dtpgrid dtpdow">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>`<span>${x}</span>`).join("")}</div>
+    <div class="dtpgrid">${cells}</div>
+    <div class="dtprow"><label for="dtpTime">Time</label><input class="field" type="time" id="dtpTime" step="300" value="${dtp.time}"></div>
+    ${kind==="plan"?`<div class="dtprow"><span>Duration</span><span class="dtpdur">${durFields("dtpH","dtpM",dtp.mins)}</span></div>`:""}
+    <div class="dtpfoot"><button type="button" class="chip" id="dtpCancel">Cancel</button><button type="button" class="dtpok" id="dtpOk" aria-label="Save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`;
+}
+$("#dtp").addEventListener("click",e=>{
+  if(!dtp) return;
+  if(e.target.id==="dtp"||e.target.closest("#dtpCancel")){ closePicker(); return }
+  const nav=e.target.closest("[data-nav]"), day=e.target.closest("[data-d]");
+  if(nav){ dtpKeep(); const d=new Date(dtp.y,dtp.m+(+nav.dataset.nav),1); if(d.getTime()<new Date(new Date().getFullYear(),new Date().getMonth(),1).getTime()) return; dtp.y=d.getFullYear(); dtp.m=d.getMonth(); renderPicker(); return }
+  if(day){ dtpKeep(); dtp.day=+day.dataset.d; renderPicker(); return }
+  if(e.target.closest("#dtpOk")){
+    dtpKeep();
+    const [h,mi]=dtp.time.split(":").map(Number), d=new Date(dtp.day); d.setHours(h||0,mi||0,0,0);
+    const ms=d.getTime(), {id,kind,mins}=dtp, t=byId(id);
+    if(ms<Date.now()){ toast("That time has passed. Pick a later one"); return }
+    closePicker(); if(!t) return;
+    planId=null; remId=null; pickVal=null;
+    if(kind==="plan") scheduleTask(t,ms,mins).then(()=>render());
+    else write(()=>col.doc(id).update({remindAt:ms,reminded:false}),verified?`Reminder set for ${fD(ms)}, ${fT(ms)}`:"Saved. Confirm your email under Menu, My Settings, to get reminders");
+  }
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&dtp) closePicker() });
 /* ---------- add a planned task to the person's own calendar ----------
    This site has no sign-in to anyone's calendar, so it hands the event over: a Google Calendar page with everything filled in,
    or a calendar file that the phone's own calendar (Apple, Outlook) opens with "Add". */
@@ -1170,8 +1234,10 @@ $("#main").addEventListener("click",e=>{
     case "steps-edit": stepsEdit=stepsEdit===id?null:id; render(); if(stepsEdit) document.getElementById("se-"+id)?.focus(); break;
     case "steps-save": { const steps=readSteps(id,t); stepsEdit=null; write(()=>ref.update({steps}),steps.length?"Steps saved":"Steps removed"); break }
     case "sw-today": { const on=isToday(t)&&!!t.today; write(()=>ref.update({today:!on,forDay:null}), on?"Off Today":"Moved to Today"); break }
-    case "sw-plan": openId=id; planId=id; remId=null; confirmId=null; render(); pickNow("esd-"+id); break;
-    case "sw-rem": openId=id; remId=id; planId=null; confirmId=null; render(); pickNow("er-"+id); break;
+    case "sw-plan": openPicker(id,"plan"); break;
+    case "sw-rem": openPicker(id,"rem"); break;
+    case "pick-plan": openPicker(id,"plan"); break;
+    case "pick-rem": openPicker(id,"rem"); break;
     case "unsched": {
       dropEvent(t); write(()=>ref.update({scheduledAt:null,eventId:null}),"Plan cleared"); break; }
     case "energy": write(()=>ref.update({energy:t.energy===b.dataset.e?null:b.dataset.e})); break;
