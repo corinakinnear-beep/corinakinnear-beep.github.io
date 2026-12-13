@@ -69,6 +69,9 @@ form.dump textarea{flex:1 1 100%;min-height:54px}
 .shareic{width:22px;height:22px;vertical-align:-5px;margin:0 3px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .howto{margin:8px 0 0;padding-left:22px;color:var(--ink);font-size:16.5px;line-height:1.5}
 .howto li{padding:3px 0}
+.newbox{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);display:grid;gap:12px}
+.newbox .btn{width:100%}
+.askt{font:300 30px/1.15 var(--fd);letter-spacing:-.02em;color:var(--ink);margin:0}
 .sett{max-width:560px}
 .tips{list-style:none;margin:26px 0 0;padding:0}
 .tips li{display:flex;gap:16px;align-items:flex-start;padding:16px 2px;border-top:1px solid var(--line)}
@@ -1671,7 +1674,13 @@ function renderGate(){
       <label class="label" for="gEmail">Your email</label><input class="field" id="gEmail" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" value="${esc(showEmail(g.email))}" required>
       <label class="label" for="gPin">Your 4-digit PIN</label><input class="field pin" id="gPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
       <button class="btn" type="submit"${dis}>Sign in</button></form>${msg}
-      <p class="fine"><button type="button" class="linkbtn" data-g="go-new">New here? Start your Daybook</button> · <button type="button" class="linkbtn" data-g="go-email">Forgot your PIN?</button></p>`;
+      <p class="fine"><button type="button" class="linkbtn" data-g="go-email">Forgot your PIN?</button></p>
+      <div class="newbox"><span class="label">New here?</span><button type="button" class="btn ghost" data-g="go-new">Start my Daybook</button></div>`;
+  else if(g.step==="asknew") el.innerHTML=`<div class="gform" role="alertdialog" aria-labelledby="askT">
+      <p class="askt" id="askT">Are you new here?</p>
+      <p class="fine" style="margin:0">We don't have a Daybook for <b>${esc(showEmail(g.email))}</b> yet.</p>
+      <button type="button" class="btn" data-g="go-new">Yes, start my Daybook</button>
+      <button type="button" class="btn ghost" data-g="ask-no">No, I have one. Try again</button></div>`;
   else if(g.step==="new") el.innerHTML=`<form class="gform" data-g="new" autocomplete="on">
       <label class="label" for="gEmail">Your email</label><input class="field" id="gEmail" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" value="${esc(showEmail(g.email))}" required>
       <label class="label" for="gNew">Choose a 4-digit PIN</label><input class="field pin" id="gNew" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required>
@@ -1708,6 +1717,7 @@ $("#gateBody").addEventListener("click",e=>{
     case "go-email": gateSet({step:"email",email,msg:""}); break;
     case "go-new": gateSet({step:"new",email,msg:""}); break;
     case "go-signin": gateSet({step:"signin",msg:""}); break;
+    case "ask-no": gateSet({step:"signin",email:"",msg:"Check the spelling of your email, then try again."}); break;
     case "resend": sendCode(gate.email); break;
     case "cancel-pin": $("#gate").hidden=true; $("#app").hidden=false; break;
   }
@@ -1725,6 +1735,8 @@ $("#gateBody").addEventListener("submit",async e=>{
       if(error||!data.session){ gateSet({busy:false,msg:"Couldn't sign in. Try again."}); return }
       pinMark(data.session.user.id); gate.busy=false; start(data.session); return;
     }
+    /* an email we have never seen (the server only counts tries left for a real account): ask if they are new */
+    if(r.status===401&&r.error==="no match"&&r.left===undefined&&email){ gateSet({step:"asknew",email,busy:false,msg:""}); return }
     gateSet({busy:false,msg:r.error==="locked"?`Too many wrong tries. Wait ${r.minutes||15} minutes, or reset your PIN below.`
       :r.status===401?"That email and PIN don't match."+(r.left&&r.left<=2?` ${r.left} ${r.left===1?"try":"tries"} left.`:"")
       :"Couldn't sign in. Try again."});
