@@ -672,7 +672,7 @@ function itemHTML(t,ctx){
       <div class="trows">
         <div class="trow${planId===t.id?" wide":""}"><span class="label">When</span><div class="tval">${planHTML}</div></div>
         <div class="trow${remId===t.id?" wide":""}"><span class="label">Remind</span><div class="tval">${rem}
-          <div class="tline">${t.inBrief?`<p>In my daily brief</p><p class="tsmall"><button type="button" class="linkbtn" data-act="inbrief">Stop</button></p>`:`<button type="button" class="linkbtn biglink" data-act="inbrief">Add to my daily brief</button>`}</div></div></div>
+          <div class="tline">${t.inBrief?`<p>In my daily brief</p><p class="tsmall"><button type="button" class="linkbtn" data-act="inbrief">Stop</button></p>`:`<button type="button" class="linkbtn biglink" data-act="inbrief">Mention in my daily brief</button>`}</div></div></div>
         <div class="trow"><span class="label">Energy</span><div class="tval">${energy}</div></div>
         <div class="trow"><span class="label">Category</span><div class="tval">${moves}</div></div>
       </div>
