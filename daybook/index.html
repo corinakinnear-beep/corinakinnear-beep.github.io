@@ -608,11 +608,11 @@ function renderFilter(){
 
 /* ---------- Claude + calendar handles ---------- */
 const b64=blob=>new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]||""); r.onerror=no; r.readAsDataURL(blob) });
-async function aiCall(prompt,json,images){
+async function aiCall(prompt,json,images,tier){
   const imgs=[]; for(const b of (images||[])) imgs.push({mime:b.type,data:await b64(b)});
   const {data:{session}}=await sb.auth.getSession();
   if(!session){ const e=new Error("signed out"); e.code="not_granted"; throw e }
-  const r=await fetch(FN+"/daybook-ai",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SB_KEY},body:JSON.stringify({prompt:String(prompt).slice(0,60000),json:!!json,...(imgs.length?{images:imgs}:{})})});
+  const r=await fetch(FN+"/daybook-ai",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SB_KEY},body:JSON.stringify({prompt:String(prompt).slice(0,60000),json:!!json,...(tier==='quick'?{tier}:{}),...(imgs.length?{images:imgs}:{})})});
   if(!r.ok){ const e=new Error("ai "+r.status); e.code=r.status===429?"rate_limited":r.status===400&&imgs.length?"image_rejected":"upstream_error"; throw e }
   return String((await r.json()).text||"");
 }
@@ -620,7 +620,7 @@ const sampleShim=async p=>({text:await aiCall(p,false)});
 sampleShim.limits=async()=>({images:{maxCount:4,maxInputBytes:3e6,mediaTypes:["image/jpeg","image/png","image/webp"]}});
 /* Every question asks for one JSON object. This AI sometimes hands it back wrapped in a one-item list: unwrap it. */
 const oneObj=v=>Array.isArray(v)&&v.length===1&&v[0]&&typeof v[0]==="object"&&!Array.isArray(v[0])?v[0]:v;
-sampleShim.json=async(p,o)=>{ const t=(await aiCall(p,true,o&&o.images)).trim();
+sampleShim.json=async(p,o)=>{ const t=(await aiCall(p,true,o&&o.images,o&&o.modelTier)).trim();
   try{ return oneObj(JSON.parse(t)) }catch(e){}
   const f=t.match(/```(?:json)?\s*([\s\S]*?)```/); if(f){ try{ return oneObj(JSON.parse(f[1])) }catch(e){} }
   const i=Math.min(...["{","["].map(c=>t.indexOf(c)).filter(x=>x>=0)), j=Math.max(t.lastIndexOf("}"),t.lastIndexOf("]"));
@@ -1674,7 +1674,7 @@ async function makeScript(){
     const {text}=await sample(`Write a spoken briefing for ${WHO()} about their own Daybook to-dos, in the voice of an efficient, friendly personal secretary. It will be read aloud by a text-to-speech voice.
 Rules: under 110 words. Start with exactly "${hi()}." then today's date (${new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}). Then state the facts and nothing else: what is on today, in order, with times; mention a cue or next step ONLY if one is listed for that task; then, only if KEEP IN MIND lists anything, one sentence starting "Keep in mind:" naming those items; then what is planned next and when; then one short sentence giving the number of other items waiting. No advice, no opinions, no encouragement, no commentary on how to do things, no filler or scene-setting. Plain short sentences. No lists, no symbols, no markdown. Do not invent anything. End with exactly "Anything to change?"
 
-${briefData()}`,{modelTier:"quick",cache:false});
+${briefData()}`,{cache:false});
     const s=String(text||"").replace(/[*_#`>]/g,"").trim();
     return s.length>40?s:localScript();
   }catch(e){ return localScript() }
