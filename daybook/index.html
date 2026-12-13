@@ -115,12 +115,13 @@ form.dump textarea{flex:1 1 100%;min-height:54px}
 .btn.small{padding:10px 16px;font-size:11px}
 .btn.ghost{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-2)}
 .btn.ghost:hover,.btn.ghost:focus-visible{background:var(--surface);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.tips{margin:4px 0 0}
-.tip{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line-2)}
+.ctips{margin:4px 0 0}
+.tip{display:block;padding:16px 0;border-bottom:1px solid var(--line-2)}
+.tip:first-child{padding-top:6px}
 .tip:last-child{border-bottom:0}
-.tip span{min-width:0;overflow-wrap:anywhere}
-.tip .chip{flex:none}
-.tip .tipbtns{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.tiptext{margin:0;font-size:17.5px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.tip .tipbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tip .tipdone{display:inline-block;margin-top:10px}
 .pickrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0 12px}
 .pickrow .field{flex:1;min-width:150px}
 .pickrow select.field{flex:0 0 auto;width:auto;min-width:0}
@@ -1423,8 +1424,8 @@ function renderCoach(){
   if(coach.state==="idle"){ el.hidden=true; return }
   el.hidden=false;
   if(coach.state==="loading"){ el.innerHTML='<p class="status">Looking at your Daybook…</p>'; return }
-  el.innerHTML=(coach.tips.length?`<div class="tips">${coach.tips.map((t,i)=>{ const task=tipTask(t);
-      return `<div class="tip"><span>${esc(t.text)}</span>${t.done?'<span class="label">Done</span>':t.action?`<span class="tipbtns"><button type="button" class="chip" data-tip="${i}">${esc(t.label)}</button>${task&&!t.pick?`<button type="button" class="chip" data-tip-pick="${i}">Pick a time</button>`:""}</span>`:""}</div>
+  el.innerHTML=(coach.tips.length?`<div class="ctips">${coach.tips.map((t,i)=>{ const task=tipTask(t);
+      return `<div class="tip"><p class="tiptext">${esc(t.text)}</p>${t.done?'<span class="tag sage tipdone">✓ Done</span>':t.action?`<span class="tipbtns"><button type="button" class="chip" data-tip="${i}">${esc(t.label)}</button>${task&&!t.pick?`<button type="button" class="chip" data-tip-pick="${i}">Pick a time</button>`:""}</span>`:""}</div>
       ${t.pick&&!t.done&&task?pickRow("tp",t.action.op==="schedule"&&new Date(t.action.at).getTime()>Date.now()?new Date(t.action.at).getTime():nextSlot(),+t.action.minutes||task.schedMin||60,`data-tip-plan="${i}"`,`data-tip-cancel="${i}"`):""}` }).join("")}</div>`
     :`<p class="status">${esc(coach.msg||"Your Daybook looks in good shape.")}</p>`)
     +`<div class="chips"><button type="button" class="chip" data-tip="say">Read aloud</button><button type="button" class="chip" data-tip="close">Close</button></div>`;
