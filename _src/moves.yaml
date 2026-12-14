@@ -606,10 +606,11 @@ performing:
     "BIC": "https://www.bic.com/"
   photo_credit: "Photographs by Chris Gonz"
   video:
-    kind: file
-    src: /moves/video/reel-2025.mp4
-    poster: /moves/img/video/reel-2025.jpg
-    caption: "Performance reel, 2025"
+    kind: vimeo
+    id: "1255280632"
+    h: b6ee5cce14
+    ratio: "4/3"
+    caption: "Performance reel, 2026"
   images:
     - { file: corina-water-stage.jpg, alt: "Corina, arms raised and smiling, in a burst of water on stage", ribbon: true, pos: "35% 14%" }
     - { file: corina-deutscheoper-56.jpg, alt: "An arabesque on the empty stage of the Deutsche Oper Berlin" }
