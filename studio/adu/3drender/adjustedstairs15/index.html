@@ -361,10 +361,14 @@ var SR=9/15, ST=10/12, Z0=BD+2.67, ZT=Z0-14*ST;   /* straight stair: 15 risers a
   box(.3,BW-.3,CEIL1,F2,.3,BD-.3,M.floor2,G.upper);                      /* floor structure */
   box(T,DK,F2,F2+.05,DKN,BD-T,M.deck,G.upper,true);
   /* duplex-side (plan north) wall: the ribbon window from the original model */
-  extWall('x',0,[[0,F2],[BW,F2],[BW,RF],[0,RF]],[[9.05,16.05,13.5,16]],G.upper,true);
-  fill('x',0,T,9.05,16.05,13.5,16,'awn',1,G.upper,-1);
-  box(13.03,19.7,F2,F2+1.6,2.6,8.933,M.soft,G.upper); box(19.7,BW-T,F2,F2+3.4,2.6,8.933,M.soft,G.upper);   /* king bed turned 90 degrees, headboard on the plan-east wall */
-  box(12.04,16.44,F2+2.6,F2+5.2,DKN-.5,DKN-.4,M.dark,G.upper);               /* TV on the wall shared with the patio doors */
+  extWall('x',0,[[0,F2],[BW,F2],[BW,RF],[0,RF]],[[10.74,17.74,13.5,16]],G.upper,true);
+  fill('x',0,T,10.74,17.74,13.5,16,'awn',1,G.upper,-1);                     /* centred on the bedroom, bath wall to east wall */
+  box(13.03,19.7,F2,F2+1.6,2.1,8.433,M.soft,G.upper); box(19.7,BW-T,F2,F2+3.4,2.1,8.433,M.soft,G.upper);   /* king bed, 76 x 80 in, headboard on the plan-east wall */
+  box(8.487,8.57,F2+3.4,F2+5.44,3.45,7.08,M.dark,G.upper);                    /* TV on the bath's east wall, centred across from the bed */
+  box(8.487,8.62,F2+1,F2+2.4,3.52,7.02,M.dark,G.upper); box(8.62,8.64,F2+1.15,F2+2.25,3.67,6.87,M.glow,G.upper,true);   /* electric fireplace below it, surface mounted */
+  box(12,16,F2,F2+2.88,DKN-2.4,DKN-.4,M.built,G.upper); box(11.95,16,F2+2.88,F2+3,DKN-2.45,DKN-.4,M.top,G.upper);   /* kitchenette: 4 ft counter on the bedroom's south wall */
+  box(12.4,13.65,F2+2.95,F2+3.02,DKN-1.9,DKN-.75,M.dark,G.upper); box(12.98,13.06,F2+3,F2+3.6,DKN-.7,DKN-.62,M.brass,G.upper);   /* one small bar sink */
+  box(14.1,15.9,F2+.2,F2+2.8,DKN-2.43,DKN-2.4,M.white,G.upper);               /* under-counter fridge front */
   box(17.03,SJ-T,F2,F2+7.5,DKN,BD-T,M.cab,G.upper);                          /* office closet: 24 in deep on the plan-east side */
   box(11.4,16.6,F2+2.4,F2+2.5,17.4,BD-T,M.top,G.upper); box(11.4,11.5,F2,F2+2.4,17.4,BD-T,M.built,G.upper); box(16.5,16.6,F2,F2+2.4,17.4,BD-T,M.built,G.upper);   /* office desk under the alley window */
   /* north wall with the entry door at the top of the stair, then the deck guard wall */
@@ -373,8 +377,7 @@ var SR=9/15, ST=10/12, Z0=BD+2.67, ZT=Z0-14*ST;   /* straight stair: 15 risers a
   fill('n',0,T,ZT-3,ZT,F2,F2+6.67,'door',1,G.upper);
   box(0,T,F2,F2+3.5,DKN,BD,M.ext,G.upper); box(0,DK,F2,F2+3.5,BD-T,BD,M.ext,G.upper);
   /* south wall, stepping in one foot toward the alley */
-  extWall('n',BW-T,[[0,F2],[SJN,F2],[SJN,RF],[0,RF]],[[4.2,8.7,13.5,16]],G.upper,false);
-  fill('n',BW-T,T,4.2,8.7,13.5,16,'awn',1,G.upper,1);                        /* ribbon window, moved here from the duplex-side wall */
+  extWall('n',BW-T,[[0,F2],[SJN,F2],[SJN,RF],[0,RF]],null,G.upper,false);
   box(SJ-T,BW,F2,RF,SJN-T,SJN,M.ext,G.upper);
   extWall('n',SJ-T,[[SJN-T,F2],[BD,F2],[BD,RF],[SJN-T,RF]],null,G.upper,false);
   /* wall behind the deck: tall window and the full-lite door */
@@ -428,7 +431,7 @@ function addLabel(o){ var el=document.createElement('div'); el.className='site-l
 function label(text,x,y,n,level,size,plain){ addLabel({kind:'room',text:text,x:x,y:y,n:n,level:level,size:size,cls:plain?'plain':''}); }
 label('Living and kitchen',9.5,2,14,1); label('Bedroom',15.2,3.6,4.3,1); label('Bath',4.3,2,3.6,1,[7.417,6]);
 label('Bedroom',12.5,F2+1.5,11.3,2); label('Office',13.2,F2+1.5,16,2,[7.69,5]); label('Bath',4.38,F2+3,4.4,2,[7.417,6.2]); label('Patio',4.67,F2+1,16.8,2,[8,5]);
-label('Closet',9.9,7.9,5,1); label('Coats and shoes',19.3,6.4,17.6,1); label('Closet',18.03,F2+7.9,16.5,2,[2,5]); label('Tool storage',-3.6,3.2,ZT+2.5,0);
+label('Closet',9.9,7.9,5,1); label('Coats and shoes',19.3,6.4,17.6,1); label('Closet',18.03,F2+7.9,16.5,2,[2,5]); label('Kitchenette',14,F2+3.4,12.4,2,[4,2]); label('Tool storage',-3.6,3.2,ZT+2.5,0);
 label('Stair lands here',-1.5,F2+1.4,ZT-1.5,0); label('Existing duplex',6,15,-28,0);
 label('Alley',6,GR,BD+17,0,null,true); label('5th Ave',6,GR,-90,0,null,true); label('North',-24,GR,6,0,null,true);
 
@@ -457,7 +460,7 @@ dim([-3.7,F2,ZT],[-3.7,F2,ZT-3],3,0,'Landing ');
 dim([-1.5,g0,BD+6.67],[-1.5,g0,Z0],4,0);
 dim([-.6,F2+.1,0],[-.6,F2+.1,ZT-3],ZT-3,2,'Door from east corner ');
 dim([-.6,F2+.1,ZT],[-.6,F2+.1,DKN],DKN-ZT,2,'To deck ');
-dim([8.487,F2+.1,4.6],[13.03,F2+.1,4.6],4.543,2,'Foot of bed '); dim([16.4,F2+.1,T],[16.4,F2+.1,2.6],1.93,2,'Beside bed '); dim([T,F2+.1,6.3],[8.087,F2+.1,6.3],7.417,2,'Bath ');
+dim([8.487,F2+.1,4.6],[13.03,F2+.1,4.6],4.543,2,'Foot of bed '); dim([16.4,F2+.1,T],[16.4,F2+.1,2.1],1.43,2,'Beside bed '); dim([14,F2+.1,8.433],[14,F2+.1,DKN-2.45],DKN-2.45-8.433,2,'Bed to counter '); dim([T,F2+.1,6.3],[8.087,F2+.1,6.3],7.417,2,'Bath ');
 dim([17.03,F2+7.6,16.5],[SJ-T,F2+7.6,16.5],2,2,'Closet ');
 dim([T,F2+.1,BD-T-.6],[DK,F2+.1,BD-T-.6],DK-T,2); dim([DK+T,F2+.1,BD-T-2.2],[17.03,F2+.1,BD-T-2.2],17.03-DK-T,2,'Office ');
 
@@ -476,7 +479,7 @@ var VIEWS={
 var ROOMS={
   living:{p:[3.2,5.3,17.2],yaw:1.05},
   bed:{p:[14.2,5.5,1.9],yaw:2.72},
-  rec:{p:[18.4,F2+3.8,5.77],yaw:-1.5708},   /* sitting up on the bed, looking toward the bath wall */
+  rec:{p:[18.4,F2+3.8,5.27],yaw:-1.5708},   /* sitting up on the bed, looking toward the bath wall */
   office:{p:[12,F2+5.3,16.5],yaw:1.5},
   deck:{p:[2,F2+5.3,15.3],yaw:2.2},
   bath1:{p:[5.2,5.3,5.7],yaw:-.73},
