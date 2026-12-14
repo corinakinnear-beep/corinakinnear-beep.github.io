@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entanglement — an invitation to Carl Kocher · Parlā</title>
+<meta name="description" content="Entanglement: a museum exhibition and dance work about quantum entanglement, by Parlā. An invitation to Carl Kocher to consult on the science.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400&family=Inter:wght@400;600&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#0B0B0B;color:#0C0C0C;font-family:'Inter',Arial,sans-serif;font-size:19px;line-height:1.6}
+h1,h2,h3,p,ul{margin:0}
+img{display:block;width:100%;height:100%;object-fit:cover}
+a{color:inherit}
+
+section{position:relative;background:#F4F4F1;color:#0C0C0C;padding:clamp(72px,11vw,150px) clamp(22px,7vw,128px);overflow:hidden}
+section.dark{background:#0B0B0B;color:#F4F4F1}
+section.grey{background:#A6A6A3;color:#0C0C0C}
+.inner{max-width:1500px;margin:0 auto}
+
+.pg{position:absolute;top:clamp(22px,3.4vw,56px);right:clamp(22px,7vw,128px);font-size:14px;letter-spacing:.1em;color:#5A5A57}
+.dark .pg{color:#B8B8B4}
+.grey .pg{color:#1E1E1D}
+
+.head{font-family:'Outfit',Arial,sans-serif;font-weight:300;font-size:clamp(38px,6.2vw,96px);line-height:1.05;letter-spacing:.01em;text-transform:uppercase}
+.statement{font-family:'Outfit',Arial,sans-serif;font-weight:300;font-size:clamp(25px,3.5vw,54px);line-height:1.25;margin-top:clamp(20px,2.6vw,40px);max-width:24em}
+.body{color:#3A3A38;max-width:40em}
+.dark .body{color:#C9C9C5}
+.grey .body{color:#161615}
+.label{font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.gap{margin-top:clamp(20px,2.6vw,40px)}
+.tight{margin-top:8px}
+
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr);gap:clamp(32px,6vw,96px);align-items:center}
+.split .shot{aspect-ratio:3/4;max-height:78vh}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,96px);margin-top:clamp(32px,4vw,56px)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3.4vw,64px);margin-top:clamp(32px,4vw,56px)}
+.col,.row{border-top:1px solid #C4C4C0;padding-top:22px}
+.row{margin-top:26px}
+.dark .col,.dark .row{border-top-color:#3D3D3B}
+.grey .col,.grey .row{border-top-color:#6B6B68}
+.points{list-style:none;padding:0;margin-top:10px;color:#3A3A38}
+.points li{padding:7px 0;border-top:1px solid #C4C4C0}
+.land{aspect-ratio:4/3}
+.wide{aspect-ratio:16/7;margin-top:clamp(24px,3vw,40px)}
+.foot{margin-top:clamp(40px,6vw,88px)}
+
+/* cover */
+#cover{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding-top:clamp(22px,3.4vw,56px);padding-bottom:clamp(36px,5vw,72px)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:20px;text-align:left}
+.bar .label{text-align:right}
+.bar a{display:block;line-height:0}
+.logo{width:92px;height:auto;fill:#F4F4F1}
+.title{font-family:'Outfit',Arial,sans-serif;font-weight:300;font-size:clamp(50px,11.5vw,200px);line-height:1.05;margin-top:18px}
+.apparatus{display:block;width:min(100%,1400px);height:auto;margin:clamp(8px,2vw,28px) auto 0}
+.down{display:inline-block;margin-top:26px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:#B8B8B4}
+.down:hover{color:#F4F4F1}
+
+/* closing */
+#talk .inner{position:relative;z-index:1}
+.wave{position:absolute;right:-6%;top:50%;width:min(62vw,900px);height:auto;transform:translateY(-50%) rotate(33deg);opacity:.9;pointer-events:none}
+.contact a{text-decoration:underline;text-underline-offset:4px}
+
+/* arrival motion */
+.js .rise{opacity:0;transform:translateY(26px);transition:opacity .9s ease-out,transform .9s ease-out}
+.js .fadein{opacity:0;transition:opacity 1.6s ease-out}
+.js .in.rise,.js .in.fadein{opacity:1;transform:none}
+.d1{transition-delay:.15s}.d2{transition-delay:.3s}.d3{transition-delay:.45s}
+
+@media (max-width:860px){
+  body{font-size:17px}
+  .split,.two,.three{grid-template-columns:minmax(0,1fr)}
+  .split .shot{aspect-ratio:4/3;max-height:none}
+  .three{gap:0}
+  .three .col{margin-top:26px}
+  .wave{width:120vw;right:-40%;opacity:.45}
+  .bar .label{font-size:11px;max-width:11em}
+  .logo{width:76px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .rise,.js .fadein{opacity:1;transform:none;transition:none}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="parla" viewBox="8 4 203 51">
+    <path d="M10.76,18.41h14.05c7.25,0,11.3,3.75,11.3,9.9s-4.05,10-11.3,10h-10.3v15.1h-3.75V18.41ZM24.71,34.81c4.85,0,7.55-2.35,7.55-6.5s-2.7-6.4-7.55-6.4h-10.2v12.9h10.2Z"/>
+    <path d="M68.98,18.41h4.95l3.71,35h-4.1l-1.07-10.9h-15.9l-7.33,10.9h-4.1l23.84-35ZM72.15,39.11l-1.69-17.3-11.61,17.3h13.3Z"/>
+    <path d="M96.77,18.41h14.55c7.25,0,11.3,3.65,11.3,9.65s-4.05,9.75-11.3,9.75h-.3l12.6,15.6h-4.8l-12.6-15.65h-5.7v15.65h-3.75V18.41ZM111.32,34.31c4.8,0,7.45-2.25,7.45-6.25s-2.65-6.15-7.45-6.15h-10.8v12.4h10.8Z"/>
+    <path d="M140.42,18.41h3.75v31.5h16.95v3.5h-20.7V18.41Z"/>
+    <path d="M179.9,18.41h4.95l23.79,35h-4.1l-7.33-10.9h-15.9l-1.07,10.9h-4.1l3.76-35ZM194.94,39.11l-11.61-17.3-1.69,17.3h13.3Z"/>
+    <rect x="173.63" y="5.93" width="29.4" height="2.78"/>
+  </symbol>
+</svg>
+
+<main>
+<section id="cover" class="dark">
+  <div class="bar">
+    <a href="/moves/" aria-label="Parlā Moves"><svg class="logo" viewBox="0 0 203 51" role="img" aria-label="Parlā"><use href="#parla"/></svg></a>
+    <p class="label">An invitation to Carl Kocher</p>
+  </div>
+  <div>
+    <h1 class="title">Entanglement</h1>
+    <svg class="apparatus" viewBox="0 0 1400 400" role="img" aria-label="A point at the centre sends two dots in opposite directions; a short line at each end turns in step with the other">
+      <defs><radialGradient id="glow-cover" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#F4F4F1" stop-opacity="0.35"/><stop offset="100%" stop-color="#F4F4F1" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="700" cy="200" r="90" fill="url(#glow-cover)"/>
+      <line x1="150" y1="200" x2="1250" y2="200" stroke="#F4F4F1" stroke-width="1" stroke-opacity="0.25"/>
+      <circle cx="700" cy="200" r="5" fill="#F4F4F1"/>
+      <circle cx="440" cy="200" r="8" fill="#F4F4F1"><animate attributeName="cx" from="700" to="150" begin="0s" dur="6s" repeatCount="indefinite"/></circle>
+      <circle cx="960" cy="200" r="8" fill="#F4F4F1"><animate attributeName="cx" from="700" to="1250" begin="0s" dur="6s" repeatCount="indefinite"/></circle>
+      <g transform="rotate(35 150 200)"><line x1="150" y1="155" x2="150" y2="245" stroke="#F4F4F1" stroke-width="1.5" stroke-opacity="0.7"/><animateTransform attributeName="transform" type="rotate" from="35 150 200" to="215 150 200" begin="0s" dur="30s" repeatCount="indefinite"/></g>
+      <g transform="rotate(35 1250 200)"><line x1="1250" y1="155" x2="1250" y2="245" stroke="#F4F4F1" stroke-width="1.5" stroke-opacity="0.7"/><animateTransform attributeName="transform" type="rotate" from="35 1250 200" to="215 1250 200" begin="0s" dur="30s" repeatCount="indefinite"/></g>
+    </svg>
+  </div>
+  <div>
+    <p class="body" style="max-width:none">Movement | Sound | Entanglement</p>
+    <a class="down" href="#invitation">Read on ↓</a>
+  </div>
+</section>
+
+<section id="invitation">
+  <p class="pg">02</p>
+  <div class="inner split">
+    <div>
+      <h2 class="head rise">The invitation</h2>
+      <p class="statement rise d1">We are artists making work about quantum entanglement. We would like you to be our science consultant.</p>
+      <p class="body gap rise d2">This page shares the project and what your involvement could look like.</p>
+    </div>
+    <div class="shot fadein"><img src="/moves/img/entanglement/embrace.jpg" alt="Two dancers folded into each other in a studio"></div>
+  </div>
+</section>
+
+<section id="why-you" class="dark">
+  <p class="pg">03</p>
+  <div class="inner split">
+    <div>
+      <h2 class="head rise">Why you</h2>
+      <p class="statement rise d1">In 1967 you showed entanglement with photons. We are trying to show it with dancers.</p>
+      <p class="body gap rise d2">Your experiment with Eugene Commins, measuring polarization correlations in photon pairs from calcium atoms, was the first experimental observation of entanglement.</p>
+      <p class="body gap rise d3">We are building experiments of our own, with bodies and sound in place of photons and counters. We can think of no better person to tell us whether we are getting it right.</p>
+    </div>
+    <div class="shot fadein"><img src="/moves/img/entanglement/solo.jpg" alt="A dancer in white bends forward on a dark stage"></div>
+  </div>
+</section>
+
+<section id="project">
+  <p class="pg">04</p>
+  <div class="inner">
+    <h2 class="head rise">The project</h2>
+    <div class="three">
+      <div class="col rise">
+        <h3 class="label">A museum exhibition</h3>
+        <p class="body tight">Films, sound and writing on entanglement, its science and its philosophy. It premieres at Oregon State University.</p>
+      </div>
+      <div class="col rise d1">
+        <h3 class="label">A dance work</h3>
+        <p class="body tight"><i>Entanglement</i>, a new piece set on Open Space of Portland, Oregon, in 2028. Part direct representation, part abstraction.</p>
+      </div>
+      <div class="col rise d2">
+        <h3 class="label">Wearable sound</h3>
+        <p class="body tight">Small devices worn by the dancers turn movement into sound. They run through both the exhibition and the performance.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="why-entanglement" class="dark">
+  <p class="pg">05</p>
+  <div class="inner">
+    <h2 class="head rise">Why entanglement</h2>
+    <p class="statement rise d1">States that cannot be described independently of one another, even when the particles are far apart. A feature of quantum mechanics with no counterpart in classical physics.</p>
+    <div class="foot rise d2">
+      <p class="body">What draws us</p>
+      <p class="label tight">Invisible forces · Attraction · Polarity · Scaling · On being</p>
+    </div>
+  </div>
+</section>
+
+<section id="method">
+  <p class="pg">06</p>
+  <div class="inner split">
+    <div>
+      <h2 class="head rise">Our method</h2>
+      <p class="statement rise d1">Scientific language as a way to generate movement</p>
+      <p class="body gap rise d2">We do not illustrate the science literally. We use it to develop movement qualities, to structure relationships between dancers, and to explore shifts in time, attention and cause and effect.</p>
+    </div>
+    <div>
+      <div class="land fadein"><img src="/moves/img/entanglement/hair.jpg" alt="A dancer whips her hair back against a wall, her shadow beside her"></div>
+      <h3 class="label gap">Concepts explored so far</h3>
+      <ul class="points">
+        <li>The uncertainty principle</li>
+        <li>Superposition and observation</li>
+        <li>The complex plane</li>
+        <li>Determinism and probability</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="experiments" class="dark">
+  <p class="pg">07</p>
+  <div class="inner">
+    <h2 class="head rise">Experiments with dancers</h2>
+    <p class="statement rise d1">Each experiment takes one element of entanglement and tries it in bodies.</p>
+    <div class="three">
+      <div class="col rise">
+        <h3 class="label">Cause and effect</h3>
+        <p class="body tight">A dancer’s movement changes the music in real time, through wearable devices built for the work.</p>
+      </div>
+      <div class="col rise d1">
+        <h3 class="label">Shared timing without sight</h3>
+        <p class="body tight">Dancers who cannot see one another act together, linked only by sound.</p>
+      </div>
+      <div class="col rise d2">
+        <h3 class="label">Heightened presence</h3>
+        <p class="body tight">The link between movement and sound sharpens attention, for the dancer and for the audience.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="exhibition" class="grey">
+  <p class="pg">08</p>
+  <div class="inner">
+    <h2 class="head rise">The exhibition</h2>
+    <div class="three">
+      <div class="col rise">
+        <h3 class="label">Films</h3>
+        <p class="body tight">The experiments we made with dancers, on screen. The exhibition is not live dance.</p>
+      </div>
+      <div class="col rise d1">
+        <h3 class="label">How we made them</h3>
+        <p class="body tight">A description of each experiment: the concept it explores and how we built it.</p>
+      </div>
+      <div class="col rise d2">
+        <h3 class="label">Ideas beyond the lab</h3>
+        <p class="body tight">Cause and effect versus simultaneous existence. Observation and witnessing. What it means to be connected.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="not-alone" class="dark">
+  <p class="pg">09</p>
+  <div class="inner">
+    <p class="label rise">For a general audience</p>
+    <h2 class="head gap rise">We are not alone</h2>
+    <p class="statement rise d1">We are connected to each other, and our very existence changes how the world reacts and interacts.</p>
+    <p class="body gap rise d2">We hold this as a metaphor and a question. We would like your guidance on where the science supports it and where it does not.</p>
+  </div>
+</section>
+
+<section id="audiences">
+  <p class="pg">10</p>
+  <div class="inner">
+    <h2 class="head rise">Two audiences</h2>
+    <div class="two">
+      <div class="col rise">
+        <h3 class="label">The general public</h3>
+        <p class="body tight">A felt, embodied way into a difficult idea, and into the sense that we are connected.</p>
+      </div>
+      <div class="col rise d1">
+        <h3 class="label">Scientists</h3>
+        <p class="body tight">A different vantage point on entanglement, one that might open up how it is understood and feed back into research.</p>
+      </div>
+    </div>
+    <p class="statement foot rise d2">We want the science to be right, and the art to be able to surprise it.</p>
+  </div>
+</section>
+
+<section id="oregon-state" class="grey">
+  <p class="pg">11</p>
+  <div class="inner">
+    <h2 class="head rise">Why Oregon State</h2>
+    <p class="statement rise d1">A theater and an exhibition space, side by side</p>
+    <div class="three">
+      <div class="col rise">
+        <h3 class="label">The exhibition premieres here</h3>
+        <p class="body tight">In the exhibition space next to the theater.</p>
+      </div>
+      <div class="col rise d1">
+        <h3 class="label">The company travels down</h3>
+        <p class="body tight">Open Space comes from Portland to perform <i>Entanglement</i> in the theater.</p>
+      </div>
+      <div class="col rise d2">
+        <h3 class="label">A return</h3>
+        <p class="body tight">Parlā’s director has performed here before, with Invertigo Dance Theatre in <i>Formulae &amp; Fairy Tales</i>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ask" class="dark">
+  <p class="pg">12</p>
+  <div class="inner">
+    <h2 class="head rise">The ask</h2>
+    <p class="statement rise d1">Be our consultant on the science</p>
+    <div class="three">
+      <div class="col rise">
+        <h3 class="label">01 · We make an experiment</h3>
+        <p class="body tight">We try to demonstrate or explore one element of entanglement with dancers.</p>
+      </div>
+      <div class="col rise d1">
+        <h3 class="label">02 · You look at it</h3>
+        <p class="body tight">You tell us whether we are really getting the science right.</p>
+      </div>
+      <div class="col rise d2">
+        <h3 class="label">03 · The work deepens</h3>
+        <p class="body tight">You point us toward anything you think would be interesting for us to understand.</p>
+      </div>
+    </div>
+    <p class="label foot rise d3">Shaped around your time and interest</p>
+  </div>
+</section>
+
+<section id="artists">
+  <p class="pg">13</p>
+  <div class="inner">
+    <h2 class="head rise">The artists of Parlā</h2>
+    <div class="wide fadein"><img src="/moves/img/entanglement/duo.jpg" alt="Two dancers in white move in front of dark stage curtains"></div>
+    <div class="two">
+      <div class="rise">
+        <h3 class="label">Corina Kinnear</h3>
+        <p class="body">movement / director</p>
+        <p class="body tight">Creates performance art, stage and immersive work that translates experiences and images into physicality and theatrical scores.</p>
+      </div>
+      <div class="rise d1">
+        <h3 class="label">Cardin Chung</h3>
+        <p class="body">movement / creative technologist</p>
+        <p class="body tight">Developed a wearable sound technology that converts movement into sound, for work in live interactive environments.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="talk" class="dark">
+  <svg class="wave" viewBox="0 0 700 520" role="img" aria-label="Two soft glows ride a single wave: as one rises the other falls">
+    <defs><radialGradient id="soft-talk" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#F4F4F1" stop-opacity="0.95"/><stop offset="18%" stop-color="#F4F4F1" stop-opacity="0.55"/><stop offset="45%" stop-color="#F4F4F1" stop-opacity="0.16"/><stop offset="100%" stop-color="#F4F4F1" stop-opacity="0"/></radialGradient></defs>
+    <path d="M50 260 Q125 100 200 260 T350 260 T500 260 T650 260" fill="none" stroke="#F4F4F1" stroke-width="1" stroke-opacity="0.3"><animate attributeName="d" values="M50 260 Q125 100 200 260 T350 260 T500 260 T650 260;M50 260 Q125 147 200 260 T350 260 T500 260 T650 260;M50 260 Q125 260 200 260 T350 260 T500 260 T650 260;M50 260 Q125 373 200 260 T350 260 T500 260 T650 260;M50 260 Q125 420 200 260 T350 260 T500 260 T650 260;M50 260 Q125 373 200 260 T350 260 T500 260 T650 260;M50 260 Q125 260 200 260 T350 260 T500 260 T650 260;M50 260 Q125 147 200 260 T350 260 T500 260 T650 260;M50 260 Q125 100 200 260 T350 260 T500 260 T650 260" begin="0s" dur="9s" repeatCount="indefinite"/></path>
+    <circle cx="125" cy="180" r="52" fill="url(#soft-talk)"><animate attributeName="cy" values="180;203.5;260;316.5;340;316.5;260;203.5;180" begin="0s" dur="9s" repeatCount="indefinite"/></circle>
+    <circle cx="575" cy="340" r="52" fill="url(#soft-talk)"><animate attributeName="cy" values="340;316.5;260;203.5;180;203.5;260;316.5;340" begin="0s" dur="9s" repeatCount="indefinite"/></circle>
+  </svg>
+  <p class="pg">14</p>
+  <div class="inner">
+    <h2 class="head rise">Next step</h2>
+    <p class="statement rise d1">Would you be open<br>to a conversation?</p>
+    <p class="body gap contact rise d2">Corina Kinnear · <a href="/moves/">Parlā</a></p>
+    <p class="body">Research residencies: Alabaster Pro Gallery, Los Angeles · Los Angeles Dance Project</p>
+    <p class="label foot">Thank you for your time</p>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+  var els=document.querySelectorAll('.rise,.fadein');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}});
+  },{threshold:0.15,rootMargin:'0px 0px -6% 0px'});
+  els.forEach(function(e){io.observe(e)});
+})();
+</script>
+</body>
+</html>
