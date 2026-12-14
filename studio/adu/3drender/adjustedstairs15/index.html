@@ -395,7 +395,7 @@ var SR=9/15, ST=10/12, Z0=BD+2.67, ZT=Z0-14*ST;   /* straight stair: 15 risers a
   box(T,8.087,F2+.03,F2+.14,T,3.67,M.tile,G.upper,true); shapeWall('x',3.52,.3,wavy(T,4.8,F2,F2+7.6,.42),null,M.int,G.upper);
   var fy=F2+.07;
   swing(T,ZT-3,Math.PI/2,0,3,fy);                                         /* entry door, hinged on the bath side */
-  swing(9.6,DKN,0,Math.PI/2,2,fy);                                         /* office door, 2 ft, opens into the office, hinged on the patio side */
+  swing(11.6,DKN-.4,Math.PI,1.5*Math.PI,2,fy);                             /* office door, 2 ft, opens into the bedroom, hinged on the plan-east side */
   swing(2.9,6.867,0,-Math.PI/2,2.33,fy);                                   /* bath door, 2 ft 4 in, opens into the bath, hinged on the toilet side */
   swing(2.5,DKN,0,Math.PI/2,3,fy); swing(8.5,DKN,Math.PI,Math.PI/2,3,fy);  /* glass doors onto the patio */
   box(.75,2.42,F2+.75,F2+1.6,4.64,6.04,M.white,G.upper); box(.69,.76,F2+3,F2+3.5,4.99,5.69,M.brass,G.upper,true);   /* wall-hung toilet, 21 in projection, centred: 18 in from its centreline to the shower wall and to the end wall */
