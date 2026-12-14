@@ -85,7 +85,7 @@ section[hidden]{display:none}
     <header>
       <p class="eyebrow">ADU, Venice</p>
       <h1>241 5th Ave</h1>
-      <p class="lede">Setback and rise: 15 risers at 7.2", the bottom step 4'-0" from the alley line, and the upstairs replanned as a bedroom, office and patio.</p>
+      <p class="lede">Setback and rise: 15 risers at 7.2", the bottom step 4'-0" from the alley line, and the upstairs replanned as a bedroom, closet and patio.</p>
     </header>
 
     <section aria-labelledby="l-view">
@@ -101,15 +101,13 @@ section[hidden]{display:none}
     </section>
 
     <section aria-labelledby="l-in">
-      <p class="label" id="l-in">Step inside</p>
+      <p class="label" id="l-in">Step inside, second floor</p>
       <div class="row" id="rooms">
-        <button class="tag" type="button" data-room="living" aria-pressed="false">Living</button>
-        <button class="tag" type="button" data-room="bed" aria-pressed="false">Bedroom</button>
-        <button class="tag" type="button" data-room="rec" aria-pressed="false">Bedroom, 2nd</button>
-        <button class="tag" type="button" data-room="office" aria-pressed="false">Office</button>
+        <button class="tag" type="button" data-room="entry" aria-pressed="false">Front door</button>
+        <button class="tag" type="button" data-room="rec" aria-pressed="false">Bedroom</button>
+        <button class="tag" type="button" data-room="office" aria-pressed="false">Closet</button>
         <button class="tag" type="button" data-room="deck" aria-pressed="false">Patio</button>
-        <button class="tag" type="button" data-room="bath1" aria-pressed="false">Bath, 1st</button>
-        <button class="tag" type="button" data-room="bath2" aria-pressed="false">Bath, 2nd</button>
+        <button class="tag" type="button" data-room="bath2" aria-pressed="false">Bath</button>
       </div>
     </section>
 
@@ -436,8 +434,8 @@ var labelBox=document.getElementById('labels'), labels=[];
 function addLabel(o){ var el=document.createElement('div'); el.className='site-label'+(o.cls?' '+o.cls:''); labelBox.appendChild(el); o.el=el; labels.push(o); return o; }
 function label(text,x,y,n,level,size,plain){ addLabel({kind:'room',text:text,x:x,y:y,n:n,level:level,size:size,cls:plain?'plain':''}); }
 label('Living and kitchen',9.5,2,14,1); label('Bedroom',15.2,3.6,4.3,1); label('Bath',4.3,2,3.6,1,[7.417,6]);
-label('Bedroom',12.5,F2+1.5,11.3,2); label('Office',13.2,F2+1.5,16,2,[7.69,5]); label('Bath',4.38,F2+3,4.4,2,[7.417,6.2]); label('Patio',4.67,F2+1,16.8,2,[8,5]);
-label('Closet',9.9,7.9,5,1); label('Coats and shoes',19.3,6.4,17.6,1); label('Closet',18.03,F2+7.9,16.5,2,[2,5]); label('Kitchenette',14.5,F2+3.4,12.4,2,[5,2]); label('Wardrobe',18.03,F2+7.9,12.4,2,[2,2]); label('Tool storage',-3.6,3.2,ZT+2.5,0);
+label('Bedroom',12.5,F2+1.5,11.3,2); label('Closet',13.2,F2+1.5,16,2,[7.69,5]); label('Bath',4.38,F2+3,4.4,2,[7.417,6.2]); label('Patio',4.67,F2+1,16.8,2,[8,5]);
+label('Closet',9.9,7.9,5,1); label('Coats and shoes',19.3,6.4,17.6,1); label('Kitchenette',14.5,F2+3.4,12.4,2,[5,2]); label('Wardrobe',18.03,F2+7.9,12.4,2,[2,2]); label('Tool storage',-3.6,3.2,ZT+2.5,0);
 label('Stair lands here',-1.5,F2+1.4,ZT-1.5,0); label('Existing duplex',6,15,-28,0);
 label('Alley',6,GR,BD+17,0,null,true); label('5th Ave',6,GR,-90,0,null,true); label('North',-24,GR,6,0,null,true);
 
@@ -467,8 +465,8 @@ dim([-1.5,g0,BD+6.67],[-1.5,g0,Z0],4,0);
 dim([-.6,F2+.1,0],[-.6,F2+.1,ZT-3],ZT-3,2,'Door from east corner ');
 dim([-.6,F2+.1,ZT],[-.6,F2+.1,DKN],DKN-ZT,2,'To deck ');
 dim([9.07,F2+.1,4.6],[13.03,F2+.1,4.6],3.96,2,'Foot of bed '); dim([16.4,F2+.1,T],[16.4,F2+.1,2.1],1.43,2,'Beside bed '); dim([14,F2+.1,8.433],[14,F2+.1,DKN-2.45],DKN-2.45-8.433,2,'Bed to counter '); dim([T,F2+.1,6.3],[8.087,F2+.1,6.3],7.417,2,'Bath ');
-dim([17.03,F2+7.6,16.5],[SJ-T,F2+7.6,16.5],2,2,'Closet ');
-dim([T,F2+.1,BD-T-.6],[DK,F2+.1,BD-T-.6],DK-T,2); dim([DK+T,F2+.1,BD-T-2.2],[17.03,F2+.1,BD-T-2.2],17.03-DK-T,2,'Office ');
+dim([17.03,F2+7.6,16.5],[SJ-T,F2+7.6,16.5],2,2,'Built-in ');
+dim([T,F2+.1,BD-T-.6],[DK,F2+.1,BD-T-.6],DK-T,2); dim([DK+T,F2+.1,BD-T-2.2],[17.03,F2+.1,BD-T-2.2],17.03-DK-T,2,'Closet ');
 
 /* ---------- state ---------- */
 var state={roof:true,upper:true,labels:false,dims:false,units:'ft',cut:CUTMAX,mode:'orbit',view:'outside',room:null,tape:false};
@@ -485,6 +483,7 @@ var VIEWS={
 var ROOMS={
   living:{p:[3.2,5.3,17.2],yaw:1.05},
   bed:{p:[14.2,5.5,1.9],yaw:2.72},
+  entry:{p:[1.9,F2+5.3,9.17],yaw:1.5708},   /* just inside the front door at the top of the stair, looking into the room */
   rec:{p:[18.4,F2+3.8,5.27],yaw:-1.5708},   /* sitting up on the bed, looking toward the bath wall */
   office:{p:[12,F2+5.3,16.5],yaw:1.5},
   deck:{p:[2,F2+5.3,15.3],yaw:2.2},
