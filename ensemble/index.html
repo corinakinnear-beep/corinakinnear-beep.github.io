@@ -478,13 +478,13 @@
     </div>
     <div id="editIntro" class="hidden">
       <h2>Edit event</h2>
-      <p class="sub">Add or remove proposed times, rename locations, or extend the dates. Everyone's existing answers are kept — anything that falls outside the new proposal is simply hidden.</p>
+      <p class="sub">Add or remove proposed times, rename locations, or change the first and last day. Everyone's existing answers are kept — anything that falls outside the new proposal is simply hidden.</p>
     </div>
 
     <div class="form">
       <div class="field wide"><label for="title">Event name</label><input type="text" id="title" placeholder="Team meeting, game night, group dinner…" maxlength="80"></div>
       <div class="field"><label for="start">First day</label><input type="date" id="start"></div>
-      <div class="field"><label for="ndays">Days shown</label><select id="ndays"></select></div>
+      <div class="field"><label for="end">Last day <span class="hint" id="dayCount"></span></label><input type="date" id="end"></div>
       <div class="field"><label for="from">From</label><select id="from"></select></div>
       <div class="field"><label for="to">To</label><select id="to"></select></div>
       <div class="field"><label for="step">Schedule by</label>
@@ -531,16 +531,6 @@
       <button class="btn ghost hidden" id="cancelEdit">Cancel</button>
       <span class="hint" id="createHint"></span>
     </div>
-
-      <section class="section hidden" id="addDaysSection" style="margin-top:32px">
-        <div class="shead"><h3>Add more days</h3></div>
-        <p class="cap">Extend the event further into the future. New days start with nothing proposed &mdash; paint them on the grid above once added. Existing answers are kept.</p>
-        <div class="qf-row" style="margin-top:12px">
-          <button class="btn ghost small" id="addDays">Add</button>
-          <input type="number" id="addDaysN" min="1" max="60" value="30" style="width:88px">
-          <span class="qf-label">more days (1&ndash;60)</span>
-        </div>
-      </section>
 
     <section class="section hidden" id="dangerZone" style="margin-top:32px;border-color:#E3C9C9">
       <div class="shead"><h3>Delete this event</h3></div>
@@ -1264,22 +1254,23 @@ const PIN_SUFFIX = '::ensemble-pin';
 
   /* ---------- create / edit form ---------- */
   $('#start').value = todayISO();
-  [3,5,7,10,14,21,30,45,60].forEach(n => $('#ndays').add(new Option(n + ' days', n)));
-  $('#ndays').value = 7;
   for (let h = 0; h <= 24; h++) { $('#from').add(new Option(fmtHour(h), h)); $('#to').add(new Option(fmtHour(h), h)); }
   $('#from').value = 9; $('#to').value = 21;
 
   let draft = null, proposed = [], pLoc = 0, locCount = 2;
-  // the day list offers round numbers; an event being edited keeps its exact length
-  function setDayCount(n) {
-    const sel = $('#ndays');
-    [...sel.options].filter(o => o.dataset.exact).forEach(o => o.remove());
-    if (n && ![...sel.options].some(o => +o.value === n)) {
-      const o = new Option(n + ' days', n); o.dataset.exact = '1';
-      sel.add(o, [...sel.options].find(x => +x.value > n) || null);
-    }
-    sel.value = n || 7;
-  }
+  /* First and last day. The length is remembered so that moving the first day past
+     the last one slides the whole event along instead of leaving it backwards. */
+  const MAXDAYS = 366;
+  let span = 7;
+  const addDaysTo = (iso, n) => { const x = new Date(iso + 'T00:00'); x.setDate(x.getDate() + n); return localISO(x); };
+  const daysFrom = (a, b) => Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 864e5) + 1;
+  const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v);
+  function setDates(start, n) { span = n; $('#start').value = start; $('#end').value = addDaysTo(start, n - 1); }
+  setDates(todayISO(), 7);
+  // proposed times as they were last painted, so trying out dates or hours never loses any
+  let kept = null;
+  const gridOK = c => !!c && c.d.length > 0 && (c.g >= 1440 || c.e > c.s);
+  const paintedNow = () => { if (gridOK(draft)) kept = null; };
   const locNames = () => {
     const out = [];
     for (let i = 0; i < locCount; i++) {
@@ -1302,9 +1293,13 @@ const PIN_SUFFIX = '::ensemble-pin';
   $('#addLoc').onclick = () => { if (locCount >= MAXLOC) return; const vals = [...Array(locCount)].map((_, i) => $('#locName'+i).value); locCount++; renderLocFields(vals); renderProposeTabs(); updateCreate(); };
 
   function draftConfig() {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test($('#start').value)) $('#start').value = todayISO();   // a cleared date box
-    const start = new Date($('#start').value + 'T00:00'), n = +$('#ndays').value, d = [];
-    for (let i = 0; i < n; i++) { const x = new Date(start); x.setDate(x.getDate()+i); d.push(localISO(x)); }
+    if (!isDate($('#start').value)) $('#start').value = todayISO();   // a cleared date box
+    const start = $('#start').value;
+    if (!isDate($('#end').value)) $('#end').value = addDaysTo(start, span - 1);
+    const n = daysFrom(start, $('#end').value), d = [];
+    if (n >= 1 && n <= Math.max(MAXDAYS, span)) { span = n; for (let i = 0; i < n; i++) d.push(addDaysTo(start, i)); }
+    $('#end').min = start;
+    $('#dayCount').textContent = d.length ? `(${n} day${n > 1 ? 's' : ''})` : '';
     return { d, s: +$('#from').value, e: +$('#to').value, g: +$('#step').value };
   }
   function renderProposeTabs() {
@@ -1322,6 +1317,7 @@ const PIN_SUFFIX = '::ensemble-pin';
   function rebuildGridOnly() {
     draft = draftConfig();
     $('#from').disabled = $('#to').disabled = draft.g >= 1440;
+    if (!draft.d.length) { $('#proposeGrid').innerHTML = `<p class="empty">${$('#end').value < $('#start').value ? 'The last day needs to be on or after the first day.' : 'An event can run for up to a year — choose an earlier last day.'}</p>`; updateCreate(); return; }
     if (draft.g < 1440 && draft.e <= draft.s) { $('#proposeGrid').innerHTML = '<p class="empty">"To" needs to be later than "From".</p>'; updateCreate(); return; }
     buildGrid($('#proposeGrid'), draft, null); setPaintMode(paintMode); paintSet($('#proposeGrid'), proposed[pLoc] ||= new Set()); updateCreate();
   }
@@ -1329,20 +1325,26 @@ const PIN_SUFFIX = '::ensemble-pin';
     const names = locNames(), counts = names.map((_, i) => (proposed[i] || new Set()).size);
     const short = names.filter((n, i) => counts[i] < 2);
     $('#createBtn').disabled = short.length > 0;
+    if (!gridOK(draft)) { $('#createBtn').disabled = true; $('#createHint').textContent = 'Fix the dates or hours above to continue.'; return; }
     const tally = names.map((n, i) => `${n}: ${counts[i]}`).join(' · ') + ' slots proposed';
     $('#createHint').textContent = short.length
       ? `${tally}. Every location needs at least 2 proposed slots before you can create the event — still to do: ${short.join(', ')}. Use the tabs above the grid to switch between locations.`
       : tally;
   }
-  ['#start','#ndays','#from','#to','#step'].forEach(s => $(s).addEventListener('change', () => {
-    const was = draft, now = draftConfig();
-    const ok = c => c && (c.g >= 1440 || c.e > c.s);
+  $('#start').addEventListener('change', () => {
+    if (!isDate($('#start').value) || !isDate($('#end').value)) return;
+    const n = daysFrom($('#start').value, $('#end').value);
+    if (n < 1 || n > Math.max(MAXDAYS, span)) $('#end').value = addDaysTo($('#start').value, span - 1);
+  });
+  ['#start','#end','#from','#to','#step'].forEach(s => $(s).addEventListener('change', () => {
+    if (!kept && gridOK(draft)) kept = { cfg: draft, sets: proposed };
+    const now = draftConfig();
     // keep what still fits on the new grid, at the same real dates and hours
-    proposed = proposed.map(set => ok(was) && ok(now) ? new Set(remapSlots(was, now, [...(set || [])])) : new Set());
+    proposed = proposed.map((_, i) => new Set(kept && gridOK(now) ? remapSlots(kept.cfg, now, [...(kept.sets[i] || [])]) : []));
     rebuildGridOnly();
   }));
   makePainter($('#proposeGrid'), () => proposed[pLoc] ||= new Set(), () => true);
-  $('#proposeGrid').addEventListener('painted', updateCreate);
+  $('#proposeGrid').addEventListener('painted', () => { paintedNow(); updateCreate(); });
   $('#proposeQfToggle').onclick = () => {
     const open = $('#proposeQuickfill').classList.toggle('hidden') === false;
     $('#proposeQfToggle').setAttribute('aria-expanded', String(open));
@@ -1351,6 +1353,7 @@ const PIN_SUFFIX = '::ensemble-pin';
     const set = proposed[pLoc] ||= new Set();
     if (all) $('#proposeGrid').querySelectorAll('td[data-i]:not(.na)').forEach(td => set.add(+td.dataset.i));
     else set.clear();
+    paintedNow();
     paintSet($('#proposeGrid'), set); updateCreate();
     const names = locNames(), where = names.length > 1 ? ` for ${names[pLoc]}` : '';
     toast(all ? `Every time selected${where}` : `All times cleared${where}`);
@@ -1362,7 +1365,7 @@ const PIN_SUFFIX = '::ensemble-pin';
     if (!names[to]) return;
     const had = (proposed[to] || new Set()).size;
     if (had && !confirm(`Replace ${names[to]}'s ${had} proposed time${had > 1 ? 's' : ''} with ${names[pLoc]}'s?`)) return;
-    proposed[to] = new Set(proposed[pLoc]); updateCreate();
+    proposed[to] = new Set(proposed[pLoc]); paintedNow(); updateCreate();
     toast(`Copied ${names[pLoc]}'s times to ${names[to]} — open its tab to adjust`);
   };
 
@@ -1370,8 +1373,8 @@ const PIN_SUFFIX = '::ensemble-pin';
     applyTips();
     editing = false;
     $('#createIntro').classList.remove('hidden'); $('#editIntro').classList.add('hidden');
-    $('#createBtn').textContent = 'Create event'; $('#cancelEdit').classList.add('hidden'); $('#dangerZone').classList.add('hidden'); $('#addDaysSection').classList.add('hidden');
-    if ([...$('#ndays').options].some(o => o.dataset.exact)) setDayCount(0);
+    $('#createBtn').textContent = 'Create event'; $('#cancelEdit').classList.add('hidden'); $('#dangerZone').classList.add('hidden');
+    setDates(todayISO(), 7); kept = null;
     locCount = 2; renderLocFields(null); proposed = [new Set(), new Set()]; pLoc = 0;
     renderProposeTabs(); rebuildGridOnly();
   }
@@ -1382,10 +1385,9 @@ const PIN_SUFFIX = '::ensemble-pin';
     const c = plan.config;
     editBase = JSON.parse(JSON.stringify(c));
     $('#createIntro').classList.add('hidden'); $('#editIntro').classList.remove('hidden');
-    $('#createBtn').textContent = 'Save changes'; $('#cancelEdit').classList.remove('hidden'); $('#dangerZone').classList.toggle('hidden', !isPrimary); $('#addDaysSection').classList.remove('hidden');
+    $('#createBtn').textContent = 'Save changes'; $('#cancelEdit').classList.remove('hidden'); $('#dangerZone').classList.toggle('hidden', !isPrimary);
     $('#title').value = plan.title;
-    $('#start').value = c.d[0]; $('#step').value = c.g; $('#from').value = c.s; $('#to').value = c.e;
-    setDayCount(c.d.length);
+    setDates(c.d[0], c.d.length); kept = null; $('#step').value = c.g; $('#from').value = c.s; $('#to').value = c.e;
     locCount = Math.max(2, c.locations.length); renderLocFields(c.locations.map(l => l.name));
     proposed = c.locations.map(l => new Set(l.proposed)); pLoc = 0;
     renderProposeTabs(); rebuildDraftKeepingSlots(c);
@@ -1417,7 +1419,7 @@ const PIN_SUFFIX = '::ensemble-pin';
     if (editing && editBase) {
       const axisMoved = editBase.s !== config.s || editBase.e !== config.e
         || editBase.g !== config.g || editBase.d[0] !== config.d[0];
-      if (!axisMoved && config.d.length < editBase.d.length && !confirm(`This shortens the event from ${editBase.d.length} days to ${config.d.length}. Times on the removed days will no longer show. Continue?`)) { $('#createBtn').disabled = false; return; }
+      if (!axisMoved && config.d.length < editBase.d.length && !confirm(`The event will now end ${fmtDate(config.d.at(-1))} instead of ${fmtDate(editBase.d.at(-1))}. Times after that will no longer show. Continue?`)) { $('#createBtn').disabled = false; return; }
       const answered = responses.filter(r => Object.values(r.availability || {}).some(a => a.length)).length;
       if (axisMoved) {
         // keep the parts we're allowed to rewrite pointing at the same real times
@@ -1897,20 +1899,6 @@ const PIN_SUFFIX = '::ensemble-pin';
     } catch { prompt('Copy this link:', location.href); }
   };
   $('#editBtn').onclick = () => startEdit();
-  $('#addDays').onclick = async () => {
-    const add = Math.max(1, Math.min(60, Math.round(+$('#addDaysN').value || 0)));
-    if (!add) return toast('Enter a number between 1 and 60');
-    const c = plan.config, last = new Date(c.d.at(-1) + 'T00:00');
-    const extra = [];
-    for (let i = 1; i <= add; i++) { const x = new Date(last); x.setDate(x.getDate() + i); extra.push(localISO(x)); }
-    if (!confirm(`Add ${add} more days, running through ${fmtDate(extra.at(-1))}? Existing answers are kept exactly as they are.`)) return;
-    const config = { ...c, d: [...c.d, ...extra] };
-    const { error } = await sb.from('events').update({ config }).eq('id', eventId);
-    if (error) return toast(error.message);
-    plan.config = config;
-    toast(`${add} days added — propose times on them above`);
-    startEdit();
-  };
   $('#closeBtn').onclick = async () => { const { error } = await sb.from('events').update({ closed: !plan.closed }).eq('id', eventId); if (error) return toast(error.message); plan.closed = !plan.closed; renderMeta(); toast(plan.closed ? 'Event closed' : 'Event reopened'); };
   const paneLog = [];
   const logPane = (what, extra) => {
