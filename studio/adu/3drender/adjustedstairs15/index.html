@@ -365,14 +365,15 @@ var SR=9/15, ST=10/12, Z0=BD+2.67, ZT=Z0-14*ST;   /* straight stair: 15 risers a
   box(17.53,SJ-T,F2,F2+1.92,8.433,9.93,M.built,G.upper); box(17.5,SJ-T,F2+1.92,F2+2,8.4,9.96,M.top,G.upper);       /* bedside table, south: 18 x 18 in, just past the wall step */
   box(13.03,19.7,F2,F2+1.6,2.1,8.433,M.soft,G.upper); box(19.7,BW-T,F2,F2+3.4,2.1,8.433,M.soft,G.upper);            /* king bed, 76 x 80 in, headboard on the plan-east wall, centred on the TV */
   box(16.53,SJ-T,F2,F2+7.5,DKN,BD-T,M.cab,G.upper);                                                                 /* closet on the east wall of the closet room (the old office): 2 ft 6 in deep */
-  (function(){ var sh=function(y0,y1,z0,z1){ box(7.07,7.653,F2+y0,F2+y1,z0,z1,M.built,G.upper); };   /* built-in shelving around the TV and fireplace, 7 in deep, on the bath's east wall */
-    sh(0,7.4,T,.75); sh(0,7.4,3.2,3.28); sh(0,7.4,7.19,7.267);            /* uprights: north end, beside the TV, south end */
-    sh(7.32,7.4,T,7.267); sh(0,.85,.75,3.2); sh(0,.85,3.28,7.19);         /* top, and a closed base */
-    sh(2.75,2.83,3.28,7.19); sh(5.8,5.88,3.28,7.19);                      /* shelf between fireplace and TV, shelf above the TV */
-    [2.2,3.5,4.8,6.1].forEach(function(y){ sh(y,y+.08,.75,3.2); });       /* open shelves in the north bay */
+  (function(){ var sh=function(y0,y1,z0,z1){ box(7.07,9.57,F2+y0,F2+y1,z0,z1,M.built,G.upper); };   /* built-in shelving on the bedroom's west wall: 2 ft 6 in deep, the whole wall from the north wall to the end of the screen wall */
+    sh(0,7.4,T,.75); sh(0,7.4,3.2,3.28); sh(0,7.4,7.19,7.267); sh(0,7.4,9.69,9.767);   /* uprights */
+    sh(7.32,7.4,T,9.767); sh(0,.85,.75,3.2); sh(0,.85,3.28,7.19); sh(0,.85,7.267,9.69); /* top, and a closed base */
+    sh(2.75,2.83,3.28,7.19); sh(5.8,5.88,3.28,7.19);                                  /* shelf between fireplace and TV, shelf above the TV */
+    [2.2,3.5,4.8,6.1].forEach(function(y){ sh(y,y+.08,.75,3.2); sh(y,y+.08,7.267,9.69); });   /* open shelves in the north and south bays */
+    box(7.07,8.99,F2+.85,F2+7.32,3.28,7.19,M.built,G.upper);                          /* closed back behind the TV bay, so the TV sits 7 in behind the front */
   })();
-  box(7.07,7.153,F2+3.4,F2+5.44,3.45,7.08,M.dark,G.upper);                    /* TV on the bath's east wall, centred across from the bed */
-  box(7.07,7.203,F2+1,F2+2.4,3.52,7.02,M.dark,G.upper); box(7.203,7.223,F2+1.15,F2+2.25,3.67,6.87,M.glow,G.upper,true);   /* electric fireplace below it, surface mounted */
+  box(8.99,9.073,F2+3.4,F2+5.44,3.45,7.08,M.dark,G.upper);                    /* TV in the middle bay, centred across from the bed */
+  box(8.99,9.123,F2+1,F2+2.4,3.52,7.02,M.dark,G.upper); box(9.123,9.143,F2+1.15,F2+2.25,3.67,6.87,M.glow,G.upper,true);   /* electric fireplace below it */
   box(12,17.03,F2,F2+2.88,DKN-2.4,DKN-.4,M.built,G.upper); box(11.95,17.03,F2+2.88,F2+3,DKN-2.45,DKN-.4,M.top,G.upper);   /* kitchenette: 5 ft counter on the bedroom's south wall */
   box(12.4,13.65,F2+2.95,F2+3.02,DKN-1.9,DKN-.75,M.dark,G.upper); box(12.98,13.06,F2+3,F2+3.6,DKN-.7,DKN-.62,M.brass,G.upper);   /* one small bar sink */
   box(14.1,15.9,F2+.2,F2+2.8,DKN-2.43,DKN-2.4,M.white,G.upper);               /* under-counter fridge front */
@@ -465,7 +466,7 @@ dim([-3.7,F2,ZT],[-3.7,F2,ZT-3],3,0,'Landing ');
 dim([-1.5,g0,BD+6.67],[-1.5,g0,Z0],4,0);
 dim([-.6,F2+.1,0],[-.6,F2+.1,ZT-3],ZT-3,2,'Door from east corner ');
 dim([-.6,F2+.1,ZT],[-.6,F2+.1,DKN],DKN-ZT,2,'To deck ');
-dim([7.653,F2+.1,4.6],[13.03,F2+.1,4.6],5.377,2,'Foot of bed '); dim([16.4,F2+.1,T],[16.4,F2+.1,2.1],1.43,2,'Beside bed '); dim([16.53,F2+7.6,16.5],[SJ-T,F2+7.6,16.5],2.5,2,'Built-in '); dim([14,F2+.1,8.433],[14,F2+.1,DKN-2.45],DKN-2.45-8.433,2,'Bed to counter '); dim([T,F2+.1,6.3],[6.67,F2+.1,6.3],6,2,'Bath ');
+dim([9.57,F2+.1,4.6],[13.03,F2+.1,4.6],3.46,2,'Foot of bed '); dim([7.07,F2+7.6,8.5],[9.57,F2+7.6,8.5],2.5,2,'Shelving '); dim([16.4,F2+.1,T],[16.4,F2+.1,2.1],1.43,2,'Beside bed '); dim([16.53,F2+7.6,16.5],[SJ-T,F2+7.6,16.5],2.5,2,'Built-in '); dim([14,F2+.1,8.433],[14,F2+.1,DKN-2.45],DKN-2.45-8.433,2,'Bed to counter '); dim([T,F2+.1,6.3],[6.67,F2+.1,6.3],6,2,'Bath ');
 dim([T,F2+.1,BD-T-.6],[DK,F2+.1,BD-T-.6],DK-T,2); dim([DK+T,F2+.1,BD-T-2.2],[16.53,F2+.1,BD-T-2.2],16.53-DK-T,2,'Closet ');
 
 /* ---------- state ---------- */
