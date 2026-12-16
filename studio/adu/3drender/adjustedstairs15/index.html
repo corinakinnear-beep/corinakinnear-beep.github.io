@@ -359,8 +359,8 @@ var SR=9/15, ST=10/12, Z0=BD+2.67, ZT=Z0-14*ST;   /* straight stair: 15 risers a
   box(.3,BW-.3,CEIL1,F2,.3,BD-.3,M.floor2,G.upper);                      /* floor structure */
   box(T,DK,F2,F2+.05,DKN,BD-T,M.deck,G.upper,true);
   /* duplex-side (plan north) wall: the ribbon window from the original model */
-  extWall('x',0,[[0,F2],[BW,F2],[BW,RF],[0,RF]],[[10.035,17.035,13.5,16]],G.upper,true);
-  fill('x',0,T,10.035,17.035,13.5,16,'awn',1,G.upper,-1);                     /* centred on the bedroom, bath wall to east wall */
+  extWall('x',0,[[0,F2],[BW,F2],[BW,RF],[0,RF]],[[9.5,16.5,13.5,16]],G.upper,true);
+  fill('x',0,T,9.5,16.5,13.5,16,'awn',1,G.upper,-1);                         /* its east edge is 3 ft 6 in from the inside of the east wall */
   box(13.03,19.7,F2,F2+1.6,2.1,8.433,M.soft,G.upper); box(19.7,BW-T,F2,F2+3.4,2.1,8.433,M.soft,G.upper);   /* king bed, 76 x 80 in, headboard on the plan-east wall */
   (function(){ var sh=function(y0,y1,z0,z1){ box(7.07,7.653,F2+y0,F2+y1,z0,z1,M.built,G.upper); };   /* built-in shelving around the TV and fireplace, 7 in deep, on the bath's east wall */
     sh(0,7.4,T,.75); sh(0,7.4,3.2,3.28); sh(0,7.4,7.19,7.267);            /* uprights: north end, beside the TV, south end */
