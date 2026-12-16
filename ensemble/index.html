@@ -349,6 +349,25 @@
     .savebar .btn, .paintbar button{font-size:var(--fs-body)}
     .savebar .btn, .paintbar button{padding:8px 18px}
   }
+  /* One numbered card per space, so nobody misses the second one */
+  .spaces{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .spacecard{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink);line-height:1.4}
+  .spacecard[aria-pressed=true]{border-color:var(--h4);box-shadow:inset 0 0 0 1px var(--h4);background:#EEF1FD}
+  .spacecard span{display:block}
+  .spacecard .k,.spacecard .ad{font-size:var(--fs-cap);font-weight:400;color:var(--ink-2)}
+  .spacecard .nm{font-size:var(--fs-lead);font-weight:600}
+  .spacecard .dt{font-weight:400}
+  .spacecard .st,.stpill{display:inline-block;font-size:var(--fs-cap);font-weight:500;border-radius:999px;padding:2px 10px;margin-top:8px;background:#ECEBE5;color:#44464F}
+  .st.todo,.stpill.todo{background:#FFF0C2;color:#633806} .st.ok,.stpill.ok{background:#DDF3E3;color:#14532D}
+  .stpill{margin:6px 6px 0 0;white-space:normal}
+  .savebar .ask{display:none;width:100%}
+  .savebar.asking .ask{display:block}
+  .savebar.asking .state,.savebar.asking #saveAllBtn{display:none}
+  .savebar.asking{background:#FFF7DF} .savebar.asking.alldone{background:#DDF3E3}
+  .savebar .ask b{display:block;font-size:var(--fs-lead);font-weight:600;line-height:1.35}
+  .savebar .ask p{margin:2px 0 0}
+  .savebar .ask .btnrow{margin:12px 0 4px;gap:8px}
+  body.asking{padding-bottom:calc(var(--barh, 92px) + 16px)}
   /* Additional tools: two drop-downs */
   .toolgroup{margin:0 0 22px}
   .toolgroup .toolcap{margin:8px 0 0}
@@ -587,7 +606,7 @@
         <div class="shead"><h3>Mark the times you can make, then save</h3></div>
         <div class="tipsbody">
         <ol class="steps">
-          <li><span class="ico">📍</span><div><strong>Pick a location first</strong><span>Answer each place separately.</span></div></li>
+          <li><span class="ico">📍</span><div><strong>Answer every space</strong><span>Each one has its own calendar. Tap a space to switch.</span></div></li>
           <li><span class="ico">🖐️</span><div><strong>Drag across the times you can make</strong><span>Click again to remove. Hatched slots weren't offered.</span></div></li>
           <li><span class="ico">📅</span><div><strong>Tap a date to take the whole day</strong><span>Tap it again to clear it.</span></div></li>
           <li><span class="ico">📱</span><div><strong>On a phone, use the bar at the bottom</strong><span><kbd>Scroll</kbd> taps one slot; <kbd>Paint</kbd> drags across many.</span></div></li>
@@ -605,7 +624,12 @@
 
       <div id="youTimesHome"></div>
       <section class="section" id="youTimesSection">
-        <div class="shead"><h3>Your times</h3></div>
+        <div id="youLocSection" class="hidden" style="margin-bottom:22px">
+          <p id="spacesIntro" style="margin:0 0 12px"></p>
+          <div class="spaces" id="spaceCards"></div>
+        </div>
+        <div class="shead"><h3 id="youTimesTitle">Your times</h3></div>
+        <p class="cap hidden" id="youDaysCap" style="margin:0 0 14px"></p>
         <div style="margin-bottom:16px">
           <button class="btn ghost small" id="youQfToggle" aria-expanded="false" aria-controls="youQuickfill">Quick fill options <span aria-hidden="true">&#9662;</span></button>
           <div class="qfpanel hidden" id="youQuickfill">
@@ -620,10 +644,6 @@
               <button class="btn ghost small" id="copyMine">Copy</button>
             </div>
           </div>
-        </div>
-        <div class="locpick" id="youLocSection" style="margin-bottom:18px">
-          <p class="qf-title" style="margin-bottom:10px">Choose location</p>
-          <div class="tabs loc" id="locTabs" role="tablist"></div>
         </div>
         <p class="legend" style="margin:0 0 14px"><i style="background:var(--you)"></i> = you can make it here. Hatched slots weren&rsquo;t proposed.</p>
         <div class="gridwrap" id="youGrid"></div>
@@ -677,6 +697,11 @@
         </div>
       </section>
 
+
+      <section class="section hidden" id="spaceStatus">
+        <div class="shead"><h3>Who&rsquo;s answered each space</h3></div>
+        <ul class="stacklist" id="spaceStatusList"></ul>
+      </section>
 
       <section class="section">
         <div class="shead"><h3>Notes from the group</h3></div>
@@ -884,6 +909,7 @@
 <div class="savebar" id="savebar"><div class="inner">
   <span class="state" id="saveState">All changes saved</span>
   <button class="btn" id="saveAllBtn">Save changes</button>
+  <div class="ask" id="askBar" role="status" aria-live="polite"></div>
 </div></div>
 <div class="paintbar" id="paintbar">
   <button id="modeScroll" aria-pressed="true">Scroll</button>
@@ -944,15 +970,23 @@ const PIN_SUFFIX = '::ensemble-pin';
     const dname = `${DOW[new Date(cfg.d[day]+'T00:00').getDay()]} ${fmtDate(cfg.d[day])}`;
     return cfg.g >= 1440 ? dname : `${dname}, ${fmtHour(cfg.s + k*cfg.g/60)}`;
   };
+  // Once times are proposed, a space's calendar shows only the days offered there
+  // (all of them if nothing upcoming is offered, so the chart is never empty).
+  const offeredDays = (cfg, proposed) => {
+    const n = spd(cfg), days = new Set([...proposed].map(i => Math.floor(i / n)));
+    return cfg.d.map((iso, day) => day).filter(day => days.has(day) && dayShown(cfg, cfg.d[day]));
+  };
   function buildGrid(container, cfg, proposed) {
+    const offered = proposed ? new Set(offeredDays(cfg, proposed)) : null;
+    const showDay = (iso, day) => dayShown(cfg, iso) && (!offered || !offered.size || offered.has(day));
     const n = spd(cfg), cls = cfg.g >= 1440 ? 'dayslot' : cfg.g === 15 ? 'q15' : '';
     let html = '<table class="grid"><thead><tr><th class="corner"><span class="zoomctl"><button type="button" data-z="-1" aria-label="Zoom chart out" title="Zoom out">&minus;</button><button type="button" data-z="1" aria-label="Zoom chart in" title="Zoom in">+</button></span></th>';
-    cfg.d.forEach((iso, day) => { if (!dayShown(cfg, iso)) return; const d = new Date(iso+'T00:00'); html += `<th class="day" data-day="${day}">${DOW[d.getDay()]}<b>${fmtDate(iso)}</b></th>`; });
+    cfg.d.forEach((iso, day) => { if (!showDay(iso, day)) return; const d = new Date(iso+'T00:00'); html += `<th class="day" data-day="${day}">${DOW[d.getDay()]}<b>${fmtDate(iso)}</b></th>`; });
     html += '</tr></thead><tbody>';
     for (let k = 0; k < n; k++) {
       const h = cfg.s + k*cfg.g/60;
       html += `<tr><th class="time">${cfg.g >= 1440 ? 'All day' : (h % 1 === 0 ? fmtHour(h) : '')}</th>`;
-      cfg.d.forEach((iso, day) => { if (!dayShown(cfg, iso)) return; const idx = day*n + k; const na = proposed && !proposed.has(idx); html += `<td class="${cls}${na ? ' na' : ''}" data-i="${idx}" data-day="${day}"></td>`; });
+      cfg.d.forEach((iso, day) => { if (!showDay(iso, day)) return; const idx = day*n + k; const na = proposed && !proposed.has(idx); html += `<td class="${cls}${na ? ' na' : ''}" data-i="${idx}" data-day="${day}"></td>`; });
       html += '</tr>';
     }
     if (cfg.g < 1440) html += `<tr><th class="time">${fmtHour(cfg.e)}</th></tr>`;
@@ -1092,6 +1126,7 @@ const PIN_SUFFIX = '::ensemble-pin';
   let eventId = null, plan = null, responses = [], channel = null;
   let everyone = [], iAmRemoved = false;     // everyone = all answers incl. removed; responses = the ones that count
   let showAccount = false, justCreated = false, curTab = 'group', loc = 0, mine = {}, myAnchors = null, myNote = '', myNoteAt = null, dirty = false, editing = false, creating = false, isOwner = false;
+  let cant = new Set(), askLoc = null, allDone = false;   // spaces where none of the offered times work; reminder state
   let selected = null; // Set of user_ids being viewed, null = everyone
   const stopPolling = () => { clearInterval(pollTimer); pollTimer = null; };
   let inviteToken = null, pendingDelegate = null, myInvites = [], hostInvites = [], delegate = null;
@@ -1102,7 +1137,7 @@ const PIN_SUFFIX = '::ensemble-pin';
     route();
     if (eventId || creating || editing) showAccount = false;
     const show = id => ['#signin','#dash','#home','#plan'].forEach(s => $(s).classList.toggle('hidden', s !== id));
-    if (!eventId || !user) { $('#savebar').classList.remove('on'); document.body.classList.remove('hasbar'); stopPolling(); }
+    if (!eventId || !user) { $('#savebar').classList.remove('on'); document.body.classList.remove('hasbar', 'asking'); stopPolling(); }
     if (!user) { $('#signinTitle').textContent = cohostToken ? 'Sign in to join as a co-host' : inviteToken ? 'Sign in to add availability for the host' : eventId ? 'Sign in to mark your availability' : 'Sign in to create an event'; show('#signin'); $('#paintbar').classList.remove('avail'); return; }
     if (editing) { show('#home'); $('#paintbar').classList.add('avail'); return; }
     if (creating) { show('#home'); $('#paintbar').classList.add('avail'); startCreate(); return; }
@@ -1505,6 +1540,7 @@ const PIN_SUFFIX = '::ensemble-pin';
     });
     // The coordinator's proposed times are the location's availability, not their own.
     // They add personal times, if any, through "Add availability manually".
+    cant = new Set(Array.isArray(own?.cant_locs) ? own.cant_locs : []); askLoc = null; allDone = false;
     myNote = own?.note || ''; myNoteAt = own?.note_at || null; $('#noteBox').value = myNote;
     selected = null;
     $('#pTitle').textContent = plan.title;
@@ -1620,12 +1656,13 @@ const PIN_SUFFIX = '::ensemble-pin';
   const allRows = () => [...liveResponses(), ...manualRows()];
   function renderLocTabs() {
     const html = locs().map((l, i) => `<button role="tab" data-i="${i}" aria-selected="${i === loc}">${esc(l.name)}</button>`).join('');
-    ['#locTabs','#locTabsG','#locTabsM'].forEach(sel => {
+    ['#locTabsG','#locTabsM'].forEach(sel => {
       const el = $(sel); if (!el) return;
       el.innerHTML = html;
       el.closest('.locpick')?.classList.toggle('hidden', locs().length < 2 || (sel === '#locTabsM' && !!delegate));
-      el.querySelectorAll('button').forEach(b => b.onclick = () => { loc = +b.dataset.i; renderLocTabs(); renderGrids(); if (!$('#manualPane').classList.contains('hidden')) renderManualGrid(); });
+      el.querySelectorAll('button').forEach(b => b.onclick = () => { loc = +b.dataset.i; askLoc = null; renderLocTabs(); renderGrids(); renderSaveBar(); if (!$('#manualPane').classList.contains('hidden')) renderManualGrid(); });
     });
+    renderSpaces();
     const multi = locs().length > 1;
     $('#copyMineBlock').classList.toggle('hidden', !multi);
     if (multi) {
@@ -1634,6 +1671,54 @@ const PIN_SUFFIX = '::ensemble-pin';
     }
     $('#youQfFor').textContent = multi ? `For ${locs()[loc]?.name || ''}:` : '';
     $('#youQfFor').classList.toggle('hidden', !multi);
+  }
+  /* ---------- spaces: numbered cards, and who has answered which ---------- */
+  const splitPlace = name => { const m = (name || '').match(/^(.+?)\s*\(([^()]*)\)\s*$/); return m ? { n: m[1], ad: m[2].trim() } : { n: (name || '').trim(), ad: '' }; };
+  const placeName = i => splitPlace(locs()[i]?.name).n;
+  function offeredText(i) {
+    const c = plan.config, days = offeredDays(c, new Set(locs()[i].proposed || []));
+    if (!days.length) return '';
+    if (days.length === 1) return fmtDate(c.d[days[0]]);
+    if (days.length > 6 || days.at(-1) - days[0] === days.length - 1) return `${fmtDate(c.d[days[0]])} – ${fmtDate(c.d[days.at(-1)])}`;
+    let month = '';
+    return days.map(d => { const t = fmtDate(c.d[d]), m = /^\d/.test(t) ? t : t.split(' ')[0], out = m === month ? t.split(' ').slice(1).join(' ') : t; month = m; return out; }).join(', ');
+  }
+  // 'ok' marked · 'no' none work · 'todo' not answered · 'off' nothing (left) to answer there
+  function spaceState(i, marks, cantSet) {
+    const offered = new Set(locs()[i].proposed || []), n = spd(plan.config);
+    const days = new Set([...(marks || [])].filter(x => offered.has(x)).map(x => Math.floor(x / n))).size;
+    if (days) return { k: 'ok', days };
+    if (cantSet.has(i)) return { k: 'no' };
+    return { k: offeredDays(plan.config, offered).length ? 'todo' : 'off' };
+  }
+  const myState = i => spaceState(i, mine[i], cant);
+  const firstTodo = () => locs().findIndex((_, i) => myState(i).k === 'todo');
+  const spacesCount = () => { const ks = locs().map((_, i) => myState(i).k).filter(k => k !== 'off'); return { done: ks.filter(k => k !== 'todo').length, of: ks.length }; };
+  const dayWord = d => `${d} ${d === 1 ? 'day' : 'days'} marked`;
+  function renderSpaces() {
+    const multi = locs().length > 1;
+    $('#youLocSection').classList.toggle('hidden', !multi);
+    $('#youDaysCap').classList.toggle('hidden', !multi);
+    $('#youTimesTitle').textContent = multi ? `Your times at ${placeName(loc)}` : 'Your times';
+    if (!multi) return;
+    const texts = locs().map((_, i) => offeredText(i)), differ = new Set(texts).size > 1;
+    $('#spacesIntro').textContent = `There are ${locs().length} spaces${differ ? ', each with its own dates' : ''}. Answer ${locs().length === 2 ? 'both' : 'each one'}.`;
+    $('#youDaysCap').textContent = `Only the days offered at ${placeName(loc)} are shown. Swipe sideways if there are more.`;
+    $('#spaceCards').innerHTML = locs().map((l, i) => {
+      const p = splitPlace(l.name), st = myState(i);
+      const label = st.k === 'ok' ? '✓ ' + dayWord(st.days) : st.k === 'no' ? 'None work for you' : st.k === 'off' ? 'No upcoming times' : 'Not answered yet';
+      return `<button type="button" class="spacecard" data-i="${i}" aria-pressed="${i === loc}"><span class="k">Space ${i + 1} of ${locs().length}</span><span class="nm">${esc(p.n)}</span>${p.ad ? `<span class="ad">${esc(p.ad)}</span>` : ''}${texts[i] ? `<span class="dt">${esc(texts[i])}</span>` : ''}<span class="st ${st.k}">${label}</span></button>`;
+    }).join('');
+    $('#spaceCards').querySelectorAll('button').forEach(b => b.onclick = () => { loc = +b.dataset.i; askLoc = null; renderLocTabs(); renderGrids(); renderSaveBar(); });
+  }
+  function renderSpaceStatus() {
+    const show = !!plan && hostUi() && locs().length > 1 && responses.length > 0;
+    $('#spaceStatus').classList.toggle('hidden', !show);
+    if (!show) return;
+    const rows = responses.map(r => ({ r, st: locs().map((_, i) => spaceState(i, r.availability?.[i], new Set(Array.isArray(r.cant_locs) ? r.cant_locs : []))) }));
+    const todo = x => x.st.some(s => s.k === 'todo');
+    rows.sort((a, b) => todo(b) - todo(a) || (a.r.name || '').localeCompare(b.r.name || ''));
+    $('#spaceStatusList').innerHTML = rows.map(({ r, st }) => `<li><span class="n">${esc(r.name || 'Someone')}<span style="display:block">${st.map((s, i) => s.k === 'off' ? '' : `<span class="stpill ${s.k}">${esc(placeName(i))}: ${s.k === 'ok' ? dayWord(s.days) : s.k === 'no' ? 'none work' : 'not answered yet'}</span>`).join('')}</span></span></li>`).join('');
   }
   function renderMeta() {
     const c = plan.config, when = c.g >= 1440 ? 'all day' : `${fmtHour(c.s)} – ${fmtHour(c.e)}`;
@@ -1694,15 +1779,57 @@ const PIN_SUFFIX = '::ensemble-pin';
   $('#noteEditBtn').onclick = () => renderNote(true);
   $('#noteBox').addEventListener('input', markDirty);
 
-  function markDirty() { dirty = true; renderSaveBar(); }
+  function markDirty() {
+    dirty = true; askLoc = null; allDone = false;
+    [...cant].forEach(i => { if (mine[i]?.size) cant.delete(i); });   // marking a time means something does work
+    renderSpaces(); renderSaveBar();
+  }
+  function renderAsk(show) {
+    if (askLoc !== null && (!locs()[askLoc] || myState(askLoc).k !== 'todo')) askLoc = null;
+    const asking = show && askLoc !== null, done = show && !asking && allDone;
+    $('#savebar').classList.toggle('asking', asking || done); $('#savebar').classList.toggle('alldone', done);
+    document.body.classList.toggle('asking', asking || done);
+    if (done) {
+      const c = locs().length;
+      $('#askBar').innerHTML = `<b>All done, ${c === 2 ? 'both' : `all ${c}`} spaces are in</b><p class="cap">You can come back and change your times whenever you need to.</p>`;
+    } else if (asking) {
+      const nm = esc(placeName(askLoc)), saved = locs().map((_, i) => i).filter(i => myState(i).k === 'ok').map(i => esc(placeName(i)));
+      $('#askBar').innerHTML = `<b>You haven’t answered ${nm} yet</b><p>${saved.length ? `Your ${saved.join(' and ')} times are saved. ` : ''}${nm} is offered ${esc(offeredText(askLoc))}.</p><div class="btnrow"><button class="btn" id="askGo">Mark ${nm} times</button><button class="btn ghost" id="askNone">None work for me</button></div>`;
+      $('#askGo').onclick = () => {
+        loc = askLoc; askLoc = null; renderLocTabs(); renderGrids(); renderSaveBar();
+        $(curTab === 'group' ? '#locTabsG' : '#youTimesTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      $('#askNone').onclick = async () => {
+        if (locked()) return toast(lockedMsg());
+        const i = askLoc; cant.add(i); $('#askNone').disabled = $('#askGo').disabled = true;
+        if (await saveMine()) { cant.delete(i); toast('Couldn’t save that — check your connection and try again'); renderSaveBar(); return; }
+        afterSave();
+      };
+    } else $('#askBar').innerHTML = '';
+  }
+  // once a save lands: show it straight away, then point to any space still blank
+  function afterSave() {
+    const meRow = everyone.find(r => r.user_id === user.id);
+    const row = { note: myNote, note_at: myNoteAt, availability: mineArrays(), cant_locs: [...cant], updated_at: new Date().toISOString() };
+    if (meRow) Object.assign(meRow, row);
+    else { const r = { event_id: eventId, user_id: user.id, name: profileName || 'Someone', ...row }; everyone.push(r); responses.push(r); }
+    const multi = locs().length > 1, next = multi ? firstTodo() : -1;
+    askLoc = next >= 0 ? next : null; allDone = multi && next < 0;
+    renderSpaces(); renderSaveBar(); paintHeat();
+    if (!multi) toast('Saved — your availability and note are in');
+  }
   function renderSaveBar() {
     const show = !!plan && !locked() && (curTab === 'you' || guestEditingInGroup());
     $('#savebar').classList.toggle('on', show);
     document.body.classList.toggle('hasbar', show);
     const narrow = matchMedia('(max-width:640px)').matches;
-    $('#saveState').textContent = dirty ? (narrow ? 'Unsaved changes' : 'You have unsaved changes') : (narrow ? 'All saved' : 'All changes saved');
+    const sp = plan && locs().length > 1 ? spacesCount() : null;
+    $('#saveState').textContent = sp && sp.of > 1
+      ? (dirty ? (narrow ? 'Unsaved · ' : 'Unsaved changes · ') : '') + `${sp.done} of ${sp.of} spaces` + (dirty && narrow ? '' : ' answered')
+      : dirty ? (narrow ? 'Unsaved changes' : 'You have unsaved changes') : (narrow ? 'All saved' : 'All changes saved');
     $('#saveState').classList.toggle('dirty', dirty);
     $('#saveAllBtn').disabled = !dirty;
+    renderAsk(show);
   }
   $('#saveAllBtn').onclick = async () => {
     if (locked()) return toast(lockedMsg());
@@ -1711,14 +1838,7 @@ const PIN_SUFFIX = '::ensemble-pin';
     $('#saveAllBtn').disabled = true; $('#saveState').textContent = 'Saving…';
     const err = await saveMine();
     if (err) { $('#saveAllBtn').disabled = false; return; }
-    dirty = false; renderNote(false); renderSaveBar();
-    // reflect my own change immediately instead of waiting for the realtime echo
-    const meRow = responses.find(r => r.user_id === user.id);
-    const availNow = {}; Object.keys(mine).forEach(k => availNow[k] = [...mine[k]].sort((a,b)=>a-b));
-    if (meRow) Object.assign(meRow, { note: myNote, note_at: myNoteAt, availability: availNow, updated_at: new Date().toISOString() });
-    else responses.push({ event_id: eventId, user_id: user.id, name: profileName || 'Someone', note: myNote, note_at: myNoteAt, availability: availNow, updated_at: new Date().toISOString() });
-    paintHeat();
-    toast('Saved — your availability and note are in');
+    dirty = false; renderNote(false); afterSave();
   };
   window.addEventListener('beforeunload', e => {
     if (!dirty) return;
@@ -1758,7 +1878,7 @@ const PIN_SUFFIX = '::ensemble-pin';
       });
       if (offGrid.length) anchors[k] = [...new Set([...(anchors[k] || []), ...offGrid])];
     });
-    const { error } = await sb.from('responses').upsert({ event_id: eventId, user_id: user.id, name: profileName || 'Someone', availability, anchors, note: myNote, note_at: myNoteAt, updated_at: new Date().toISOString() }, { onConflict: 'event_id,user_id' });
+    const { error } = await sb.from('responses').upsert({ event_id: eventId, user_id: user.id, name: profileName || 'Someone', availability, anchors, cant_locs: [...cant], note: myNote, note_at: myNoteAt, updated_at: new Date().toISOString() }, { onConflict: 'event_id,user_id' });
     if (error) { $('#saveState').textContent = 'Not saved — ' + error.message; $('#saveState').classList.add('dirty'); }
     return error;
   }
@@ -1793,6 +1913,7 @@ const PIN_SUFFIX = '::ensemble-pin';
   const guestEditingInGroup = () => curTab === 'group' && !!plan && !hostUi() && peekAllowed();
   const canSeeGroup = () => isOwner || groupViewOn();
   function paintHeat() {
+    renderSpaceStatus();
     if (!plan || !canSeeGroup()) return;
     renderChips();
     const view = shown(), max = view.length || 1;
@@ -1927,7 +2048,8 @@ const PIN_SUFFIX = '::ensemble-pin';
     const bar = (w === 'you' || guestGroup) && !!plan && !locked();
     $('#savebar').classList.toggle('on', bar);
     document.body.classList.toggle('hasbar', bar);
-    if (bar) renderSaveBar();
+    allDone = false; askLoc = null;
+    renderSaveBar();
     $('#paintbar').classList.toggle('avail', w === 'you' || w === 'manual' || guestGroup);
   }
   const leaveOk = () => !dirty || confirm('Are you sure you want to leave without saving your changes?');
@@ -2663,7 +2785,7 @@ const PIN_SUFFIX = '::ensemble-pin';
   if (window.visualViewport) visualViewport.addEventListener('resize', syncBarHeight);
 
   /* ---------- stay up to date: an open tab reloads itself when a new version is published ---------- */
-  const BUILD = '2026-11-10c';
+  const BUILD = '2026-12-15a';
   async function checkVersion() {
     try {
       const t = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
