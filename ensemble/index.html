@@ -970,15 +970,16 @@ const PIN_SUFFIX = '::ensemble-pin';
     const dname = `${DOW[new Date(cfg.d[day]+'T00:00').getDay()]} ${fmtDate(cfg.d[day])}`;
     return cfg.g >= 1440 ? dname : `${dname}, ${fmtHour(cfg.s + k*cfg.g/60)}`;
   };
-  // Once times are proposed, a space's calendar shows only the days offered there
-  // (all of them if nothing upcoming is offered, so the chart is never empty).
+  // Once times are proposed, a space's calendar runs from its first offered day to its last,
+  // with no dates skipped: days in between that aren't offered show hatched.
+  // (Every day shows if nothing upcoming is offered, so the chart is never empty.)
   const offeredDays = (cfg, proposed) => {
     const n = spd(cfg), days = new Set([...proposed].map(i => Math.floor(i / n)));
     return cfg.d.map((iso, day) => day).filter(day => days.has(day) && dayShown(cfg, cfg.d[day]));
   };
   function buildGrid(container, cfg, proposed) {
-    const offered = proposed ? new Set(offeredDays(cfg, proposed)) : null;
-    const showDay = (iso, day) => dayShown(cfg, iso) && (!offered || !offered.size || offered.has(day));
+    const offered = proposed ? offeredDays(cfg, proposed) : [];
+    const showDay = (iso, day) => dayShown(cfg, iso) && (!offered.length || (day >= offered[0] && day <= offered.at(-1)));
     const n = spd(cfg), cls = cfg.g >= 1440 ? 'dayslot' : cfg.g === 15 ? 'q15' : '';
     let html = '<table class="grid"><thead><tr><th class="corner"><span class="zoomctl"><button type="button" data-z="-1" aria-label="Zoom chart out" title="Zoom out">&minus;</button><button type="button" data-z="1" aria-label="Zoom chart in" title="Zoom in">+</button></span></th>';
     cfg.d.forEach((iso, day) => { if (!showDay(iso, day)) return; const d = new Date(iso+'T00:00'); html += `<th class="day" data-day="${day}">${DOW[d.getDay()]}<b>${fmtDate(iso)}</b></th>`; });
@@ -1703,7 +1704,7 @@ const PIN_SUFFIX = '::ensemble-pin';
     if (!multi) return;
     const texts = locs().map((_, i) => offeredText(i)), differ = new Set(texts).size > 1;
     $('#spacesIntro').textContent = `There are ${locs().length} spaces${differ ? ', each with its own dates' : ''}. Answer ${locs().length === 2 ? 'both' : 'each one'}.`;
-    $('#youDaysCap').textContent = `Only the days offered at ${placeName(loc)} are shown. Swipe sideways if there are more.`;
+    $('#youDaysCap').textContent = `${placeName(loc)} dates: ${texts[loc] || 'none coming up'}. Swipe sideways to see them all.`;
     $('#spaceCards').innerHTML = locs().map((l, i) => {
       const p = splitPlace(l.name), st = myState(i);
       const label = st.k === 'ok' ? '✓ ' + dayWord(st.days) : st.k === 'no' ? 'None work for you' : st.k === 'off' ? 'No upcoming times' : 'Not answered yet';
@@ -2830,7 +2831,7 @@ const PIN_SUFFIX = '::ensemble-pin';
   if (window.visualViewport) visualViewport.addEventListener('resize', syncBarHeight);
 
   /* ---------- stay up to date: an open tab reloads itself when a new version is published ---------- */
-  const BUILD = '2026-12-15b';
+  const BUILD = '2026-12-16a';
   async function checkVersion() {
     try {
       const t = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
