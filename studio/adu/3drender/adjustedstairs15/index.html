@@ -392,7 +392,7 @@ var SR=9/15, ST=10/12, Z0=BD+2.67, ZT=Z0-14*ST;   /* straight stair: 15 risers a
   fill('x',BD-T,T,12.85,15.35,F2+3.5,F2+7,'win',1,G.upper);
   iwall('x',DKN-.2,DK+T,SJ-T,F2,CEIL2,[[9.6,11.6]],G.upper);
   /* bath */
-  iwall('n',6.87,T,7.267,F2,CEIL2,null,G.upper);
+  iwall('n',6.87,T,9.767,F2,CEIL2,null,G.upper);   /* bath's east wall, carried 2 ft 6 in south past the bath as a screen wall */
   iwall('x',7.067,T,6.67,F2,CEIL2,[[2.5,4.83]],G.upper);
   box(T,6.67,F2,F2+.03,T,6.867,M.tile,G.upper,true);
   box(T,6.67,F2+.03,F2+.14,T,3.67,M.tile,G.upper,true); shapeWall('x',3.52,.3,wavy(T,4.2,F2,F2+7.6,.42),null,M.int,G.upper);
@@ -481,7 +481,7 @@ var VIEWS={
 var ROOMS={
   living:{p:[3.2,5.3,17.2],yaw:1.05},
   bed:{p:[14.2,5.5,1.9],yaw:2.72},
-  entry:{p:[1.2,F2+5.3,9.17],yaw:1.3},   /* just inside the front door at the top of the stair, looking into the room */
+  entry:{p:[1.2,F2+5.3,9.4],yaw:1.95},   /* just inside the front door at the top of the stair, looking into the room */
   rec:{p:[15.9,F2+3.8,5.27],yaw:-1.5708},   /* sitting up on the bed, looking toward the bath wall */
   office:{p:[12,F2+5.3,16.5],yaw:1.5},
   deck:{p:[2,F2+5.3,15.3],yaw:2.2},
