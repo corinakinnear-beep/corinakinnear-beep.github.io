@@ -1957,26 +1957,38 @@ const PIN_SUFFIX = '::ensemble-pin';
       const to = cfg.s + ((r.end % n) + 1) * cfg.g / 60;
       return `${dname}, ${fmtHour(from)}–${fmtHour(to)}`;
     };
-    const top = runs.slice(0, 6);
+    const multi = locs().length > 1, PER = multi ? 4 : 6;
+    const names = list => list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list.at(-1);
     const whoFree = r => view.filter(p => (p.availability?.[r.li] || []).includes(r.start)).map(p => p.name);
-    $('#best').innerHTML = top.length
-      ? top.map(r => `<li><span class="n">${rangeLabel(r)}<small>${esc(locs()[r.li].name)} · ${esc(whoFree(r).join(', '))}</small></span><span class="c">${r.c} of ${view.length}</span></li>`).join('')
+    const cantOf = r => new Set(Array.isArray(r.cant_locs) ? r.cant_locs : []);
+    const blankAt = li => multi ? view.filter(r => !r.manual && spaceState(li, r.availability?.[li], cantOf(r)).k === 'todo').map(r => r.name) : [];
+    const groups = locs().map((l, li) => ({ li, runs: runs.filter(r => r.li === li), blank: blankAt(li) }))
+      .filter(g => g.runs.length || offeredDays(plan.config, new Set(locs()[g.li].proposed || [])).length);
+    $('#best').innerHTML = runs.length
+      ? groups.map(g => (multi ? `<li><span class="n" style="font-size:var(--fs-lead)">${esc(placeName(g.li))}${g.blank.length ? `<small>Still waiting on ${esc(names(g.blank))}</small>` : ''}</span></li>` : '')
+          + (g.runs.slice(0, PER).map(r => `<li><span class="n">${rangeLabel(r)}<small>${esc(whoFree(r).join(', '))}</small></span><span class="c">${r.c} of ${view.length}</span></li>`).join('')
+            || '<li><span class="cap" style="white-space:normal">Nobody has marked a time here yet.</span></li>')).join('')
       : '<li><span class="cap" style="white-space:normal">No availability to show yet.</span></li>';
-    $('#bestToggle').classList.toggle('hidden', !top.length);
+    $('#bestToggle').classList.toggle('hidden', !runs.length);
     if (!$('#best').classList.contains('hidden')) $('#bestToggle').textContent = 'Hide the full list';
 
-    // One- or two-sentence read on the results
-    const best = runs[0];
+    // A short read on the results: the strongest window at each space
     if (!view.length) $('#bestSummary').textContent = 'Nobody has answered yet, so there is nothing to summarise. Share the invite link to get times coming in.';
-    else if (!best) $('#bestSummary').textContent = `${view.length} ${view.length === 1 ? 'person has' : 'people have'} answered, but nobody has marked a time that works yet.`;
+    else if (!runs.length) $('#bestSummary').textContent = `${view.length} ${view.length === 1 ? 'person has' : 'people have'} answered, but nobody has marked a time that works yet.`;
     else {
-      const allCanMake = best.c === view.length;
-      const mins = (best.end - best.start + 1) * plan.config.g;
-      const dur = plan.config.g >= 1440 ? 'the whole day' : mins >= 60 ? `${(mins/60) % 1 ? (mins/60).toFixed(1) : mins/60} hour${mins > 60 ? 's' : ''}` : `${mins} minutes`;
-      const missing = view.filter(r => !(r.availability?.[best.li] || []).includes(best.start)).map(r => r.name);
-      $('#bestSummary').textContent =
-        `Out of ${view.length} ${view.length === 1 ? 'answer' : 'answers'}, the strongest window is ${rangeLabel(best)} at ${locs()[best.li].name} — ${dur} that ${allCanMake ? 'everyone' : `${best.c} of you`} can make.`
-        + (allCanMake ? '' : ` ${missing.slice(0,3).join(', ')}${missing.length > 3 ? ` and ${missing.length - 3} more` : ''} can't make that one.`);
+      const read = g => {
+        const best = g.runs[0], where = multi ? `<b>${esc(placeName(g.li))}:</b> ` : '';
+        if (!best) return `${where}nobody has marked a time here yet.`;
+        const mins = (best.end - best.start + 1) * plan.config.g;
+        const dur = plan.config.g >= 1440 ? 'the whole day' : mins >= 60 ? `${(mins/60) % 1 ? (mins/60).toFixed(1) : mins/60} hour${mins > 60 ? 's' : ''}` : `${mins} minutes`;
+        const free = new Set(whoFree(best)), blank = new Set(g.blank);
+        const missing = view.map(r => r.name).filter(n => !free.has(n) && !blank.has(n));
+        return `${where}${esc(rangeLabel(best))} — ${dur} that ${best.c === view.length ? 'everyone' : `${best.c} of ${view.length}`} can make.`
+          + (missing.length ? ` ${esc(names(missing))} can’t make that one.` : '')
+          + (g.blank.length ? ` ${esc(names(g.blank))} ${g.blank.length === 1 ? 'hasn’t' : 'haven’t'} answered here yet.` : '');
+      };
+      $('#bestSummary').innerHTML = `The strongest window${multi ? ' at each space' : ''}, out of ${view.length} ${view.length === 1 ? 'answer' : 'answers'}:`
+        + groups.map(g => `<span style="display:block;margin-top:8px">${read(g)}</span>`).join('');
     }
     $('#noteList').innerHTML = allRows().filter(r => r.note && r.note.trim()).map(r => `<div class="note"><b>${esc(r.name)}<small style="font-weight:400;color:var(--ink-2)"> · ${fmtStamp(r.note_at || r.updated_at) || ''}${r.manual ? ' · added by you' : ''}</small></b><span>${esc(r.note)}</span></div>`).join('') || '<p class="cap">No notes yet.</p>';
   }
@@ -2087,6 +2099,7 @@ const PIN_SUFFIX = '::ensemble-pin';
     const p = {
       evening: /evening|night|after work|tonight/.test(clean),
       morning: /morning|early/.test(clean),
+      afternoon: /afternoon/.test(clean),
       weekend: /weekend/.test(clean),
       weekday: /weekday|during the week/.test(clean),
       include: new Set(), exclude: new Set(),
@@ -2129,18 +2142,35 @@ const PIN_SUFFIX = '::ensemble-pin';
     // "one person can make", "anyone", "at least one" -> just needs somebody
     if (/\b(one|a single|any ?one|anybody|somebody|someone) (person )?(can|could|is|are)?\s*(make|do|free|available)/.test(clean)) p.minPeople = p.minPeople || 1;
     // "the longest slot 2 people are free" / "when 3 of us are available"
-    m = clean.match(/(\d+|one|two|three|four|five|six|seven|eight)\s*(?:people|of us|persons?)?\s*(?:are|is|can)\s*(?:free|available|make)/);
+    m = clean.match(/\b(\d+|one|two|three|four|five|six|seven|eight)\s*(?:people|of us|persons?)?\s*(?:are|is|can)\s*(?:free|available|make)/);
     if (m) p.minPeople = p.minPeople || numOf(m[1]);
     if (p.mostPeople) p.longest = true;
 
     // location by name
-    (plan ? locs() : []).forEach((l, i) => {
-      const key = l.name.toLowerCase().split(/[^a-z0-9]+/).filter(x => x.length > 2)[0];
-      if (key && clean.includes(' ' + key)) p.locIndex = i;
-    });
+    // (a slightly different spelling still counts: "Diavolo" finds "Diavalo")
+    const near = (x, y) => {
+      if (x === y) return true;
+      if (Math.min(x.length, y.length) < 6 || Math.abs(x.length - y.length) > 1) return false;
+      let i = 0, j = 0, off = 0;
+      while (i < x.length && j < y.length) {
+        if (x[i] === y[j]) { i++; j++; continue; }
+        if (++off > 1) return false;
+        if (x.length > y.length) i++; else if (y.length > x.length) j++; else { i++; j++; }
+      }
+      return off + (x.length - i) + (y.length - j) <= 1;
+    };
+    const placeIn = words => {
+      const said = words.split(/[^a-z0-9]+/).filter(Boolean);
+      const hits = (plan ? locs() : []).map((l, i) => {
+        const key = l.name.toLowerCase().split(/[^a-z0-9]+/).filter(x => x.length > 2)[0];
+        return key && said.some(w => near(w, key)) ? i : -1;
+      }).filter(i => i >= 0);
+      return hits.length === 1 ? hits[0] : null;      // none or several named: search them all
+    };
+    p.locIndex = placeIn(clean);
 
     // "3 evenings", "two mornings", "a few afternoons" — a count with a time-of-day baked in
-    const partWord = clean.match(/(\d+|one|two|three|four|five|six|couple|few)\s*(evenings?|nights?|mornings?|afternoons?|days?|sessions?|times?|meetings?)/);
+    const partWord = clean.match(/\b(\d+|one|two|three|four|five|six|couple|few)\s*(?:of\s*)?(?:(?:long|short|separate|different)\s*)?(evenings?|nights?|mornings?|afternoons?|days?|sessions?|times?|meetings?|rehearsals?|practices?|classes|runs?|slots?|blocks?|options?|dates?)\b/);
     // one or more "N × H hours" asks
     const chunks = clean.split(/\band\b|,|;|\+|\balso\b|\bplus\b/).map(c => c.trim()).filter(Boolean);
     const asks = [];
@@ -2153,7 +2183,7 @@ const PIN_SUFFIX = '::ensemble-pin';
       if (/half\s*(an\s*)?hour/.test(c)) hours = hours || 0.5;
       if (!hours) return;
       let count = 1;
-      const cm = c.match(/(\d+|one|two|three|four|five|six|couple|few)\s*(?:x\b|times|meetings?|sessions?|blocks?|days?|slots?)/);
+      const cm = c.match(/\b(\d+|one|two|three|four|five|six|couple|few)\s*(?:of\s*)?(?:(?:long|short|separate|different)\s*)?(?:x\b|times|meetings?|sessions?|blocks?|days?|slots?|rehearsals?|practices?|classes|runs?|options?|dates?|evenings?|nights?|mornings?|afternoons?)/);
       if (cm) count = numOf(cm[1]);
       else {
         // a leading number is only a count if it isn't the duration we just read
@@ -2161,7 +2191,7 @@ const PIN_SUFFIX = '::ensemble-pin';
         const dur = hm || mm2;
         if (lead && (!dur || lead.index !== dur.index)) count = numOf(lead[1]);
       }
-      asks.push({ hours, count: Math.max(1, Math.min(count, 7)) });
+      asks.push({ hours, count: Math.max(1, Math.min(count, 7)), place: placeIn(c) });
     });
     if (!asks.length) {
       asks.push({ hours: null, count: partWord ? numOf(partWord[1]) : 1 });
@@ -2188,17 +2218,29 @@ const PIN_SUFFIX = '::ensemble-pin';
     if (!view.length) { $('#findOut').innerHTML = '<p class="cap">That leaves nobody to search. Try excluding fewer people.</p>'; return; }
 
     const cfg = plan.config, n = spd(cfg), slotH = cfg.g / 60;
-    const relaxed = [];
 
-    const windowsFor = (need, loose) => {
-      const out = [];
+    const partOn = prefs.evening || prefs.morning || prefs.afternoon;
+    const inPart = (from, to) => (prefs.evening && from >= 17) || (prefs.morning && to <= 13) || (prefs.afternoon && from >= 12 && to <= 18);
+    // what gets set aside, in order, when nothing matches the whole request
+    const STEPS = [
+      { key: 'people', on: prefs.everyone || !!prefs.minPeople, say: prefs.everyone ? 'everyone being free' : `at least ${prefs.minPeople} people` },
+      { key: 'clock', on: prefs.after !== null || prefs.before !== null || partOn, say: 'the time of day' },
+      { key: 'days', on: !!(prefs.include.size || prefs.exclude.size || prefs.weekend || prefs.weekday), say: 'the days of the week' },
+      { key: 'must', on: prefs.mustHave.length > 0, say: 'who has to be there' },
+      { key: 'place', on: prefs.locIndex !== null || asks.some(a => a.place != null), say: 'the location' }
+    ].filter(x => x.on);
+    const placeOf = ask => ask.place ?? prefs.locIndex;
+
+    const windowsFor = (need, dropped, place) => {
+      const out = [], keep = k => !dropped.has(k);
       locs().forEach((l, li) => {
-        if (!loose && prefs.locIndex !== null && li !== prefs.locIndex) return;
+        if (keep('place') && place !== null && li !== place) return;
         const ok = new Set(l.proposed);
+        const sets = view.map(pp => new Set(pp.availability?.[li] || []));
         cfg.d.forEach((iso, day) => {
           if (!dayShown(cfg, iso)) return;
           const dow = new Date(iso + 'T00:00').getDay();
-          if (!loose) {
+          if (keep('days')) {
             if (prefs.include.size && !prefs.include.has(dow)) return;
             if (prefs.exclude.has(dow)) return;
             if (prefs.weekend && !(dow === 0 || dow === 6)) return;
@@ -2208,26 +2250,32 @@ const PIN_SUFFIX = '::ensemble-pin';
             const slots = [...Array(need)].map((_, x) => day * n + k + x);
             if (!slots.every(i => ok.has(i))) continue;
             const startH = cfg.s + k * slotH, endH = startH + need * slotH;
-            if (!loose) {
+            if (keep('clock') && cfg.g < 1440) {
               if (prefs.after !== null && startH < prefs.after) continue;
               if (prefs.before !== null && endH > prefs.before) continue;
+              if (partOn && !inPart(startH, endH)) continue;
             }
-            const who = view.filter(pp => slots.every(i => (pp.availability?.[li] || []).includes(i))).map(pp => pp.name);
+            const who = view.filter((_, v) => slots.every(i => sets[v].has(i))).map(pp => pp.name);
             if (!who.length) continue;
-            if (!loose) {
+            if (keep('people')) {
               if (prefs.everyone && who.length < view.length) continue;
               if (prefs.minPeople && who.length < prefs.minPeople) continue;
-              if (prefs.mustHave.length && !prefs.mustHave.every(nm => who.includes(nm))) continue;
             }
-            let fit = 0;
-            if (prefs.evening && startH >= 17) fit++;
-            if (prefs.morning && startH < 12) fit++;
-            if (prefs.afternoon && startH >= 12 && startH < 17) fit++;
-            out.push({ li, day, k, need, who, c: who.length, fit, startH, iso });
+            if (keep('must') && prefs.mustHave.length && !prefs.mustHave.every(nm => who.includes(nm))) continue;
+            out.push({ li, day, k, need, who, c: who.length, startH, iso });
           }
         });
       });
-      return out.sort((a, b) => b.c - a.c || b.fit - a.fit || a.day - b.day || a.k - b.k);
+      return out.sort((a, b) => b.c - a.c || a.day - b.day || a.k - b.k);
+    };
+    // the closest match: only as many conditions set aside as it takes to find something
+    const closest = (needs, place) => {
+      const dropped = new Set(), said = [];
+      for (let i = 0; ; i++) {
+        const pool = needs.flatMap(need => windowsFor(need, dropped, place));
+        if (pool.length || i >= STEPS.length) return { pool, setAside: pool.length ? said : [] };
+        dropped.add(STEPS[i].key); said.push(STEPS[i].say);
+      }
     };
 
     const label = win => {
@@ -2246,12 +2294,10 @@ const PIN_SUFFIX = '::ensemble-pin';
       if (prefs.longest && !ask.hours) {
         const picks = [];
         // gather every length, then order by what they actually asked for
-        let pool = [];
-        for (let need = n; need >= 1; need--) pool = pool.concat(windowsFor(need, false));
-        if (!pool.length) for (let need = n; need >= 1; need--) pool = pool.concat(windowsFor(need, true));
-        pool.sort((a, b) => prefs.mostPeople
-          ? (b.c - a.c) || (b.need - a.need) || b.fit - a.fit
-          : (b.need - a.need) || (b.c - a.c) || b.fit - a.fit);
+        const { pool, setAside } = closest([...Array(n)].map((_, x) => n - x), placeOf(ask));
+        pool.sort((a, b) => (prefs.mostPeople || prefs.everyone)
+          ? (b.c - a.c) || (b.need - a.need) || a.day - b.day || a.k - b.k
+          : (b.need - a.need) || (b.c - a.c) || a.day - b.day || a.k - b.k);
         {
           for (const win of pool) {
             if (picks.length >= ask.count) break;
@@ -2262,13 +2308,11 @@ const PIN_SUFFIX = '::ensemble-pin';
             slots.forEach(i => usedSlots.add(win.li + ':' + i));
           }
         }
-        results.push({ ask, need: null, picks, loosened: false, longest: true });
+        results.push({ ask, need: null, picks, setAside, longest: true });
         return;
       }
       const need = cfg.g >= 1440 ? 1 : Math.max(1, Math.round((ask.hours || 1) / slotH));
-      let pool = windowsFor(need, false);
-      let loosened = false;
-      if (!pool.length) { pool = windowsFor(need, true); loosened = pool.length > 0; }
+      const { pool, setAside } = closest([need], placeOf(ask));
       const picks = [];
       for (const win of pool) {
         if (picks.length >= ask.count) break;
@@ -2278,26 +2322,25 @@ const PIN_SUFFIX = '::ensemble-pin';
         picks.push(win); usedDays.add(win.day);
         slots.forEach(i => usedSlots.add(win.li + ':' + i));
       }
-      if (loosened && picks.length) relaxed.push(durLabel(need));
-      results.push({ ask, need, picks, loosened });
+      results.push({ ask, need, picks, setAside });
     });
     results.sort((a, b) => a.ask.i - b.ask.i);
 
     // say back what was understood, so a misread is obvious
     const read = [];
-    read.push(results.map(r => r.longest ? `${r.ask.count} × as long as possible` : `${r.ask.count} × ${durLabel(r.need)}`).join(' and '));
+    read.push(results.map(r => r.longest ? `${r.ask.count} × as long as possible` : `${r.ask.count} × ${durLabel(r.need)}` + (prefs.locIndex === null && r.ask.place != null ? ` at ${placeName(r.ask.place)}` : '')).join(' and '));
     if (prefs.include.size) read.push('only ' + [...prefs.include].map(d => DOW[d]).join('/'));
     if (prefs.exclude.size) read.push('not ' + [...prefs.exclude].map(d => DOW[d]).join('/'));
     if (prefs.weekend) read.push('weekends');
     if (prefs.weekday) read.push('weekdays');
     if (prefs.after !== null) read.push('starting after ' + fmtHour(prefs.after));
     if (prefs.before !== null) read.push('finished by ' + fmtHour(prefs.before));
-    if (prefs.evening) read.push('evenings preferred');
-    if (prefs.morning) read.push('mornings preferred');
-    if (prefs.afternoon) read.push('afternoons preferred');
-    if (prefs.longest) read.push(prefs.mostPeople ? 'as many people as possible, then as long as possible' : 'as long as possible');
+    if (prefs.evening) read.push('evenings (5pm or later)');
+    if (prefs.morning) read.push('mornings');
+    if (prefs.afternoon) read.push('afternoons');
+    if (prefs.mostPeople) read.push('as many people as possible first');
     if (prefs.everyone) read.push('everyone must be free');
-    if (prefs.minPeople) read.push('at least ' + prefs.minPeople + ' people');
+    if (prefs.minPeople) read.push('at least ' + prefs.minPeople + (prefs.minPeople === 1 ? ' person' : ' people'));
     if (prefs.mustHave.length) read.push('must include ' + prefs.mustHave.join(', '));
     if (prefs.without.length) read.push('ignoring ' + prefs.without.join(', '));
     if (prefs.locIndex !== null) read.push('at ' + locs()[prefs.locIndex].name);
@@ -2318,7 +2361,7 @@ const PIN_SUFFIX = '::ensemble-pin';
         html += `<p class="cap">Nothing that long works for anyone, even ignoring your other conditions. Try a shorter session.</p>`;
         return;
       }
-      if (r.loosened) html += `<p class="cap" style="margin-bottom:8px">Nothing matched all your conditions for this one, so here&rsquo;s the closest fit instead.</p>`;
+      if (r.setAside.length) html += `<p class="cap" style="margin-bottom:8px">Nothing matched everything you asked for. This is the closest, setting aside ${esc(r.setAside.length > 1 ? r.setAside.slice(0, -1).join(', ') + ' and ' + r.setAside.at(-1) : r.setAside[0])}.</p>`;
       html += '<ul class="stacklist">' + r.picks.map(win =>
         `<li><span class="n">${label(win)}<small>${durLabel(win.need)} · ${esc(locs()[win.li].name)} · ${esc(win.who.join(', '))}</small></span><span class="c">${win.c} of ${view.length}</span></li>`
       ).join('') + '</ul>';
@@ -2327,8 +2370,10 @@ const PIN_SUFFIX = '::ensemble-pin';
     html += `<div class="btnrow" style="margin-top:18px"><button class="btn ghost small" id="findHide">Hide these results</button></div>`;
     $('#findOut').innerHTML = html;
     $('#findHide').onclick = () => { $('#findOut').innerHTML = ''; };
+    $('#findOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   $('#findGo').onclick = runFind;
+  $('#findBox').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.blur(); runFind(); } });
   $('#findHelpToggle').onclick = () => {
     const open = $('#findHelp').classList.toggle('hidden') === false;
     $('#findHelpToggle').setAttribute('aria-expanded', String(open));
@@ -2785,7 +2830,7 @@ const PIN_SUFFIX = '::ensemble-pin';
   if (window.visualViewport) visualViewport.addEventListener('resize', syncBarHeight);
 
   /* ---------- stay up to date: an open tab reloads itself when a new version is published ---------- */
-  const BUILD = '2026-12-15a';
+  const BUILD = '2026-12-15b';
   async function checkVersion() {
     try {
       const t = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
