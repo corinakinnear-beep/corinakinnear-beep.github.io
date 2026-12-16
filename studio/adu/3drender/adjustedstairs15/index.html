@@ -362,6 +362,8 @@ var SR=9/15, ST=10/12, Z0=BD+2.67, ZT=Z0-14*ST;   /* straight stair: 15 risers a
   extWall('x',0,[[0,F2],[BW,F2],[BW,RF],[0,RF]],[[9.5,16.5,13.5,16]],G.upper,true);
   fill('x',0,T,9.5,16.5,13.5,16,'awn',1,G.upper,-1);                         /* its east edge is 3 ft 6 in from the inside of the east wall */
   box(17.5,BW-T,F2,F2+7.5,T,SJN-T,M.cab,G.upper); box(17.5,SJ-T,F2,F2+7.5,SJN-T,DKN-.4,M.cab,G.upper);   /* closet on the east wall: 2 ft 6 in deep, one straight front; 1 ft 6 in deep south of the wall step */
+  box(16,17.5,F2,F2+1.92,T,2.1,M.built,G.upper); box(15.97,17.5,F2+1.92,F2+2,T,2.13,M.top,G.upper);          /* bedside table, north: 17 in wide (the whole gap to the wall), 18 in deep, 24 in high */
+  box(16,17.5,F2,F2+1.92,8.433,10.1,M.built,G.upper); box(15.97,17.5,F2+1.92,F2+2,8.4,10.13,M.top,G.upper);  /* bedside table, south: 20 in wide, 18 in deep, 24 in high */
   box(10.533,17.2,F2,F2+1.6,2.1,8.433,M.soft,G.upper); box(17.2,17.5,F2,F2+3.4,2.1,8.433,M.soft,G.upper);   /* king bed, 76 x 80 in, headboard on the closet front */
   (function(){ var sh=function(y0,y1,z0,z1){ box(7.07,7.653,F2+y0,F2+y1,z0,z1,M.built,G.upper); };   /* built-in shelving around the TV and fireplace, 7 in deep, on the bath's east wall */
     sh(0,7.4,T,.75); sh(0,7.4,3.2,3.28); sh(0,7.4,7.19,7.267);            /* uprights: north end, beside the TV, south end */
