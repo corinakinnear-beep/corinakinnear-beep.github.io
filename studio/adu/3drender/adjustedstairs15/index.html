@@ -396,6 +396,8 @@ var SR=9/15, ST=10/12, Z0=BD+2.67, ZT=Z0-14*ST;   /* straight stair: 15 risers a
   /* bath */
   iwall('n',6.87,T,9.767,F2,CEIL2,null,G.upper);   /* bath's east wall, carried 2 ft 6 in south past the bath as a screen wall */
   iwall('x',7.067,T,6.67,F2,CEIL2,[[2.5,4.83]],G.upper);
+  box(1.2,4,F2+5.4,F2+5.7,DKN-T-.08,DKN-T,M.built,G.upper);                 /* coat rail on the south wall, west of the glass doors: 2 ft 10 in long, 5 ft 6 in above the floor */
+  [1.5,2.05,2.6,3.15,3.7].forEach(function(x){ box(x-.04,x+.04,F2+5.42,F2+5.55,DKN-T-.3,DKN-T-.08,M.brass,G.upper); });   /* five hooks */
   box(4.83,6.67,F2,F2+7.5,7.267,9.767,M.cab,G.upper);                        /* entry closet: outside the bath door on its east side, filling the corner made by the screen wall; 1 ft 10 in wide, 2 ft 6 in deep */
   box(T,6.67,F2,F2+.03,T,6.867,M.tile,G.upper,true);
   box(T,6.67,F2+.03,F2+.14,T,3.67,M.tile,G.upper,true); shapeWall('x',3.52,.3,wavy(T,4.2,F2,F2+7.6,.42),null,M.int,G.upper);
