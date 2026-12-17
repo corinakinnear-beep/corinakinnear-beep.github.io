@@ -396,6 +396,7 @@ var SR=9/15, ST=10/12, Z0=BD+2.67, ZT=Z0-14*ST;   /* straight stair: 15 risers a
   /* bath */
   iwall('n',6.87,T,9.767,F2,CEIL2,null,G.upper);   /* bath's east wall, carried 2 ft 6 in south past the bath as a screen wall */
   iwall('x',7.067,T,6.67,F2,CEIL2,[[2.5,4.83]],G.upper);
+  box(4.83,6.67,F2,F2+7.5,7.267,9.767,M.cab,G.upper);                        /* entry closet: outside the bath door on its east side, filling the corner made by the screen wall; 1 ft 10 in wide, 2 ft 6 in deep */
   box(T,6.67,F2,F2+.03,T,6.867,M.tile,G.upper,true);
   box(T,6.67,F2+.03,F2+.14,T,3.67,M.tile,G.upper,true); shapeWall('x',3.52,.3,wavy(T,4.2,F2,F2+7.6,.42),null,M.int,G.upper);
   var fy=F2+.07;
@@ -436,7 +437,7 @@ function addLabel(o){ var el=document.createElement('div'); el.className='site-l
 function label(text,x,y,n,level,size,plain){ addLabel({kind:'room',text:text,x:x,y:y,n:n,level:level,size:size,cls:plain?'plain':''}); }
 label('Living and kitchen',9.5,2,14,1); label('Bedroom',15.2,3.6,4.3,1); label('Bath',4.3,2,3.6,1,[7.417,6]);
 label('Bedroom',12.5,F2+1.5,11.3,2); label('Closet',15.2,F2+1.5,16,2,[7.69,5]); label('Bath',3.67,F2+3,4.4,2,[6,6.2]); label('Patio',5.67,F2+1,16.8,2,[10,5]);
-label('Closet',9.9,7.9,5,1); label('Coats and shoes',19.3,6.4,17.6,1); label('Kitchenette',16.5,F2+3.4,12.4,2,[5,2]); label('Tool storage',-3.6,3.2,ZT+2.5,0);
+label('Closet',9.9,7.9,5,1); label('Coats and shoes',19.3,6.4,17.6,1); label('Kitchenette',16.5,F2+3.4,12.4,2,[5,2]); label('Closet',5.75,F2+7.9,8.5,2,[1.84,2.5]); label('Tool storage',-3.6,3.2,ZT+2.5,0);
 label('Stair lands here',-1.5,F2+1.4,ZT-1.5,0); label('Existing duplex',6,15,-28,0);
 label('Alley',6,GR,BD+17,0,null,true); label('5th Ave',6,GR,-90,0,null,true); label('North',-24,GR,6,0,null,true);
 
