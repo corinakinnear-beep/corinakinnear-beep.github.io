@@ -362,7 +362,7 @@ var SR=9/14, ST=10/12, PL=BD+6.67, ZT=PL-16, Z0=ZT+13*ST;   /* straight stair: 1
   /* east wall: small bath window and the ribbon window */
   extWall('x',0,[[0,F2],[BW,F2],[BW,RF],[0,RF]],[[9.05,16.05,13.5,16]],G.upper,true);
   fill('x',0,T,9.05,16.05,13.5,16,'awn',1,G.upper,-1);
-  box(10.33,16.7,F2,F2+1.6,4.5,10.83,M.soft,G.upper); box(16.7,17,F2,F2+3.4,4.5,10.83,M.soft,G.upper);   /* king bed, headboard on the closet */
+  box(10.33,16.7,F2,F2+1.6,6,12.33,M.soft,G.upper); box(16.7,17,F2,F2+3.4,6,12.33,M.soft,G.upper);   /* king bed, headboard on the closet */
   box(7.07,9.05,F2,CEIL2,T,2.67,M.cab,G.upper); box(7.07,7.74,F2,CEIL2,2.67,6.933,M.built,G.upper); box(9.2,16.9,F2+7.3,F2+7.38,T,T+.12,M.glow,G.upper,true);                               /* wardrobe */
   box(9.05,17,F2+2.88,F2+3,T,2.72,M.top,G.upper); box(9.05,17,F2,F2+2.88,T,2.67,M.built,G.upper);   /* 3 ft high table with cabinets below */
   box(17,BW-T,F2,F2+7.5,T,SJN-T,M.cab,G.upper); box(17,SJ-T,F2,F2+7.5,SJN-T,DKN-.4,M.cab,G.upper);
@@ -378,11 +378,16 @@ var SR=9/14, ST=10/12, PL=BD+6.67, ZT=PL-16, Z0=ZT+13*ST;   /* straight stair: 1
   /* wall behind the deck: tall window and the full-lite door */
   extWall('x',DKN-T,[[0,F2],[DK,F2],[DK,RF],[0,RF]],[[3.5,9.5,F2,F2+6.67]],G.upper,false);
   fill('x',DKN-T,T,3.5,9.5,F2,F2+6.67,'glass',2,G.upper);
-  /* storage */
+  /* office */
   extWall('n',DK,[[DKN-T,F2],[BD,F2],[BD,RF],[DKN-T,RF]],null,G.upper,true);
   extWall('x',BD-T,[[DK,F2],[SJ,F2],[SJ,RF],[DK,RF]],[[12.85,15.35,F2+3.5,F2+7]],G.upper,false);
   fill('x',BD-T,T,12.85,15.35,F2+3.5,F2+7,'win',1,G.upper);
   iwall('x',DKN-.2,DK+T,SJ-T,F2,CEIL2,[[13.1,15.1]],G.upper);
+  /* closet on the bath's plan-south wall: 2 ft 6 in deep by 3 ft long inside, opens to the bedroom, its front flush with the shelving */
+  iwall('n',5.04,6.933,10.333,F2,CEIL2,null,G.upper); iwall('x',10.133,5.24,7.74,F2,CEIL2,null,G.upper);
+  box(7.66,7.74,F2+.05,CEIL2,6.95,8.425,M.cab,G.upper); box(7.66,7.74,F2+.05,CEIL2,8.441,9.916,M.cab,G.upper);
+  box(7.74,7.8,F2+3,F2+3.8,8.3,8.34,M.brass,G.upper); box(7.74,7.8,F2+3,F2+3.8,8.526,8.566,M.brass,G.upper);
+  box(5.24,7.5,F2+6.2,F2+6.27,6.933,9.933,M.built,G.upper); box(6.35,6.43,F2+5.6,F2+5.68,6.933,9.933,M.brass,G.upper);   /* shelf and hanging rod */
   /* bath */
   iwall('n',6.87,T,6.933,F2,CEIL2,null,G.upper);
   iwall('x',6.733,T,6.67,F2,CEIL2,[[2.5,4.83]],G.upper);
@@ -391,7 +396,8 @@ var SR=9/14, ST=10/12, PL=BD+6.67, ZT=PL-16, Z0=ZT+13*ST;   /* straight stair: 1
   var fy=F2+.07;
   swing(T,ZT-3,Math.PI/2,0,3,fy);                                         /* entry door, hinged on the bath side */
   swing(2.5,6.533,0,-Math.PI/2,2.33,fy);                                   /* bath door, 2 ft 4 in, opens into the bath, hinged on the toilet side */
-  swing(15.1,DKN-.4,Math.PI,1.5*Math.PI,2,fy);                             /* storage door, 2 ft */
+  swing(13.1,DKN,0,Math.PI/2,2,fy);                                        /* office door, 2 ft, opens into the office */
+  swing(7.74,6.95,0,Math.PI/2,1.475,fy); swing(7.74,9.916,0,-Math.PI/2,1.475,fy);   /* closet doors, a pair, open into the bedroom */
   swing(3.5,DKN,0,Math.PI/2,3,fy); swing(9.5,DKN,Math.PI,Math.PI/2,3,fy);  /* french doors onto the deck */
   box(.75,2.42,F2+.75,F2+1.6,4.477,5.877,M.white,G.upper); box(.69,.76,F2+3,F2+3.5,4.827,5.527,M.brass,G.upper,true);   /* wall-hung toilet: 16 in from its centreline to the shower wall and to the end wall */
   box(4.92,6.67,F2,F2+2.8,3.95,6.2,M.built,G.upper); box(4.87,6.67,F2+2.8,F2+2.95,3.9,6.25,M.top,G.upper); box(6.4,6.47,F2+2.95,F2+3.45,5.02,5.12,M.brass,G.upper);   /* 21 in deep vanity opposite the toilet: 30 in clear between */
@@ -425,7 +431,7 @@ var labelBox=document.getElementById('labels'), labels=[];
 function addLabel(o){ var el=document.createElement('div'); el.className='site-label'+(o.cls?' '+o.cls:''); labelBox.appendChild(el); o.el=el; labels.push(o); return o; }
 function label(text,x,y,n,level,size,plain){ addLabel({kind:'room',text:text,x:x,y:y,n:n,level:level,size:size,cls:plain?'plain':''}); }
 label('Living and kitchen',9.5,2,14,1); label('Bedroom',15.2,3.6,4.3,1); label('Bath',4.3,2,3.6,1,[7.417,6]);
-label('Rec room',11.5,F2+1.5,6,2); label('Storage',15.3,F2+1.5,16.8,2,[8,5]); label('Bath',3.7,F2+3,4.6,2,[6,5.863]); label('Deck',5.3,F2+1,17,2);
+label('Rec room',13.6,F2+1.7,9.2,2); label('Closet',6.45,F2+7.9,8.4,2,[2.5,3]); label('Office',15.3,F2+1.5,16.8,2,[8,5]); label('Bath',3.7,F2+3,4.6,2,[6,5.863]); label('Deck',5.3,F2+1,17,2);
 label('Closet',9.9,7.9,5,1); label('Coats and shoes',19.3,6.4,17.6,1); label('Closet',18.4,F2+7.9,6.5,2); label('Tool storage',-3.6,3.2,ZT+2.5,0);
 label('Stair lands here',-1.5,F2+1.4,ZT-1.5,0); label('Existing duplex',6,15,-28,0);
 label('Alley',6,GR,BD+17,0,null,true); label('5th Ave',6,GR,-90,0,null,true); label('North',-24,GR,6,0,null,true);
@@ -456,7 +462,7 @@ dim([-1.5,g0,PL],[-1.5,g0,Z0],PL-Z0,0);
 dim([-4.8,g0,PL],[-4.8,g0,ZT],PL-ZT,0,'Door to property line ');
 dim([-.6,F2+.1,0],[-.6,F2+.1,ZT-3],ZT-3,2,'Door from east corner ');
 dim([-.6,F2+.1,ZT],[-.6,F2+.1,DKN],DKN-ZT,2,'To deck ');
-dim([7.74,F2+.1,5.6],[10.33,F2+.1,5.6],2.59,2,'Foot of bed ');
+dim([7.74,F2+.1,10.7],[10.33,F2+.1,10.7],2.59,2,'Foot of bed '); dim([16,F2+.1,12.33],[16,F2+.1,DKN-.4],DKN-.4-12.33,2,'Bed to office wall ');
 dim([17,F2+.1,2.2],[BW-T,F2+.1,2.2],3,2,'Closet ');
 dim([T,F2+.1,BD-T-.6],[DK,F2+.1,BD-T-.6],10.5,2);
 
