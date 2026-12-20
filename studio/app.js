@@ -709,11 +709,35 @@ function calLink(m){
   return`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(project.name+" · Parlā Studio")}&dates=${f(m.when)}/${f(end)}&location=${encodeURIComponent(m.where||"")}&details=${encodeURIComponent(m.notes||"")}`;
 }
 const meetPast=m=>!!m&&new Date(m.when).getTime()<Date.now()-3*3600e3;
-const meetOpts=m=>(m&&Array.isArray(m.options)&&m.options.length>1&&meetStatus(m)==="proposed")?m.options:[];
+/* An offered time is an exact time (ISO string) or a window {from,to,label}. */
+const slotOf=o=>typeof o==="string"?{from:o,to:null,label:""}:{from:o.from,to:o.to||null,label:o.label||""};
+const slotText=o=>{const x=slotOf(o);return`${fmtWeek(x.from)} · ${x.label||(x.to?`${fmtTime(x.from)} – ${fmtTime(x.to)}`:fmtTime(x.from))}`;};
+const meetOpts=m=>(m&&Array.isArray(m.options)&&meetStatus(m)==="proposed"&&(m.options.length>1||(m.options.length===1&&slotOf(m.options[0]).to)))?m.options:[];
+const SLOT_KIND=[["at","At"],["morning","Morning"],["afternoon","Afternoon"],["evening","Evening"],["any","Any time"],["between","Between"],["after","After"]];
+const SLOT_PART={morning:["09:00","12:00","morning"],afternoon:["12:00","17:00","afternoon"],evening:["17:00","21:00","evening"],any:["09:00","21:00","any time"]};
+function slotRow(o){
+  const x=o?slotOf(o):null,loc=iso=>iso?toLocalInput(iso):"";
+  const date=x?loc(x.from).slice(0,10):"",t1=x?loc(x.from).slice(11):"",t2=x&&x.to?loc(x.to).slice(11):"";
+  const kind=!x||!x.to?"at":({"morning":"morning","afternoon":"afternoon","evening":"evening","any time":"any"})[x.label]||(/^after/.test(x.label)?"after":"between");
+  return`<div class="slotrow" data-kind="${kind}"><input class="input tiny" type="date" name="sdate" value="${date}" aria-label="Day"><select class="input tiny" name="skind" aria-label="Kind of time">${SLOT_KIND.map(([k,l])=>`<option value="${k}" ${k===kind?"selected":""}>${l}</option>`).join("")}</select><input class="input tiny" type="time" name="st1" value="${t1}" aria-label="Time"><span class="sto small muted">and</span><input class="input tiny" type="time" name="st2" value="${t2}" aria-label="End time"><button class="textlink" type="button" data-slotdel="1">Remove</button></div>`;
+}
+/* Reads one form row. Returns null for an empty row, a string on a problem, or {slot}. */
+function readSlot(r){
+  const date=r.querySelector("[name=sdate]").value,kind=r.querySelector("[name=skind]").value,t1=r.querySelector("[name=st1]").value,t2=r.querySelector("[name=st2]").value;
+  if(!date)return null;
+  const at=t=>new Date(`${date}T${t}`).toISOString();
+  if(SLOT_PART[kind]){const [a,b,label]=SLOT_PART[kind];return{slot:{from:at(a),to:at(b),label}};}
+  if(!t1)return"Add a time for "+fmtDate(at("12:00"));
+  if(kind==="at")return{slot:at(t1)};
+  if(kind==="after"){const end=t1<"21:00"?"21:00":"23:59";return{slot:{from:at(t1),to:at(end),label:"after "+fmtTime(at(t1))}};}
+  if(!t2||t2<=t1)return"Add an end time for "+fmtDate(at("12:00"));
+  return{slot:{from:at(t1),to:at(t2),label:""}};
+}
 const fmtWhen=iso=>`${fmtWeek(iso)}, ${fmtTime(iso)}`;
 function meetEntry(e,last){
-  const k=e.kind==="propose"&&(e.options||[]).length>1?"Offered times":(MEET_KIND[e.kind]||"Note");
-  const t=(e.options||[]).length>1&&e.kind==="propose"?e.options.map(fmtWhen).join(" · or "):e.when&&(e.kind==="propose"||e.kind==="set"||e.kind==="confirm")?fmtWhen(e.when):"";
+  const k=e.kind==="propose"&&((e.options||[]).length>1||((e.options||[]).length===1&&typeof e.options[0]!=="string"))?"Offered times":(MEET_KIND[e.kind]||"Note");
+  const hasOpts=e.kind==="propose"&&((e.options||[]).length>1||((e.options||[]).length===1&&slotOf(e.options[0]).to));
+  const t=hasOpts?(last&&meetOpts(project.meeting).length?"":e.options.map(slotText).join(" · or ")):e.when&&(e.kind==="propose"||e.kind==="set"||e.kind==="confirm")?fmtWhen(e.when):"";
   return`<div class="mentry ${last?"last":""} k-${esc(e.kind)}"><div class="rtop"><b>${esc(nameOf(e.by))}</b><span>${k}${t?` · ${t}`:""}</span><span>${fmtStamp(e.at)}</span></div>${e.message?`<p class="rbody">${linkify(e.message)}</p>`:""}</div>`;
 }
 function meetingBlock(){
@@ -727,7 +751,7 @@ function meetingBlock(){
   const statusLine=!m||past||st==="confirmed"?"":st==="declined"?`<span class="small muted">${decliner?esc(nameOf(decliner.by).split(" ")[0]):"Someone"} can't make ${opts.length?"these times":"this time"}.</span>`:mine?`<span class="small muted">Waiting for ${esc(otherSide())} to ${opts.length?"pick a time":"confirm"}.</span>`:`<span class="small muted">${esc(nameOf(m.proposed_by).split(" ")[0])} ${opts.length?"offered these times — pick one.":"proposed this time."}</span>`;
   const editing=ui.meetingEdit;
   const title=!m?"Next meeting":past?"Last meeting":st==="confirmed"?"Next meeting":"Meeting";
-  const whenHtml=!m?`<p class="when-big">Nothing scheduled.</p>`:opts.length?`<div class="optlist">${opts.map(o=>`<p class="when-mid">${fmtWeek(o)} · ${fmtTime(o)}</p>`).join("")}</div>`:`<p class="when-big">${fmtWeek(m.when)}<br>${fmtTime(m.when)}</p>`;
+  const whenHtml=!m?`<p class="when-big">Nothing scheduled.</p>`:opts.length?`<div class="optlist">${opts.map(o=>`<p class="when-mid">${slotText(o)}</p>`).join("")}</div>`:`<p class="when-big">${fmtWeek(m.when)}<br>${fmtTime(m.when)}</p>`;
   return`<section class="section" id="meeting"><div class="band"><h2>${title}</h2><span class="desc"></span></div>
   <div class="meeting"><div style="display:grid;gap:18px">
     ${whenHtml}${m&&m.where?`<p class="label">${esc(m.where)}</p>`:""}
@@ -736,11 +760,11 @@ function meetingBlock(){
       ${ui.meetHist&&earlier.length?`<div class="mhist">${earlier.map(e=>meetEntry(e,false)).join("")}</div>`:""}
       <div class="mlastrow">${meetEntry(last,true)}${earlier.length?`<button class="chev" id="meetHist" aria-label="${ui.meetHist?"Hide history":"Show history"}" title="${ui.meetHist?"Hide history":"Show history"}">${ui.meetHist?"−":"+"}</button>`:""}</div>
     </div>`:(m&&m.notes?`<p style="max-width:52ch;color:var(--ink-2)">${linkify(m.notes)}</p>`:"")}
-    ${waiting&&!editing?`<form class="editbox" id="meetRespond">${opts.length?`<div class="field"><label>Pick a time</label><div class="picks">${opts.map((o,i)=>`<label class="pick"><input type="radio" name="pick" value="${esc(o)}" ${i?"":"checked"}> ${fmtWeek(o)} · ${fmtTime(o)}</label>`).join("")}</div></div>`:""}<div class="field"><label>Note</label><textarea class="input small" name="message" placeholder="Optional — anything to add, or what would work instead"></textarea></div><div class="actions"><button class="btn tiny" type="submit" value="confirm">Confirm</button><button class="btn ghost tiny" type="submit" value="decline">${opts.length?"None of these work":"Can't make it"}</button></div></form>`:""}
+    ${waiting&&!editing?`<form class="editbox" id="meetRespond">${opts.length?`<div class="field"><label>Pick a time</label><div class="picks">${opts.map((o,i)=>{const x=slotOf(o);return`<div class="pickrow"><label class="pick"><input type="radio" name="pick" value="${i}" ${i?"":"checked"}> ${slotText(o)}</label>${x.to?`<span class="pickat small muted">Start at <input class="input tiny" type="time" data-pickt="${i}" value="${toLocalInput(x.from).slice(11)}" min="${toLocalInput(x.from).slice(11)}" max="${toLocalInput(x.to).slice(11)}"></span>`:""}</div>`;}).join("")}</div></div>`:""}<div class="field"><label>Note</label><textarea class="input small" name="message" placeholder="Optional — anything to add, or what would work instead"></textarea></div><div class="actions"><button class="btn tiny" type="submit" value="confirm">Confirm</button><button class="btn ghost tiny" type="submit" value="decline">${opts.length?"None of these work":"Can't make it"}</button></div></form>`:""}
     ${ui.meetReply&&!editing?`<form class="editbox" id="meetReplyForm"><div class="field"><label>Reply</label><textarea class="input small" name="message" required></textarea></div><div class="actions"><button class="btn tiny" type="submit">Send</button><button class="textlink" type="button" id="meetReplyCancel">Cancel</button></div></form>`:""}
     ${editing?`<form class="editbox" id="meetForm"><p class="label">${m&&!past?"Suggest another time":d?"Schedule a meeting":"Propose a meeting"}</p>
-      <div class="row two"><div class="field"><label>When</label><input class="input" name="when" type="datetime-local" value="${past?"":toLocalInput(m&&m.when)}" required></div><div class="field"><label>Where</label><input class="input" name="where" value="${esc(m?m.where:"")}" placeholder="At the house, Zoom…"></div></div>
-      <div class="row two"><div class="field"><label>Or (optional)</label><input class="input" name="when2" type="datetime-local"></div><div class="field"><label>Or (optional)</label><input class="input" name="when3" type="datetime-local"></div></div>
+      <div class="field"><label>When</label><div class="slots" id="slotRows">${!m||past?slotRow(null):opts.length?opts.map(slotRow).join(""):slotRow(m.when)}</div><div class="actions"><button class="textlink" type="button" id="slotAdd">Add another time</button><span class="small muted">Each can be an exact time or a window. They pick one.</span></div></div>
+      <div class="field"><label>Where</label><input class="input" name="where" value="${esc(m?m.where:"")}" placeholder="At the house, Zoom…"></div>
       <div class="field"><label>Note</label><textarea class="input small" name="notes" placeholder="${d?"What the meeting is for":"Anything to add"}"></textarea></div>
       ${d?`<label class="small checkrow"><input type="checkbox" name="agreed"> Already agreed — mark as confirmed</label>`:""}
       <div class="actions"><button class="btn tiny" type="submit">${d?"Send":"Propose"}</button><button class="textlink" type="button" id="meetCancel">Cancel</button></div></form>`:""}
@@ -752,9 +776,10 @@ async function meetPost(kind,extra){
   const entry={id:uid(),by:me.id,at:new Date().toISOString(),kind,message:(extra.message||"").trim()};
   const m={...m0,thread:[...meetThread(m0),entry],change_request:null};
   if(kind==="propose"||kind==="set"){
-    const opts=kind==="set"?[extra.when]:[extra.when,...(extra.more||[])].filter(Boolean);
-    m.when=opts[0];m.where=extra.where;m.notes=entry.message;m.options=opts.length>1?opts:[];
-    entry.when=opts[0];entry.where=extra.where;if(opts.length>1)entry.options=opts;
+    const opts=[...extra.slots].sort((a,b)=>new Date(slotOf(a).from)-new Date(slotOf(b).from));
+    const keep=opts.length>1||typeof opts[0]!=="string";
+    m.when=slotOf(opts[0]).from;m.where=extra.where;m.notes=entry.message;m.options=keep?opts:[];
+    entry.when=m.when;entry.where=extra.where;if(keep)entry.options=opts;
     m.status=kind==="set"?"confirmed":"proposed";m.proposed_by=me.id;}
   if(kind==="confirm"){m.status="confirmed";if(extra.when){m.when=extra.when;}entry.when=m.when;m.options=[];}
   if(kind==="decline")m.status="declined";
@@ -792,7 +817,7 @@ function prepRow(n,rooms){
 function viewPrep(){
   const rooms=["",...project.rooms];if(!rooms.includes(ui.noteRoom))ui.noteRoom="";
   const nm=nextMeeting(),items=prepItems(),qs=items.filter(n=>n.kind==="prep"),ag=items.filter(n=>n.kind==="agenda");
-  return notesTabs()+`<div class="page-head"><p class="label">Notes · Next meeting</p><h1>${nm?fmtWeek(nm.when):"Next meeting"}</h1><p class="lede">${nm?`${fmtTime(nm.when)}${nm.where?` · ${esc(nm.where)}`:""}${meetStatus(nm)==="proposed"?" · not confirmed yet":""}`:"Nothing scheduled yet. What you prepare here waits for the next meeting or call."}</p></div>
+  return notesTabs()+`<div class="page-head"><p class="label">Notes · Next meeting</p><h1>${nm&&!meetOpts(nm).length?fmtWeek(nm.when):"Next meeting"}</h1><p class="lede">${nm&&meetOpts(nm).length?"Times offered, not confirmed yet.":nm?`${fmtTime(nm.when)}${nm.where?` · ${esc(nm.where)}`:""}${meetStatus(nm)==="proposed"?" · not confirmed yet":""}`:"Nothing scheduled yet. What you prepare here waits for the next meeting or call."}</p></div>
   <section class="section"><div class="band"><h2>Questions to ask</h2><span class="desc"></span></div>
     <div class="notetake"><div class="chips">${rooms.map(r=>`<button class="chip ${ui.noteRoom===r?"on":""}" data-nroom="${esc(r)}">${r?esc(r):"General"}</button>`).join("")}</div>
     <form id="prepQForm" class="noteadd"><div class="noteaddrow"><input class="input" id="prepQ" placeholder="A question — press Enter"><button class="btn tiny" type="submit">Add</button></div></form></div>
@@ -939,8 +964,15 @@ function bind(app){
   const mr=$("#meetReply",app);if(mr)mr.onclick=()=>{ui.meetReply=true;render();const t=$("#meetReplyForm textarea");if(t)t.focus();};
   const mrc=$("#meetReplyCancel",app);if(mrc)mrc.onclick=()=>{ui.meetReply=false;render();};
   const mrf=$("#meetReplyForm",app);if(mrf)mrf.onsubmit=e=>{e.preventDefault();meetPost("note",{message:mrf.elements.message.value});};
-  const mrs=$("#meetRespond",app);if(mrs)mrs.onsubmit=e=>{e.preventDefault();const act=(e.submitter&&e.submitter.value)||"confirm";const pk=mrs.querySelector("input[name=pick]:checked");meetPost(act,{message:mrs.elements.message.value,when:act==="confirm"&&pk?pk.value:null});};
-  const mf=$("#meetForm",app);if(mf)mf.onsubmit=e=>{e.preventDefault();const agreed=mf.elements.agreed&&mf.elements.agreed.checked;const iso=v=>v?new Date(v).toISOString():null;meetPost(agreed?"set":"propose",{when:iso(mf.elements.when.value),more:[iso(mf.elements.when2.value),iso(mf.elements.when3.value)].filter(Boolean),where:mf.elements.where.value.trim(),message:mf.elements.notes.value});};
+  const mrs=$("#meetRespond",app);if(mrs)mrs.onsubmit=e=>{e.preventDefault();const act=(e.submitter&&e.submitter.value)||"confirm";const pk=mrs.querySelector("input[name=pick]:checked");let when=null;
+    if(act==="confirm"&&pk){const x=slotOf(meetOpts(project.meeting)[+pk.value]);if(x.to){const tv=mrs.querySelector(`[data-pickt="${pk.value}"]`).value;if(!tv){toast("Choose a start time");return;}const w=new Date(`${toLocalInput(x.from).slice(0,10)}T${tv}`);if(w<new Date(x.from)||w>new Date(x.to)){toast("Pick a time inside that window");return;}when=w.toISOString();}else when=x.from;}
+    meetPost(act,{message:mrs.elements.message.value,when});};
+  const srw=$("#slotRows",app);if(srw){const wire=()=>srw.querySelectorAll(".slotrow").forEach(r=>{r.querySelector("[name=skind]").onchange=e=>{r.dataset.kind=e.target.value;};r.querySelector("[data-slotdel]").onclick=()=>{if(srw.children.length>1)r.remove();};});wire();$("#slotAdd",app).onclick=()=>{srw.insertAdjacentHTML("beforeend",slotRow(null));wire();const d=srw.lastElementChild.querySelector("[name=sdate]");if(d)d.focus();};}
+  const mf=$("#meetForm",app);if(mf)mf.onsubmit=e=>{e.preventDefault();const agreed=mf.elements.agreed&&mf.elements.agreed.checked;const slots=[];
+    for(const r of mf.querySelectorAll(".slotrow")){const v=readSlot(r);if(typeof v==="string"){toast(v);return;}if(v)slots.push(v.slot);}
+    if(!slots.length){toast("Add a day");return;}
+    if(agreed&&(slots.length>1||typeof slots[0]!=="string")){toast("To mark it confirmed, give one exact time");return;}
+    meetPost(agreed?"set":"propose",{slots,where:mf.elements.where.value.trim(),message:mf.elements.notes.value});};
   // meeting notes
   app.querySelectorAll("[data-nroom]").forEach(b=>b.onclick=()=>{ui.noteRoom=b.dataset.nroom;ui.focusNote=true;render();});
   const np=$("#notesPick",app);if(np)np.onchange=()=>{ui.notesMeeting=np.value;ui.notesDrafts=null;ui.sessionEdit=false;ui.sessionDel=false;render();};

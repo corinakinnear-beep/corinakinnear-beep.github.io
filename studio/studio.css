@@ -362,3 +362,14 @@ footer{max-width:var(--max);margin:0 auto;padding:0 var(--gutter-r) calc(80px + 
 .catmanage{display:grid;gap:8px;max-width:520px;margin-top:6px}
 .catrow{display:flex;gap:10px;align-items:center}
 .catrow input{flex:1}
+/* offered times: rows in the form, start time when picking a window */
+.slots{display:grid;gap:10px}
+.slotrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.slotrow .input{width:auto}
+.slotrow:not([data-kind=at]):not([data-kind=between]):not([data-kind=after]) [name=st1]{display:none}
+.slotrow:not([data-kind=between]) [name=st2],.slotrow:not([data-kind=between]) .sto{display:none}
+.slots .slotrow:only-child [data-slotdel]{display:none}
+.pickrow{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.pickat{display:none;align-items:center;gap:8px}
+.pickat .input{width:auto}
+.pickrow:has(input[type=radio]:checked) .pickat{display:inline-flex}

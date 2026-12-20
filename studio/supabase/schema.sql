@@ -849,3 +849,44 @@ update public.designer_notes set
   body = concat_ws(E'\n', nullif(title,''), nullif(contact,''), nullif(link,''), nullif(body,'')), title = '', contact = '', link = ''
   where title <> '' or contact <> '' or link <> '';
 update public.designer_notes set kind = case kind when 'product' then 'Products' when 'vendor' then 'Vendors' when 'contractor' then 'Contractors' when 'other' then '' else kind end;
+
+-- Offered meeting times can be an exact time (a string) or a window {from,to,label}
+create or replace function public.slot_text(o jsonb) returns text
+language sql stable set search_path = public as $$
+  select case when jsonb_typeof(o) = 'string'
+    then to_char((o #>> '{}')::timestamptz at time zone 'America/Los_Angeles', 'FMDay, FMMonth FMDD at FMHH12:MI AM')
+    else to_char((o->>'from')::timestamptz at time zone 'America/Los_Angeles', 'FMDay, FMMonth FMDD') || ', ' ||
+      coalesce(nullif(o->>'label',''),
+        to_char((o->>'from')::timestamptz at time zone 'America/Los_Angeles', 'FMHH12:MI AM')
+        || coalesce(' – ' || to_char((o->>'to')::timestamptz at time zone 'America/Los_Angeles', 'FMHH12:MI AM'), ''))
+  end
+$$;
+
+create or replace function public.on_meeting_thread() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare pname text; who text; author_role text; e jsonb; n_old int; whenx text; subj text; bod text; offered boolean;
+begin
+  n_old := case when tg_op = 'INSERT' then 0 else coalesce(jsonb_array_length(old.thread), 0) end;
+  if coalesce(jsonb_array_length(new.thread), 0) <= n_old then return new; end if;
+  e := new.thread -> (jsonb_array_length(new.thread) - 1);
+  select name into pname from public.projects where id = new.project_id;
+  select coalesce(name, email) into who from public.profiles where id = (e->>'by')::uuid;
+  select role into author_role from public.project_members where project_id = new.project_id and user_id = (e->>'by')::uuid;
+  offered := e->>'kind' = 'propose' and coalesce(jsonb_array_length(new.options), 0) >= 1;
+  if offered then
+    select string_agg(public.slot_text(o), ' or ') into whenx from jsonb_array_elements(new.options) o;
+    whenx := whenx || coalesce(' · ' || nullif(new."where", ''), '');
+  else
+    whenx := to_char(new."when" at time zone 'America/Los_Angeles', 'FMDay, FMMonth FMDD at FMHH12:MI AM') || coalesce(' · ' || nullif(new."where", ''), '');
+  end if;
+  subj := coalesce(who, 'Someone') || case e->>'kind'
+      when 'propose' then case when offered then ' offered meeting times · ' else ' proposed a meeting · ' end
+      when 'set' then ' scheduled a meeting · '
+      when 'confirm' then ' confirmed the meeting · '
+      when 'decline' then ' can''t make the meeting · '
+      else ' replied about the meeting · ' end || pname;
+  bod := case when e->>'kind' in ('propose', 'set', 'confirm', 'decline') then whenx else '' end
+      || case when coalesce(e->>'message', '') <> '' then case when e->>'kind' in ('propose', 'set', 'confirm', 'decline') then ' — ' else '' end || (e->>'message') else '' end;
+  perform public.notify_project(new.project_id, (e->>'by')::uuid, case when author_role = 'designer' then 'client' else 'designer' end, subj, left(bod, 600), '#timeline');
+  return new;
+end $$;
