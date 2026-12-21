@@ -85,7 +85,7 @@ section[hidden]{display:none}
     <header>
       <p class="eyebrow">ADU, Venice</p>
       <h1>241 5th Ave</h1>
-      <p class="lede">New bathroom: the upstairs bath is 7 ft by 6 ft, with the toilet across from the door, the sink on the east wall and the shower on the west wall. 15 risers at 7.2", the bottom step 4'-0" from the alley line, and the upstairs replanned as a bedroom, closet and patio.</p>
+      <p class="lede">New bathroom: the upstairs bath is 7 ft by 6 ft, with the toilet across from the door, a pedestal sink on the east wall and the shower on the west wall. 15 risers at 7.2", the bottom step 4'-0" from the alley line, and the upstairs replanned as a bedroom, closet and patio.</p>
     </header>
 
     <section aria-labelledby="l-view">
@@ -407,9 +407,14 @@ var SR=9/15, ST=10/12, Z0=BD+2.67, ZT=Z0-14*ST;   /* straight stair: 15 risers a
   swing(11.6,DKN,0,Math.PI/2,2,fy);                             /* office door, 2 ft, opens into the bedroom, hinged on the plan-east side */
   box(1.7,4.45,F2+.05,F2+6.67,6.81,6.93,M.door,G.upper); box(4.3,4.36,F2+3,F2+3.4,6.79,6.95,M.brass,G.upper);   /* bath pocket door: 32 in clear, slides west into the wall behind the shower; drawn 6 in out of its pocket so it can be seen */
   /* patio door: a two-panel slider, 6 ft wide, so nothing swings onto the patio */
-  box(4.345,5.745,F2+.75,F2+1.6,.75,2.42,M.white,G.upper); box(4.695,5.395,F2+3,F2+3.5,.69,.76,M.brass,G.upper,true);   /* wall-hung toilet on the north wall, across from the door, 21 in projection: centreline 15.5 in from the shower wall and 15.5 in from the line of the vanity front, 51 in clear in front */
-  box(6.36,7.67,F2,F2+2.8,2.7,5.7,M.built,G.upper); box(6.337,7.67,F2+2.8,F2+2.95,2.68,5.72,M.top,G.upper); box(7.45,7.52,F2+2.95,F2+3.45,4.15,4.25,M.brass,G.upper);   /* 36 in vanity on the east wall, 16 in deep so it stays out of the toilet's clear space */
-  box(6.5,7.35,F2+2.953,F2+2.96,3.4,5,M.white,G.upper,true); box(7.62,7.67,F2+3.7,F2+6.5,3.4,5,M.glass,G.upper,true);   /* basin, and a mirror over it */
+  box(4.583,5.983,F2+.75,F2+1.6,.75,2.42,M.white,G.upper); box(4.933,5.633,F2+3,F2+3.5,.69,.76,M.brass,G.upper,true);   /* wall-hung toilet on the north wall, centred across from the door, 21 in projection: centreline 18 in from the shower wall and 28 in from the east wall */
+  (function(){ var sh=new THREE.Shape(), a=4.42, b=5.92, f=6.42, k=.55;   /* pedestal sink on the east wall: 18 in wide, 15 in deep, starting 24 in past the front of the toilet, 9 in from the south wall */
+    sh.moveTo(7.67,a); sh.lineTo(f+k,a); sh.quadraticCurveTo(f,a,f,a+k); sh.lineTo(f,b-k); sh.quadraticCurveTo(f,b,f+k,b); sh.lineTo(7.67,b); sh.lineTo(7.67,a);
+    var m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.5,bevelEnabled:false,curveSegments:16}),M.white); m.rotation.x=Math.PI/2; m.position.y=F2+2.85; m.castShadow=true; m.receiveShadow=true; G.upper.add(m); edge(m);
+    cyl(7.2,F2,F2+2.36,5.17,.27,M.white,G.upper); cyl(7.2,F2,F2+.12,5.17,.37,M.white,G.upper);
+    var bowl=cyl(6.95,F2+2.852,F2+2.862,5.17,.5,M.top,G.upper); bowl.scale.set(.8,1,1.15); })();
+  box(7.47,7.54,F2+2.85,F2+3.3,5.13,5.21,M.brass,G.upper); box(7.25,7.47,F2+3.22,F2+3.3,5.13,5.21,M.brass,G.upper);
+  box(7.62,7.67,F2+3.7,F2+6.5,4.42,5.92,M.glass,G.upper,true);   /* mirror over the sink */
 })();
 
 /* ---------- roof ---------- */
