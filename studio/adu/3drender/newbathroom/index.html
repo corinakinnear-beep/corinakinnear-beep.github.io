@@ -359,8 +359,8 @@ var SR=9/15, ST=10/12, Z0=BD+2.67, ZT=Z0-14*ST;   /* straight stair: 15 risers a
   box(.3,BW-.3,CEIL1,F2,.3,BD-.3,M.floor2,G.upper);                      /* floor structure */
   box(T,DK,F2,F2+.05,DKN,BD-T,M.deck,G.upper,true);
   /* duplex-side (plan north) wall: the ribbon window from the original model */
-  extWall('x',0,[[0,F2],[BW,F2],[BW,RF],[0,RF]],[[10.035,17.035,13.5,16]],G.upper,true);
-  fill('x',0,T,10.035,17.035,13.5,16,'awn',1,G.upper,-1);                   /* centred on the bedroom's north wall, bath wall to east wall */
+  extWall('x',0,[[0,F2],[BW,F2],[BW,RF],[0,RF]],[[12,17,13.5,16]],G.upper,true);
+  fill('x',0,T,12,17,13.5,16,'awn',1,G.upper,-1);                   /* 60 x 30 in awning, 3 ft from the inside of the east wall */
   box(18.5,BW-T,F2,F2+1.92,T,1.683,M.built,G.upper); box(18.47,BW-T,F2+1.92,F2+2,T,1.683,M.top,G.upper);            /* bedside table, north: 12 in wide, 18 in deep */
   box(18.5,BW-T,F2,F2+1.92,8.017,SJN-T,M.built,G.upper); box(18.47,BW-T,F2+1.92,F2+2,8.017,SJN-T,M.top,G.upper);    /* bedside table, south: 12 in wide, 18 in deep */
   box(13.03,19.7,F2,F2+1.6,1.683,8.017,M.soft,G.upper); box(19.7,BW-T,F2,F2+3.4,1.683,8.017,M.soft,G.upper);        /* king bed, 76 x 80 in, headboard on the plan-east wall, centred in the indent */
@@ -475,7 +475,7 @@ dim([-3.7,F2,ZT],[-3.7,F2,ZT-3],3,0,'Landing ');
 dim([-1.5,g0,BD+6.67],[-1.5,g0,Z0],4,0);
 dim([-.6,F2+.1,0],[-.6,F2+.1,ZT-3],ZT-3,2,'Door from east corner ');
 dim([-.6,F2+.1,ZT],[-.6,F2+.1,DKN],DKN-ZT,2,'To deck ');
-dim([9.57,F2+.1,4.6],[13.03,F2+.1,4.6],3.46,2,'Foot of bed '); dim([7.07,F2+7.6,9.1],[9.57,F2+7.6,9.1],2.5,2,'Shelving '); dim([16.4,F2+.1,T],[16.4,F2+.1,1.683],1.013,2,'Beside bed '); dim([17.4,F2+.1,8.017],[17.4,F2+.1,SJN-T],SJN-T-8.017,2,'Beside bed '); dim([15.2,F2+.1,8.017],[15.2,F2+.1,DKN-2.45],DKN-2.45-8.017,2,'Bed to counter '); dim([T,F2+.1,6.3],[7.67,F2+.1,6.3],7,2,'Bath '); dim([8.07,F2+7.6,2],[9.57,F2+7.6,2],1.5,2,'Shelving '); dim([3.95,F2+.1,7.4],[6.617,F2+.1,7.4],2.667,2,'Pocket door, clear ');
+dim([9.57,F2+.1,4.6],[13.03,F2+.1,4.6],3.46,2,'Foot of bed '); dim([7.07,F2+7.6,9.1],[9.57,F2+7.6,9.1],2.5,2,'Shelving '); dim([12,16.3,T],[17,16.3,T],5,2,'Window '); dim([17,16.3,T],[BW-T,16.3,T],3,2); dim([16.4,F2+.1,T],[16.4,F2+.1,1.683],1.013,2,'Beside bed '); dim([17.4,F2+.1,8.017],[17.4,F2+.1,SJN-T],SJN-T-8.017,2,'Beside bed '); dim([15.2,F2+.1,8.017],[15.2,F2+.1,DKN-2.45],DKN-2.45-8.017,2,'Bed to counter '); dim([T,F2+.1,6.3],[7.67,F2+.1,6.3],7,2,'Bath '); dim([8.07,F2+7.6,2],[9.57,F2+7.6,2],1.5,2,'Shelving '); dim([3.95,F2+.1,7.4],[6.617,F2+.1,7.4],2.667,2,'Pocket door, clear ');
 dim([T,F2+.1,BD-T-.6],[DK,F2+.1,BD-T-.6],DK-T,2); dim([DK+T,F2+.1,BD-T-2.2],[SJ-T,F2+.1,BD-T-2.2],SJ-DK-2*T,2,'Closet '); dim([11.6,F2+.1,DKN+.9],[13.6,F2+.1,DKN+.9],2,2,'Closet door ');
 
 /* ---------- state ---------- */
