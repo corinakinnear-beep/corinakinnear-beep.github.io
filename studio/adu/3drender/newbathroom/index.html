@@ -85,7 +85,7 @@ section[hidden]{display:none}
     <header>
       <p class="eyebrow">ADU, Venice</p>
       <h1>241 5th Ave</h1>
-      <p class="lede">New bathroom: the upstairs bath 2 ft wider, with the sink across from the door, the toilet on the east wall and the shower on the west wall. 15 risers at 7.2", the bottom step 4'-0" from the alley line, and the upstairs replanned as a bedroom, closet and patio.</p>
+      <p class="lede">New bathroom: the upstairs bath is 7 ft by 5 ft 6 in, with the sink across from the door, the toilet on the east wall and the shower on the west wall. 15 risers at 7.2", the bottom step 4'-0" from the alley line, and the upstairs replanned as a bedroom, closet and patio.</p>
     </header>
 
     <section aria-labelledby="l-view">
@@ -364,22 +364,23 @@ var SR=9/15, ST=10/12, Z0=BD+2.67, ZT=Z0-14*ST;   /* straight stair: 15 risers a
   box(18.5,BW-T,F2,F2+1.92,T,1.683,M.built,G.upper); box(18.47,BW-T,F2+1.92,F2+2,T,1.683,M.top,G.upper);            /* bedside table, north: 12 in wide, 18 in deep */
   box(18.5,BW-T,F2,F2+1.92,8.017,SJN-T,M.built,G.upper); box(18.47,BW-T,F2+1.92,F2+2,8.017,SJN-T,M.top,G.upper);    /* bedside table, south: 12 in wide, 18 in deep */
   box(13.03,19.7,F2,F2+1.6,1.683,8.017,M.soft,G.upper); box(19.7,BW-T,F2,F2+3.4,1.683,8.017,M.soft,G.upper);        /* king bed, 76 x 80 in, headboard on the plan-east wall, centred in the indent */
-  (function(){ var sh=function(y0,y1,z0,z1){ box(9.07,9.57,F2+y0,F2+y1,z0,z1,M.built,G.upper); }, dp=function(y0,y1,z0,z1){ box(7.07,9.57,F2+y0,F2+y1,z0,z1,M.built,G.upper); };   /* built-in on the bedroom's west wall: sh = 6 in deep along the bath, dp = 2 ft 6 in deep south of the bath; one flush front */
+  (function(){ var sh=function(y0,y1,z0,z1){ box(8.07,9.57,F2+y0,F2+y1,z0,z1,M.built,G.upper); }, dp=function(y0,y1,z0,z1){ box(7.07,9.57,F2+y0,F2+y1,z0,z1,M.built,G.upper); };   /* built-in on the bedroom's west wall: sh = 1 ft 6 in deep along the bath, dp = 2 ft 6 in deep south of the bath; one flush front */
     sh(0,7.4,T,.75); sh(0,7.4,3.2,3.28); sh(0,7.4,7.19,7.267); dp(0,7.4,7.267,7.344); dp(0,7.4,9.69,9.767);   /* uprights */
     sh(7.32,7.4,T,7.267); dp(7.32,7.4,7.267,9.767); sh(0,.85,.75,3.2); sh(0,.85,3.28,7.19); dp(0,.85,7.344,9.69); /* top, and a closed base */
     sh(2.75,2.83,3.28,7.19); sh(5.8,5.88,3.28,7.19);                                  /* shelf between fireplace and TV, shelf above the TV */
     [2.2,3.5,4.8,6.1].forEach(function(y){ sh(y,y+.08,.75,3.2); dp(y,y+.08,7.344,9.69); });   /* open shelves in the north and south bays */
   })();
-  box(9.07,9.153,F2+3.4,F2+5.44,3.45,7.08,M.dark,G.upper);                    /* TV in the middle bay, centred across from the bed */
-  box(9.07,9.203,F2+1,F2+2.4,3.52,7.02,M.dark,G.upper); box(9.203,9.223,F2+1.15,F2+2.25,3.67,6.87,M.glow,G.upper,true);   /* electric fireplace below it */
+  box(8.07,8.99,F2+.85,F2+7.32,3.28,7.19,M.built,G.upper); box(7.07,8.07,F2,F2+7.4,6.57,7.267,M.built,G.upper);   /* closed back behind the TV bay, so the TV sits 7 in behind the front; filler beside the bath's corner */
+  box(8.99,9.073,F2+3.4,F2+5.44,3.45,7.08,M.dark,G.upper);                    /* TV in the middle bay, centred across from the bed */
+  box(8.99,9.123,F2+1,F2+2.4,3.52,7.02,M.dark,G.upper); box(9.123,9.143,F2+1.15,F2+2.25,3.67,6.87,M.glow,G.upper,true);   /* electric fireplace below it */
   box(14,SJ-T,F2,F2+2.88,DKN-2.4,DKN-.4,M.built,G.upper); box(13.95,SJ-T,F2+2.88,F2+3,DKN-2.45,DKN-.4,M.top,G.upper);   /* kitchenette: 5 ft counter on the bedroom's south wall, from the storage door to the east wall */
   box(17.5,18.75,F2+2.95,F2+3.02,DKN-1.9,DKN-.75,M.dark,G.upper); box(18.085,18.165,F2+3,F2+3.6,DKN-.7,DKN-.62,M.brass,G.upper);   /* one small bar sink, at the east end */
   box(15.6,17.4,F2+.2,F2+2.8,DKN-2.43,DKN-2.4,M.white,G.upper);               /* under-counter fridge front, below the clear counter between the burner and the sink */
   box(14.5,15.5,F2+3,F2+3.05,DKN-2.1,DKN-.75,M.dark,G.upper,true);          /* single burner, 12 in wide, at the west end, 2 ft of clear counter before the sink */
   (function(){ var c=new THREE.Mesh(new THREE.CylinderGeometry(.33,.33,.04,28),M.steel); c.position.set(15,F2+3.07,DKN-1.42); G.upper.add(c); })();
   /* north wall with the entry door at the top of the stair, then the deck guard wall */
-  extWall('n',0,[[0,F2],[DKN,F2],[DKN,RF],[0,RF]],[[3.767,6.767,15,16],[ZT-3,ZT,F2,F2+6.67]],G.upper,true);
-  fill('n',0,T,3.767,6.767,15,16,'win',1,G.upper);
+  extWall('n',0,[[0,F2],[DKN,F2],[DKN,RF],[0,RF]],[[2.97,5.97,15,16],[ZT-3,ZT,F2,F2+6.67]],G.upper,true);
+  fill('n',0,T,2.97,5.97,15,16,'win',1,G.upper);
   fill('n',0,T,ZT-3,ZT,F2,F2+6.67,'door',1,G.upper);
   box(0,T,F2,F2+3.5,DKN,BD,M.ext,G.upper); box(0,DK,F2,F2+3.5,BD-T,BD,M.ext,G.upper);
   /* south wall, stepping in one foot toward the alley */
@@ -395,22 +396,22 @@ var SR=9/15, ST=10/12, Z0=BD+2.67, ZT=Z0-14*ST;   /* straight stair: 15 risers a
   fill('x',BD-T,T,12.85,15.35,F2+3.5,F2+7,'win',1,G.upper);
   iwall('x',DKN-.2,DK+T,SJ-T,F2,CEIL2,[[11.6,13.6]],G.upper);
   /* bath */
-  iwall('n',8.87,T,7.267,F2,CEIL2,null,G.upper);   /* bath's east wall, 2 ft further east */
-  iwall('n',6.87,7.267,9.767,F2,CEIL2,null,G.upper);   /* screen wall, unchanged: 2 ft 6 in south of the bath */
-  iwall('x',7.067,T,8.67,F2,CEIL2,[[4.1,6.43]],G.upper);   /* bath door moved 1 ft 7 in east */
+  iwall('n',7.87,T,6.57,F2,CEIL2,null,G.upper);   /* bath's east wall: 7 ft clear inside */
+  iwall('n',6.87,6.57,9.767,F2,CEIL2,null,G.upper);   /* screen wall south of the bath */
+  iwall('x',6.37,T,7.67,F2,CEIL2,[[3.95,6.28]],G.upper);   /* bath's south wall and door: 5 ft 6 in clear inside */
   box(1.2,4,F2+5.4,F2+5.7,DKN-T-.08,DKN-T,M.built,G.upper);                 /* coat rail on the south wall, west of the glass doors: 2 ft 10 in long, 5 ft 6 in above the floor */
   [1.5,2.05,2.6,3.15,3.7].forEach(function(x){ box(x-.04,x+.04,F2+5.42,F2+5.55,DKN-T-.3,DKN-T-.08,M.brass,G.upper); });   /* five hooks */
-  box(T,8.67,F2,F2+.03,T,6.867,M.tile,G.upper,true);
-  box(T,3.67,F2+.03,F2+.14,T,6.867,M.tile,G.upper,true); shapeWall('n',3.67,.3,wavy(T,4.05,F2,F2+7.6,.38),null,M.int,G.upper);   /* shower: 3 ft deep along the whole west wall, entered at its south end */
+  box(T,7.67,F2,F2+.03,T,6.17,M.tile,G.upper,true);
+  box(T,3.67,F2+.03,F2+.14,T,6.17,M.tile,G.upper,true); shapeWall('n',3.67,.2,wavy(T,3.65,F2,F2+7.6,.35),null,M.int,G.upper);   /* shower: 3 ft deep along the whole west wall, entered at its south end */
   box(T,T+.1,F2+6.6,F2+6.7,2.1,2.2,M.brass,G.upper,true); box(T,1.5,F2+6.7,F2+6.76,2.1,2.2,M.brass,G.upper,true); cyl(1.5,F2+6.6,F2+6.68,2.15,.33,M.brass,G.upper);   /* shower head on the west wall */
   var fy=F2+.07;
   swing(T,ZT-3,Math.PI/2,0,3,fy);                                         /* entry door, hinged on the bath side */
   swing(11.6,DKN,0,Math.PI/2,2,fy);                             /* office door, 2 ft, opens into the bedroom, hinged on the plan-east side */
-  swing(6.43,6.867,-Math.PI,-Math.PI/2,2.33,fy);                           /* bath door, 2 ft 4 in, opens into the bath, hinged on the toilet side */
+  swing(3.95,6.17,-Math.PI/2,0,2.33,fy);                                   /* bath door, 2 ft 4 in, opens into the bath, hinged on the shower side so it clears the toilet */
   /* patio door: a two-panel slider, 6 ft wide, so nothing swings onto the patio */
-  box(6.92,8.59,F2+.75,F2+1.6,3.95,5.35,M.white,G.upper); box(8.58,8.65,F2+3,F2+3.5,4.3,5,M.brass,G.upper,true);   /* wall-hung toilet on the east wall, open on both sides, 21 in projection: 2 ft 2 in from its centreline to the south wall and to the vanity line */
-  box(4.015,6.515,F2,F2+2.8,T,2.42,M.built,G.upper); box(3.97,6.565,F2+2.8,F2+2.95,T,2.47,M.top,G.upper); box(5.215,5.315,F2+2.95,F2+3.45,.87,.94,M.brass,G.upper);   /* 30 in vanity, 21 in deep, centred across from the door */
-  box(4.5,6.03,F2+2.953,F2+2.96,1.15,2.2,M.white,G.upper,true); box(4.5,6.03,F2+3.7,F2+6.5,T,T+.05,M.glass,G.upper,true);   /* basin, and a mirror over it */
+  box(5.92,7.59,F2+.75,F2+1.6,3.2,4.6,M.white,G.upper); box(7.58,7.65,F2+3,F2+3.5,3.55,4.25,M.brass,G.upper,true);   /* wall-hung toilet on the east wall, open on both sides, 21 in projection: centreline 17 in from the counter line, 2 ft 3 in from the south wall, 2 ft clear in front */
+  box(3.87,6.365,F2,F2+2.8,T,2.42,M.built,G.upper); box(3.87,6.4,F2+2.8,F2+2.95,T,2.47,M.top,G.upper); box(5.065,5.165,F2+2.95,F2+3.45,.87,.94,M.brass,G.upper);   /* 30 in vanity, 21 in deep, centred across from the door */
+  box(4.35,5.88,F2+2.953,F2+2.96,1.15,2.2,M.white,G.upper,true); box(4.35,5.88,F2+3.7,F2+6.5,T,T+.05,M.glass,G.upper,true);   /* basin, and a mirror over it */
 })();
 
 /* ---------- roof ---------- */
@@ -441,7 +442,7 @@ var labelBox=document.getElementById('labels'), labels=[];
 function addLabel(o){ var el=document.createElement('div'); el.className='site-label'+(o.cls?' '+o.cls:''); labelBox.appendChild(el); o.el=el; labels.push(o); return o; }
 function label(text,x,y,n,level,size,plain){ addLabel({kind:'room',text:text,x:x,y:y,n:n,level:level,size:size,cls:plain?'plain':''}); }
 label('Living and kitchen',9.5,2,14,1); label('Bedroom',15.2,3.6,4.3,1); label('Bath',4.3,2,3.6,1,[7.417,6]);
-label('Bedroom',12.5,F2+1.5,11.3,2); label('Closet',15.2,F2+1.5,16,2,[7.69,5]); label('Bath',5.3,F2+3,3.7,2,[8,6.2]); label('Shower',2.17,F2+3,3.2,2,[3,6.2]); label('Patio',5.67,F2+1,16.8,2,[10,5]);
+label('Bedroom',12.5,F2+1.5,11.3,2); label('Closet',15.2,F2+1.5,16,2,[7.69,5]); label('Bath',5.1,F2+3,3.1,2,[7,5.5]); label('Shower',2.17,F2+3,2.6,2,[3,5.5]); label('Patio',5.67,F2+1,16.8,2,[10,5]);
 label('Closet',9.9,7.9,5,1); label('Coats and shoes',19.3,6.4,17.6,1); label('Kitchenette',16.5,F2+3.4,12.4,2,[5,2]); label('Built-in',8.32,F2+7.9,7.7,2); label('Tool storage',-3.6,3.2,ZT+2.5,0);
 label('Stair lands here',-1.5,F2+1.4,ZT-1.5,0); label('Existing duplex',6,15,-28,0);
 label('Alley',6,GR,BD+17,0,null,true); label('5th Ave',6,GR,-90,0,null,true); label('North',-24,GR,6,0,null,true);
@@ -471,7 +472,7 @@ dim([-3.7,F2,ZT],[-3.7,F2,ZT-3],3,0,'Landing ');
 dim([-1.5,g0,BD+6.67],[-1.5,g0,Z0],4,0);
 dim([-.6,F2+.1,0],[-.6,F2+.1,ZT-3],ZT-3,2,'Door from east corner ');
 dim([-.6,F2+.1,ZT],[-.6,F2+.1,DKN],DKN-ZT,2,'To deck ');
-dim([9.57,F2+.1,4.6],[13.03,F2+.1,4.6],3.46,2,'Foot of bed '); dim([7.07,F2+7.6,9.1],[9.57,F2+7.6,9.1],2.5,2,'Shelving '); dim([16.4,F2+.1,T],[16.4,F2+.1,1.683],1.013,2,'Beside bed '); dim([17.4,F2+.1,8.017],[17.4,F2+.1,SJN-T],SJN-T-8.017,2,'Beside bed '); dim([15.2,F2+.1,8.017],[15.2,F2+.1,DKN-2.45],DKN-2.45-8.017,2,'Bed to counter '); dim([T,F2+.1,6.3],[8.67,F2+.1,6.3],8,2,'Bath '); dim([9.07,F2+7.6,2],[9.57,F2+7.6,2],.5,2,'Shelving '); dim([4.1,F2+.1,7.6],[6.43,F2+.1,7.6],2.33,2,'Bath door ');
+dim([9.57,F2+.1,4.6],[13.03,F2+.1,4.6],3.46,2,'Foot of bed '); dim([7.07,F2+7.6,9.1],[9.57,F2+7.6,9.1],2.5,2,'Shelving '); dim([16.4,F2+.1,T],[16.4,F2+.1,1.683],1.013,2,'Beside bed '); dim([17.4,F2+.1,8.017],[17.4,F2+.1,SJN-T],SJN-T-8.017,2,'Beside bed '); dim([15.2,F2+.1,8.017],[15.2,F2+.1,DKN-2.45],DKN-2.45-8.017,2,'Bed to counter '); dim([T,F2+.1,5.7],[7.67,F2+.1,5.7],7,2,'Bath '); dim([8.07,F2+7.6,2],[9.57,F2+7.6,2],1.5,2,'Shelving '); dim([3.95,F2+.1,6.9],[6.28,F2+.1,6.9],2.33,2,'Bath door ');
 dim([T,F2+.1,BD-T-.6],[DK,F2+.1,BD-T-.6],DK-T,2); dim([DK+T,F2+.1,BD-T-2.2],[SJ-T,F2+.1,BD-T-2.2],SJ-DK-2*T,2,'Closet '); dim([11.6,F2+.1,DKN+.9],[13.6,F2+.1,DKN+.9],2,2,'Closet door ');
 
 /* ---------- state ---------- */
@@ -494,7 +495,7 @@ var ROOMS={
   office:{p:[12.6,F2+5.3,16.5],yaw:1.5},
   deck:{p:[2,F2+5.3,15.3],yaw:2.2},
   bath1:{p:[5.2,5.3,5.7],yaw:-.73},
-  bath2:{p:[5.27,F2+5.3,7.1],yaw:0}   /* in the doorway, facing the sink */
+  bath2:{p:[5.12,F2+5.3,6.5],yaw:0}   /* in the doorway, facing the sink */
 };
 var el={roof:document.getElementById('c-roof'),upper:document.getElementById('c-upper'),labels:document.getElementById('c-labels'),dims:document.getElementById('c-dims'),
   cut:document.getElementById('cut'),cutv:document.getElementById('cutv'),hint:document.getElementById('hint'),pad:document.getElementById('pad'),
