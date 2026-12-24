@@ -53,7 +53,13 @@ tr.show td{color:var(--ink)} tr.show td.d{color:var(--glow)}
 .item p{margin:0 0 20px;max-width:60ch}
 .item .when{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
 video{width:100%;height:auto;display:block;background:var(--deep)}
-audio{width:100%;max-width:640px;display:block}
+.player{display:flex;align-items:center;gap:14px;max-width:640px;padding:10px 18px 10px 10px;border-radius:999px;background:rgba(246,237,230,.30)}
+.pp{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--ink);color:var(--red);display:grid;place-items:center;cursor:pointer}
+.pp svg{fill:currentColor}
+.tm{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums;min-width:38px}
+.player input{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:3px;border-radius:2px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--p,0%) 100% no-repeat,rgba(246,237,230,.35);outline:none;cursor:pointer}
+.player input::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--ink);border:0}
+.player input::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--ink);border:0}
 footer{max-width:1100px;margin:0 auto;padding:40px clamp(20px,4vw,48px) 60px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
 @media (max-width:640px){td.d{font-size:21px;width:auto} td.d span{width:36px} td{font-size:14px} td.t{white-space:nowrap} td.loc{font-size:10px}}
 </style>
@@ -126,7 +132,13 @@ footer{max-width:1100px;margin:0 auto;padding:40px clamp(20px,4vw,48px) 60px;dis
       <div class="when">Rehearsal 1 · Dec 22 · Diavolo</div>
       <h3>Introduction to the piece</h3>
       <p>The voice memo of Corina's introduction from the first rehearsal. About 30 minutes.</p>
-      <audio controls preload="none" src="media/introduction.m4a"></audio>
+      <div class="player" id="memo">
+        <button class="pp" aria-label="Play"><svg viewBox="0 0 24 24" width="16" height="16"><path class="i-play" d="M7 4.5v15l12.5-7.5z"/><path class="i-pause" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" style="display:none"/></svg></button>
+        <span class="tm">0:00</span>
+        <input type="range" min="0" max="1000" value="0" aria-label="Seek">
+        <span class="tm dur">29:44</span>
+        <audio preload="metadata" src="media/introduction.m4a"></audio>
+      </div>
     </div>
     <div class="item">
       <div class="when">Rehearsal 1 · Dec 22 · Diavolo</div>
@@ -141,6 +153,15 @@ footer{max-width:1100px;margin:0 auto;padding:40px clamp(20px,4vw,48px) 60px;dis
 const links=[...document.querySelectorAll('nav a')];
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
 document.querySelectorAll('section').forEach(s=>io.observe(s));
+(()=>{const w=document.getElementById('memo'),a=w.querySelector('audio'),b=w.querySelector('.pp'),r=w.querySelector('input'),t=w.querySelector('.tm'),d=w.querySelector('.dur'),pl=w.querySelector('.i-play'),pa=w.querySelector('.i-pause');
+const f=x=>{x=Math.floor(x||0);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+const set=p=>{r.value=p*1000;r.style.setProperty('--p',(p*100)+'%')};
+b.onclick=()=>a.paused?a.play():a.pause();
+a.onplay=()=>{pl.style.display='none';pa.style.display='';b.setAttribute('aria-label','Pause')};
+a.onpause=()=>{pl.style.display='';pa.style.display='none';b.setAttribute('aria-label','Play')};
+a.onloadedmetadata=()=>d.textContent=f(a.duration);
+a.ontimeupdate=()=>{t.textContent=f(a.currentTime);if(a.duration)set(a.currentTime/a.duration)};
+r.oninput=()=>{if(a.duration)a.currentTime=r.value/1000*a.duration;set(r.value/1000)};})();
 </script>
 </body>
 </html>
