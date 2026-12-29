@@ -62,6 +62,11 @@ video{width:100%;height:auto;display:block;background:var(--deep)}
 .player input::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--ink);border:0}
 .player input::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--ink);border:0}
 footer{max-width:1100px;margin:0 auto;padding:40px clamp(20px,4vw,48px) 60px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+.ig{margin-top:50px}
+.ig h3{font-family:var(--serif);font-weight:400;color:var(--ink);font-size:30px;margin:0 0 6px;line-height:1.15}
+.ig p{margin:0 0 18px;max-width:60ch;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.ig button{border:1px solid var(--line);border-radius:2px;background:none;color:var(--ink);font:500 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:11px 16px;cursor:pointer}
+.ig button:hover{border-color:var(--ink)}
 @media (max-width:640px){td.d{font-size:21px;width:auto} td.d span{width:36px} td{font-size:14px} td.t{white-space:normal} td.loc{font-size:10px}}
 </style>
 </head>
@@ -105,6 +110,11 @@ footer{max-width:1100px;margin:0 auto;padding:40px clamp(20px,4vw,48px) 60px;dis
 <li>Maiko Okajima</li>
 <li>Celine Sauquillo Davis</li>
     </ul>
+    <div class="ig">
+      <h3>Instagram</h3>
+      <p id="handles">@toucansmom @janaeholster</p>
+      <button type="button" id="copy">Copy all</button>
+    </div>
   </section>
 
   <section id="schedule">
@@ -175,6 +185,9 @@ footer{max-width:1100px;margin:0 auto;padding:40px clamp(20px,4vw,48px) 60px;dis
 </main>
 <footer><span>AFTER LIGHT · Corina Kinnear</span><span>parladesigns.com</span></footer>
 <script>
+document.getElementById('copy').onclick=async e=>{const b=e.currentTarget,h=document.getElementById('handles');
+try{await navigator.clipboard.writeText(h.textContent.trim());b.textContent='Copied';setTimeout(()=>b.textContent='Copy all',2000)}
+catch(_){getSelection().selectAllChildren(h);b.textContent='Selected, now copy'}};
 const links=[...document.querySelectorAll('nav a')];
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
 document.querySelectorAll('section').forEach(s=>io.observe(s));
