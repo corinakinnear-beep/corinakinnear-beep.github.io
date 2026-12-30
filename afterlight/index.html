@@ -44,6 +44,7 @@ td.d{font-family:var(--serif);font-size:26px;color:var(--ink);white-space:nowrap
 td.d span{font-family:var(--sans);font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);display:inline-block;width:44px}
 td.loc{text-align:right;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-right:0}
 td small{display:block;font-size:13px;color:var(--muted);line-height:1.5;margin-top:3px} td.loc small{font-size:inherit} td small.chg,td.loc.new{color:var(--glow)}
+a.map{display:table;margin:5px 0 5px auto;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--glow)}
 tr.show td{color:var(--ink)} tr.show td.d{color:var(--glow)}
 .places{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 40px;margin-top:40px;font-size:14.5px}
 .places b{display:block;font-weight:500;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink)}
@@ -126,15 +127,15 @@ footer{max-width:1100px;margin:0 auto;padding:40px clamp(20px,4vw,48px) 60px;dis
 <tr><td class=d><span>Tue</span>Dec 29</td><td class=t>11:30 am – 3:30&nbsp;pm</td><td class=loc>Diavolo</td></tr>
 <tr><td class=d><span>Thu</span>Dec 31</td><td class=t>11:00 am – 3:00&nbsp;pm</td><td class=loc>Diavolo</td></tr>
 <tr><td class=d><span>Sat</span>Jan 2</td><td class=t>1:00 – 6:00&nbsp;pm<small class=chg>Location and time change, one hour added</small></td><td class="loc new">LA Dance Project<small>Was Diavolo, 2:00 – 6:00</small></td></tr>
-<tr><td class=d><span>Mon</span>Jan 4</td><td class=t>1:00 – 5:00&nbsp;pm<small class=chg>Location change</small></td><td class="loc new">CalArts, the Lund<small>Was LA Dance Project</small></td></tr>
+<tr><td class=d><span>Mon</span>Jan 4</td><td class=t>1:00 – 5:00&nbsp;pm<small class=chg>Location change</small></td><td class="loc new">CalArts, the Lund<a class="map" href="calarts-map.png" target="_blank" rel="noopener">Parking map</a><small>Was LA Dance Project</small></td></tr>
 <tr><td class=d><span>Tue</span>Jan 5</td><td class=t>1:00 – 5:00&nbsp;pm</td><td class=loc>LA Dance Project</td></tr>
-<tr><td class=d><span>Fri</span>Jan 8</td><td class=t>2:30 – 6:30&nbsp;pm<small class=chg>Location and time change</small><small>Rehearsal, no tech this day</small></td><td class="loc new">CalArts, Butler Building<small>Was 3:00 – 7:00, location TBD</small></td></tr>
+<tr><td class=d><span>Fri</span>Jan 8</td><td class=t>2:30 – 6:30&nbsp;pm<small class=chg>Location and time change</small><small>Rehearsal, no tech this day</small></td><td class="loc new">CalArts, Butler Building<a class="map" href="calarts-map.png" target="_blank" rel="noopener">Parking map</a><small>Was 3:00 – 7:00, location TBD</small></td></tr>
 <tr class=show><td class=d><span>Sat</span>Jan 9</td><td class=t>Tech · 2:50 – 3:45&nbsp;pm, Studio A<br>Pre-show · 7:30&nbsp;pm<br>Performance · 8:00&nbsp;pm</td><td class=loc>LA Dance Project</td></tr>
     </table>
     <div class="places">
       <div><b>Diavolo</b><a href="https://maps.google.com/?q=616+Moulton+Ave+Los+Angeles+CA+90031" target="_blank" rel="noopener">616 Moulton Ave, Los Angeles</a></div>
       <div><b>LA Dance Project</b><a href="https://maps.google.com/?q=2245+E+Washington+Blvd+Los+Angeles+CA+90021" target="_blank" rel="noopener">2245 E Washington Blvd, Los Angeles</a></div>
-      <div><b>CalArts</b><a href="https://maps.google.com/?q=24700+McBean+Parkway+Valencia+CA+91355" target="_blank" rel="noopener">24700 McBean Pkwy, Valencia</a></div>
+      <div><b>CalArts</b><a href="https://maps.google.com/?q=24700+McBean+Parkway+Valencia+CA+91355" target="_blank" rel="noopener">24700 McBean Pkwy, Valencia</a><br><a href="calarts-map.png" target="_blank" rel="noopener">Parking and rehearsal map</a></div>
     </div>
   </section>
 
