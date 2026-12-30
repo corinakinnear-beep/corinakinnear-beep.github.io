@@ -45,6 +45,10 @@ td.d span{font-family:var(--sans);font-size:11px;letter-spacing:.11em;text-trans
 td.loc{text-align:right;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-right:0}
 td small{display:block;font-size:13px;color:var(--muted);line-height:1.5;margin-top:3px} td.loc small{font-size:inherit} td small.chg,td.loc.new{color:var(--glow)}
 a.map{display:table;margin:5px 0 5px auto;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--glow)}
+.info{margin:0}
+.info div{display:grid;grid-template-columns:30% 1fr;gap:6px 0;padding:18px 0;border-top:1px solid var(--line);align-items:baseline}
+.info dt{font-family:var(--serif);font-size:26px;line-height:1.2;color:var(--ink)}
+.info dd{margin:0;max-width:60ch}
 tr.show td{color:var(--ink)} tr.show td.d{color:var(--glow)}
 .places{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 40px;margin-top:40px;font-size:14.5px}
 .places b{display:block;font-weight:500;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink)}
@@ -68,7 +72,7 @@ footer{max-width:1100px;margin:0 auto;padding:40px clamp(20px,4vw,48px) 60px;dis
 .ig p{margin:0 0 18px;max-width:60ch;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
 .ig button{border:1px solid var(--line);border-radius:2px;background:none;color:var(--ink);font:500 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:11px 16px;cursor:pointer}
 .ig button:hover{border-color:var(--ink)}
-@media (max-width:640px){td.d{font-size:21px;width:auto} td.d span{width:36px} td{font-size:14px} td.t{white-space:normal} td.loc{font-size:10px}}
+@media (max-width:640px){td.d{font-size:21px;width:auto} td.d span{width:36px} td{font-size:14px} td.t{white-space:normal} td.loc{font-size:10px} .info div{grid-template-columns:1fr} nav{gap:13px} nav a{font-size:11px;letter-spacing:.06em}}
 </style>
 </head>
 <body>
@@ -85,6 +89,7 @@ footer{max-width:1100px;margin:0 auto;padding:40px clamp(20px,4vw,48px) 60px;dis
   <nav>
     <a href="#cast">Cast</a>
     <a href="#schedule">Schedule</a>
+    <a href="#show">Show</a>
     <a href="#archive">Archive</a>
   </nav>
 </header>
@@ -137,6 +142,17 @@ footer{max-width:1100px;margin:0 auto;padding:40px clamp(20px,4vw,48px) 60px;dis
       <div><b>LA Dance Project</b><a href="https://maps.google.com/?q=2245+E+Washington+Blvd+Los+Angeles+CA+90021" target="_blank" rel="noopener">2245 E Washington Blvd, Los Angeles</a></div>
       <div><b>CalArts</b><a href="https://maps.google.com/?q=24700+McBean+Parkway+Valencia+CA+91355" target="_blank" rel="noopener">24700 McBean Pkwy, Valencia</a><br><a href="calarts-map.png" target="_blank" rel="noopener">Parking and rehearsal map</a></div>
     </div>
+  </section>
+
+  <section id="show">
+    <div class="sh"><h2>Show information</h2><p class="note">Saturday, January 9 · LA Dance Project</p></div>
+    <dl class="info">
+      <div><dt>Show day</dt><dd>Tech 2:50 – 3:45&nbsp;pm in Studio A<br>Pre-show 7:30&nbsp;pm<br>Performance 8:00&nbsp;pm</dd></div>
+      <div><dt>Costumes</dt><dd>To be announced.</dd></div>
+      <div><dt>Guest ticket</dt><dd>Each dancer can offer one discounted $30 ticket to a friend or family member. The code and ticket link are in Corina's December 29 email. Seating is limited, so please keep the code private.</dd></div>
+      <div><dt>After the show</dt><dd>Majella has invited all the dancers and choreographers to stay for a drink after the performance to celebrate together.</dd></div>
+      <div><dt>Filming</dt><dd>The final run of our piece during tech and the full performance will both be professionally filmed. The footage will be shared with us afterward.</dd></div>
+    </dl>
   </section>
 
   <section id="archive">
