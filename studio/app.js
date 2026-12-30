@@ -94,7 +94,7 @@ const STATUS={noted:"Noted",directive:"Added as a directive",integrated:"Integra
 const noteStatus=n=>n.status||(n.integrated_at?"integrated":"");
 /* ---------- state ---------- */
 let store=null, me=null, project=null, route="home", notifs=[];
-let ui={room:"all",sort:"recent",open:{},review:false,payOpen:null,projEdit:false,toDir:{},commentOpen:{},reqOpen:false,roomEdit:null,roomAdd:false,editing:{},composeImgs:[],replyOpen:{},stageEdit:null,meetingEdit:false,askOpen:false,jumpNote:null,meetHist:false,meetReply:false,noteRoom:"",noteEdit:null,notesMeeting:null,notesDrafts:null,notesDrafting:false,focusNote:false,newSession:false,notesTab:"meetings",notesSort:"date",snCat:"",snSort:"date",snEdit:null,snNewFor:null,snExtra:[],snManage:false,sessionEdit:false,sessionDel:false};
+let ui={qSel:{},qAsk:false,qDraft:{},qOpen:{},qNew:{},qBack:null,voiceFile:false,room:"all",sort:"recent",open:{},review:false,payOpen:null,projEdit:false,toDir:{},commentOpen:{},reqOpen:false,roomEdit:null,roomAdd:false,editing:{},composeImgs:[],replyOpen:{},stageEdit:null,meetingEdit:false,askOpen:false,jumpNote:null,meetHist:false,meetReply:false,noteRoom:"",noteEdit:null,notesMeeting:null,notesDrafts:null,notesDrafting:false,focusNote:false,newSession:false,notesTab:"meetings",notesSort:"date",snCat:"",snSort:"date",snEdit:null,snNewFor:null,snExtra:[],snManage:false,sessionEdit:false,sessionDel:false};
 const isDesigner=()=>me&&me.role==="designer";
 const member=id=>(project.members||[]).find(m=>m.id===id)||{name:"—"};
 const nameOf=id=>member(id).name;
@@ -157,6 +157,11 @@ class MockStore{
   async addSource(x){const row={id:uid(),created_at:new Date().toISOString(),...x};this.studio.unshift(row);this.persist();return row;}
   async updateSource(id,patch){const x=this.studio.find(r=>r.id===id);if(x)Object.assign(x,patch);this.persist();}
   async deleteSource(id){const i=this.studio.findIndex(r=>r.id===id);if(i>=0)this.studio.splice(i,1);this.persist();}
+  async loadQuestions(){return this.project.questions||[];}
+  async sendQuestions(ids){const p=this.project;p.questions=p.questions||[];let n=0;const at=new Date().toISOString();for(const id of ids){const m=(p.meetingNotes||[]).find(x=>x.id===id);if(!m||!m.question||p.questions.some(q=>q.note_id===id))continue;p.questions.push({id:uid(),note_id:id,room:m.room||"",question:m.question,created_at:at,sent_by:me.id,replies:[]});n++;}if(n){p.notifs=p.notifs||[];p.members.filter(m=>m.role==="client").forEach(m=>p.notifs.unshift({id:uid(),to:m.id,subject:`${me.name} has ${n===1?"a question":n+" questions"} for you · ${p.name}`,body:"Type your answer or record a voice memo, whichever is easier.",link:"#conversation",created_at:new Date().toISOString(),seen_at:null}));}this.persist();return n;}
+  async takeBackQuestion(id){this.project.questions=(this.project.questions||[]).filter(q=>q.id!==id);this.persist();}
+  async addQuestionReply(qid,x){const p=this.project,q=p.questions.find(y=>y.id===qid);const row={id:uid(),author_id:me.id,body:x.body||"",audio_path:x.blob?"preview":null,audio_url:x.blob?await readFile(x.blob):null,audio_seconds:x.secs||null,created_at:new Date().toISOString(),seen_at:null};q.replies.push(row);p.notifs=p.notifs||[];const mine=me.role==="designer";p.members.filter(m=>mine?m.role==="client":m.role==="designer").forEach(m=>p.notifs.unshift({id:uid(),to:m.id,subject:`${me.name} ${mine?"replied about your answers":"answered your questions"} · ${p.name}`,body:`${q.question}\n— ${x.blob?"Voice memo":x.body}`,link:"#conversation",created_at:row.created_at,seen_at:null}));this.persist();return row;}
+  async markQuestionRepliesSeen(){for(const q of this.project.questions||[])for(const x of q.replies)if(x.author_id!==me.id&&!x.seen_at)x.seen_at=new Date().toISOString();this.persist();}
   async addSession(x){const p=this.project;p.noteSessions=p.noteSessions||[];const row={id:uid(),created_at:new Date().toISOString(),...x};p.noteSessions.push(row);this.persist();return row;}
   async updateSession(id,patch){const x=(this.project.noteSessions||[]).find(r=>r.id===id);if(x)Object.assign(x,patch);this.persist();}
   async deleteSession(id){const p=this.project;p.noteSessions=(p.noteSessions||[]).filter(r=>r.id!==id);p.meetingNotes=(p.meetingNotes||[]).filter(n=>n.session_id!==id);this.persist();}
@@ -197,7 +202,7 @@ class SupabaseStore{
     const sb=this.sb;
     const [{data:p},{data:mems},{data:secs},{data:qs},{data:notes},{data:reps},{data:stages},{data:meet},{data:imgs}]=await Promise.all([
       sb.from("projects").select("*").eq("id",id).single(),
-      sb.from("project_members").select("user_id, role, profiles(id,name,email)").eq("project_id",id),
+      sb.from("project_members").select("user_id, role, profiles(id,name,email,email_alerts)").eq("project_id",id),
       sb.from("intake_sections").select("*").eq("project_id",id).order("position"),
       sb.from("intake_questions").select("*").eq("project_id",id).order("position"),
       sb.from("notes").select("*").eq("project_id",id).order("created_at",{ascending:false}),
@@ -212,9 +217,10 @@ class SupabaseStore{
     const {data:mnotes}=await sb.from("meeting_notes").select("*").eq("project_id",id).order("created_at");
     const {data:nsess}=await sb.from("note_sessions").select("*").eq("project_id",id).order("at",{ascending:false});
     const {data:srcs}=await sb.from("designer_notes").select("*").or(`project_id.is.null,project_id.eq.${id}`).order("created_at",{ascending:false});
+    const questions=await this.loadQuestions(id);
     const meets=(meet||[]).map(mapMeeting);
     try{localStorage.setItem("parla-studio-project",id);}catch(e){}
-    const members=(mems||[]).map(m=>({id:m.user_id,role:m.role,name:m.profiles?m.profiles.name:"—",email:m.profiles?m.profiles.email:""}));
+    const members=(mems||[]).map(m=>({id:m.user_id,role:m.role,name:m.profiles?m.profiles.name:"—",email:m.profiles?m.profiles.email:"",email_alerts:!!(m.profiles&&m.profiles.email_alerts)}));
     this.pid=id;
     return{
       id:p.id,name:p.name,designer:members.find(m=>m.role==="designer"),members,invites:invs||[],
@@ -224,7 +230,7 @@ class SupabaseStore{
       notes:(notes||[]).map(n=>({...n,images:n.images||[],replies:(reps||[]).filter(r=>r.note_id===n.id)})),
       process:p.process||[],
       stages:(stages||[]).map(s=>({id:s.id,order:s.position,title:s.title,focus:s.focus||"",desc:s.description||"",deliverable:s.deliverable||"",due:s.due,status:s.status,standard:s.standard,fee:s.fee,hourly:s.hourly,payment:{status:s.payment_status||"upcoming",amount:s.payment_amount,date:s.payment_date}})),
-      meetings:meets,meeting:meets[0]||null,meetingNotes:mnotes||[],noteSessions:nsess||[]
+      meetings:meets,meeting:meets[0]||null,meetingNotes:mnotes||[],noteSessions:nsess||[],questions
     };
   }
   async setMyName(n){await this.sb.from("profiles").update({name:n}).eq("id",me.id);}
@@ -283,6 +289,23 @@ class SupabaseStore{
   async addSource(x){const {data,error}=await this.sb.from("designer_notes").insert({kind:x.kind||"",body:x.body||"",title:""}).select().single();if(error)throw error;return data;}
   async updateSource(id,patch){const {error}=await this.sb.from("designer_notes").update(patch).eq("id",id);if(error)throw error;}
   async deleteSource(id){const {error}=await this.sb.from("designer_notes").delete().eq("id",id);if(error)throw error;}
+  async loadQuestions(id){
+    const [{data:qs,error},{data:rs}]=await Promise.all([this.sb.from("client_questions").select("*").eq("project_id",id).order("created_at"),this.sb.from("question_replies").select("*").eq("project_id",id).order("created_at")]);
+    if(error)return[];
+    const paths=(rs||[]).map(x=>x.audio_path).filter(Boolean),urls={};
+    if(paths.length){const {data}=await this.sb.storage.from("voice").createSignedUrls(paths,12*3600);for(const u of data||[])if(u.signedUrl)urls[u.path]=u.signedUrl;}
+    return(qs||[]).map(q=>({...q,replies:(rs||[]).filter(x=>x.question_id===q.id).map(x=>({...x,audio_url:urls[x.audio_path]||null}))}));
+  }
+  async sendQuestions(ids){const {data,error}=await this.sb.rpc("send_questions",{p_project:this.pid,p_notes:ids});if(error)throw error;return data;}
+  async takeBackQuestion(id){const {error}=await this.sb.from("client_questions").delete().eq("id",id);if(error)throw error;}
+  async addQuestionReply(qid,x){
+    let path=null;const v=this.sb.storage.from("voice");
+    if(x.blob){const t=(x.mime||x.blob.type||"audio/webm").split(";")[0];const ext=/mp4|m4a|aac/.test(t)?"m4a":/ogg/.test(t)?"ogg":/mpeg|mp3/.test(t)?"mp3":/wav/.test(t)?"wav":"webm";path=`${this.pid}/${qid}/${Date.now()}-${uid()}.${ext}`;const {error}=await v.upload(path,x.blob,{contentType:t,upsert:false});if(error)throw error;}
+    const {data,error}=await this.sb.from("question_replies").insert({question_id:qid,project_id:this.pid,author_id:me.id,body:x.body||"",audio_path:path,audio_seconds:x.secs||null}).select().single();if(error)throw error;
+    let url=null;if(path){const s=await v.createSignedUrl(path,12*3600);url=s.data&&s.data.signedUrl;}
+    return{...data,audio_url:url};
+  }
+  async markQuestionRepliesSeen(){await this.sb.rpc("mark_question_replies_seen",{p_project:this.pid});}
   async addSession(x){const {data,error}=await this.sb.from("note_sessions").insert({project_id:this.pid,kind:x.kind,title:x.title||"",at:x.at}).select().single();if(error)throw error;return data;}
   async updateSession(id,patch){const {error}=await this.sb.from("note_sessions").update(patch).eq("id",id);if(error)throw error;}
   async deleteSession(id){const a=await this.sb.from("meeting_notes").delete().eq("session_id",id);if(a.error)throw a.error;const {error}=await this.sb.from("note_sessions").delete().eq("id",id);if(error)throw error;}
@@ -313,13 +336,110 @@ function activity(){
   const d=(project.designer||{}).id,a=[];
   for(const n of project.notes){a.push({t:`${nameOf(n.author_id)} sent a message${n.room?" · "+n.room:""}`,w:n.created_at,go:"conversation"});for(const r of n.replies)a.push({t:`${nameOf(r.author_id)} replied${n.room?" · "+n.room:""}`,w:r.created_at,go:"conversation"});}
   for(const s of project.intake)for(const q of s.questions)if(q.updated_at&&q.updated_by)a.push({t:`${nameOf(q.updated_by)} ${q.added_by?"added a directive":q.updated_by===d?"recorded a directive":"updated a directive"} · ${s.title}`,w:q.updated_at,go:"directives"});
+  for(const q of sentQs())for(const x of q.replies)a.push({t:`${nameOf(x.author_id)} ${x.author_id===d?"replied about a question":"answered a question"}${q.room?" · "+q.room:""}`,w:x.created_at,go:"conversation"});
   for(const s of project.stages)if(s.payment&&s.payment.date)a.push({t:`Payment ${s.payment.status} · ${s.title}`,w:s.payment.date,go:"timeline"});
   return a.sort((x,y)=>new Date(y.w)-new Date(x.w)).slice(0,6);
 }
 
 /* ---------- rendering ---------- */
+/* ---------- questions sent to clients: answered by text or voice memo ---------- */
+const sentQs=()=>(project&&project.questions)||[];
+const sentQ=noteId=>sentQs().find(q=>q.note_id===noteId);
+const fromClient=x=>x.author_id!==(project.designer||{}).id;
+const openQs=()=>sentQs().filter(q=>!q.replies.some(fromClient));
+const newQReplies=()=>sentQs().flatMap(q=>q.replies).filter(x=>fromClient(x)&&!x.seen_at);
+const canSendQ=n=>!!(n.question||"").trim()&&!(n.body||"").trim()&&!n.skipped&&!n.directive_id&&!sentQ(n.id);
+const mmss=s=>`${Math.floor((s||0)/60)}:${String(Math.floor((s||0)%60)).padStart(2,"0")}`;
+const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+const VOICE_MAX=600;
+let voice=null; // the one memo being recorded or waiting to be sent; lives outside render()
+function voiceFree(){if(voice)toast("Send or discard the memo you just recorded first");return !voice;}
+function voiceClear(){if(!voice)return;clearInterval(voice.timer);if(voice.stream)voice.stream.getTracks().forEach(t=>t.stop());if(voice.url)URL.revokeObjectURL(voice.url);voice=null;}
+function voiceReady(blob,secs,mime){voice.blob=blob;voice.secs=secs;voice.mime=mime;voice.url=URL.createObjectURL(blob);voice.state="done";render();}
+async function voiceStart(qid){
+  if(!voiceFree())return;
+  if(!window.MediaRecorder||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ui.voiceFile=true;render();toast("This browser can't record here. You can add a recording instead.");return;}
+  const v=voice={qid,state:"asking",secs:0};render();
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(voice!==v){stream.getTracks().forEach(t=>t.stop());return;}
+    v.stream=stream;
+    const type=["audio/mp4;codecs=mp4a.40.2","audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus"].find(t=>MediaRecorder.isTypeSupported(t));
+    v.rec=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:64000}:{});
+    const chunks=[];
+    v.rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    v.rec.onstop=()=>{clearInterval(v.timer);stream.getTracks().forEach(t=>t.stop());if(voice!==v)return;if(!chunks.length){voiceClear();render();toast("Nothing was recorded. Try once more.");return;}voiceReady(new Blob(chunks,{type:v.rec.mimeType}),Math.max(1,Math.round((Date.now()-v.t0)/1000)),v.rec.mimeType);};
+    v.rec.start(1000);v.t0=Date.now();v.state="rec";
+    v.timer=setInterval(()=>{const s=(Date.now()-v.t0)/1000;const el=$("#vtime");if(el)el.textContent=mmss(s);if(s>=VOICE_MAX)voiceStop();},250);
+    render();
+  }catch(err){
+    if(voice===v)voiceClear();ui.voiceFile=true;render();
+    toast(err&&err.name==="NotAllowedError"?"The microphone is off for this page. Allow it in your browser, or add a recording.":"Couldn't reach a microphone. You can add a recording instead.");
+  }
+}
+function voiceStop(){if(voice&&voice.rec&&voice.rec.state!=="inactive")voice.rec.stop();}
+function voiceFromFile(qid,f){
+  if(!f||!voiceFree())return;
+  if(f.size>25*1024*1024){toast("That recording is over 25 MB. Try a shorter one.");return;}
+  const v=voice={qid,state:"done",secs:0};voiceReady(f,0,f.type);
+  const a=new Audio(v.url);a.onloadedmetadata=()=>{if(isFinite(a.duration)&&voice===v)v.secs=Math.round(a.duration);};
+}
+function qComposer(q){
+  const id=q.id;
+  if(voice&&voice.qid===id){
+    if(voice.state==="asking")return`<div class="qcomp"><div class="vrec"><span class="muted">Allow the microphone to start…</span><button class="textlink" type="button" data-vcancel="1">Cancel</button></div></div>`;
+    if(voice.state==="rec")return`<div class="qcomp"><div class="vrec"><span class="vdot"></span><span class="vtime" id="vtime">${mmss((Date.now()-voice.t0)/1000)}</span><button class="btn tiny" type="button" data-vstop="1">Stop</button><button class="textlink" type="button" data-vcancel="1">Discard</button></div></div>`;
+    const busy=voice.state==="saving";
+    return`<div class="qcomp"><div class="memo"><audio controls src="${voice.url}"></audio>${voice.secs?`<span class="small muted">${mmss(voice.secs)}</span>`:""}</div><div class="actions"><button class="btn tiny" type="button" data-vsend="${id}" ${busy?"disabled":""}>${busy?"Sending…":"Send voice memo"}</button>${busy?"":`<button class="textlink" type="button" data-vagain="${id}">Record again</button><button class="textlink" type="button" data-vcancel="1">Discard</button>`}</div></div>`;
+  }
+  return`<form class="qcomp" data-qreply="${id}"><textarea class="input" rows="1" data-qdraft="${id}" aria-label="Your answer" placeholder="${isDesigner()?"Reply…":"Type an answer…"}">${esc(ui.qDraft[id]||"")}</textarea><div class="actions"><button class="btn tiny" type="submit">Send</button><button class="btn ghost tiny" type="button" data-vstart="${id}">Record a voice memo</button>${ui.voiceFile?`<span class="btn ghost tiny filebtn">Add a recording<input type="file" accept="audio/*" data-vfile="${id}" aria-label="Add a recording"></span>`:""}</div></form>`;
+}
+function qReplies(q){
+  if(!q.replies.length)return"";
+  const d=isDesigner(),n=d&&(project.meetingNotes||[]).find(x=>x.id===q.note_id);
+  return`<div class="replies">${q.replies.map(x=>`<div class="reply"><div class="rtop"><b>${esc(nameOf(x.author_id))}</b><span>${fmtStamp(x.created_at)}</span>${ui.qNew[x.id]?`<span class="tag accent">New</span>`:""}</div>${x.audio_path?(x.audio_url?`<div class="memo"><audio controls preload="none" src="${esc(x.audio_url)}"></audio>${x.audio_seconds?`<span class="small muted">${mmss(x.audio_seconds)}</span>`:""}</div>`:`<p class="small muted">Voice memo. Reload the page to play it.</p>`):""}${x.body?`<p class="rbody">${linkify(x.body)}</p>`:""}${n&&x.body&&fromClient(x)&&!(n.body||"").includes(x.body)?`<div><button class="textlink" data-quse="${x.id}" data-q="${q.id}">Save to my notes</button></div>`:""}</div>`).join("")}</div>`;
+}
+const byRoom=list=>{const rs=[...project.rooms,""];return rs.map(r=>({r,list:list.filter(q=>(project.rooms.includes(q.room||"")?q.room:"")===r)})).filter(g=>g.list.length);};
+/* A batch of questions sent together shows in Messages as one message. */
+const qBatches=()=>{const m=new Map();for(const q of sentQs()){const k=q.created_at;if(!m.has(k))m.set(k,{at:k,by:q.sent_by||(project.designer||{}).id,list:[]});m.get(k).list.push(q);}return[...m.values()];};
+const qExtra=q=>ui.qOpen[q.id]||(voice&&voice.qid===q.id)?qComposer(q):`<div class="actions"><button class="textlink" data-qmore="${q.id}">${isDesigner()?"Reply":"Add to this"}</button></div>`;
+const qNoteLine=q=>{const n=(project.meetingNotes||[]).find(x=>x.id===q.note_id);if(!n||!q.replies.some(fromClient))return"";return(n.body||"").trim()?`<div class="src"><span class="label">In my notes</span><p class="small">${linkify(n.body)}</p></div>`:`<form class="mans" data-qans="${n.id}"><textarea class="input small" name="body" rows="1" aria-label="My note on their answer" placeholder="My note on their answer — Enter to save"></textarea></form>`;};
+function qItem(q){
+  const d=isDesigner(),ans=q.replies.some(fromClient),room=q.room&&project.rooms.includes(q.room)?`<p class="label">${esc(q.room)}</p>`:"";
+  const head=`<div class="quest" id="q-${q.id}">${room}<p class="qt">${linkify(q.question)}</p>${qReplies(q)}`;
+  if(!d)return head+(ans?qExtra(q):qComposer(q))+`</div>`;
+  return head+qNoteLine(q)+(ans?qExtra(q):`<div class="actions"><span class="small muted">No answer yet</span>${ui.qBack===q.id?`<button class="btn ghost tiny" data-qbackyes="${q.id}">Yes, take it back</button><button class="textlink" data-qbackno="1">Keep</button>`:q.replies.length?"":`<button class="textlink" data-qback="${q.id}">Take back</button>`}</div>`)+`</div>`;
+}
+function qBatchCard(b,list){
+  const d=isDesigner(),isOpen=q=>!q.replies.some(fromClient),open=list.filter(isOpen),done=list.filter(q=>!isOpen(q)),n=list.length;
+  const ri=q=>{const i=project.rooms.indexOf(q.room);return i<0?99:i;};
+  const ord=d?[...done,...open]:[...[...open].sort((x,y)=>ri(x)-ri(y)),...done];
+  const names=andList((project.members||[]).filter(m=>m.role==="client").map(m=>m.name.split(" ")[0]))||"the clients";
+  return`<article class="note qmsg" id="qb-${list[0].id}"><div class="top"><span class="by">${esc(nameOf(b.by))}</span><span class="when">${fmtStamp(b.at)}</span><span class="when">${done.length} of ${n} answered</span></div>
+    <p class="body">${d?`${n===1?"A question":n+" questions"} for ${esc(names)}. They can answer each one by typing or with a voice memo.`:`${n===1?"A question":"A few questions"} for you. Type an answer or record a voice memo, whichever is easier. One of you can answer, or both. “Not sure yet” is a fine answer too.`}</p>
+    <div class="quests">${ord.map(qItem).join("")}</div></article>`;
+}
+/* Designer only: choose which questions from the notes to send. */
+function viewQuestions(){
+  const ready=(project.meetingNotes||[]).filter(canSendQ),sel=ready.filter(n=>ui.qSel[n.id]);
+  const rooms=["",...project.rooms],clients=(project.members||[]).filter(m=>m.role==="client");
+  const from=n=>{const m=n.meeting_id&&(project.meetings||[]).find(x=>x.id===n.meeting_id),s=n.session_id&&(project.noteSessions||[]).find(x=>x.id===n.session_id);return m?fmtDate(m.when):s?(s.title||fmtDate(s.at)):"Next meeting";};
+  const mailed=clients.filter(m=>m.email_alerts).map(m=>m.name),quiet=clients.filter(m=>!m.email_alerts).map(m=>m.name);
+  const row=n=>ui.noteEdit===n.id?`<form class="mnote editing" data-mnsave="${n.id}"><textarea class="input small" name="question">${esc(n.question)}</textarea><input type="hidden" name="body" value=""><div class="actions"><select class="input tiny" name="room" aria-label="Room">${rooms.map(r=>`<option value="${esc(r)}" ${(n.room||"")===r?"selected":""}>${r?esc(r):"General"}</option>`).join("")}</select><button class="btn tiny" type="submit">Save</button><button class="textlink" type="button" data-mncancel="1">Cancel</button></div></form>`
+    :`<div class="qpick"><input type="checkbox" class="pcheck" id="qs-${n.id}" data-qsel="${n.id}" ${ui.qSel[n.id]?"checked":""}><label for="qs-${n.id}">${esc(n.question)}<br><span class="small muted">${esc(from(n))}</span></label><span class="mmeta"><button class="textlink" data-mnedit="${n.id}">Edit</button></span></div>`;
+  return`<div class="page-head"><p class="label">Messages · Questions</p><h1>Questions for ${esc(andList(clients.map(m=>m.name.split(" ")[0]))||"the clients")}</h1><p class="lede">Choose the ones to send. They arrive as one message, and each can be answered by typing or with a voice memo.</p><div class="actions"><a class="textlink" href="#conversation">← Back to messages</a></div></div>
+  <section class="section"><div class="band"><h2>From my notes</h2><span class="desc"></span>${ready.length?`<button class="textlink" id="qAll">${sel.length===ready.length?"Select none":"Select all"}</button>`:""}</div>
+  ${ready.length?`${byRoom(ready).map(g=>`<h3 class="grouph">${g.r?esc(g.r):"General"}</h3><div class="quests">${g.list.map(row).join("")}</div>`).join("")}
+    <div class="qbar">${ui.qAsk&&sel.length?`<p>Send ${sel.length===1?"this question":`these ${sel.length} questions`} to ${esc(andList(clients.map(m=>m.name))||"the clients")} as a message?</p><p class="small muted">Everyone gets one notification in the app, not one per question.${mailed.length?` ${esc(andList(mailed))} will also get an email.`:""}${quiet.length?` ${esc(andList(quiet))} won't get an email, because email alerts are off for them.`:""}</p><div class="actions"><button class="btn" id="qSend">Send now</button><button class="textlink" id="qAskNo">Cancel</button></div>`:`<div class="actions"><button class="btn" id="qAsk" ${sel.length?"":"disabled"}>${sel.length?`Send ${sel.length} question${sel.length>1?"s":""}`:"Choose questions to send"}</button></div>`}</div>`
+    :`<p class="muted">No unanswered questions in your notes. Add one in <a class="link" href="#notes">Notes</a> and it will show here.</p>`}</section>`;
+}
+async function refreshQuestions(){
+  if(!LIVE||!project)return;const id=project.id;
+  try{const fresh=await store.loadQuestions(id);if(project&&project.id===id&&!voice&&route==="conversation"&&![...document.querySelectorAll("#app textarea")].some(t=>t.value)&&!(document.activeElement&&/^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName))&&![...document.querySelectorAll("audio")].some(a=>!a.paused)){project.questions=fresh;render();}}catch(e){console.warn("questions",e);}
+}
+function answerPatch(n,body){const p={body};if(isPrep(n)){const se=notesMeeting();p.kind="note";p.meeting_id=se&&se.type==="meeting"?se.id:null;p.session_id=se&&se.type==="session"?se.id:null;}return p;}
 const NAV=[["home","Home"],["directives","Design directives"],["conversation","Messages"],["documents","Documents"],["timeline","Timeline"],["account","Settings"]];
-const ROUTES=["projects","studio","notes",...NAV.map(([k])=>k)];
+const ROUTES=["projects","studio","notes","questions",...NAV.map(([k])=>k)];
 let summaries=null;
 function needsName(){return me&&(!me.name||(LIVE&&me.name===(me.email||"").split("@")[0]));}
 function pinOk(){try{return sessionStorage.getItem("parla-studio-pin")==="ok";}catch(e){return false;}}
@@ -345,9 +465,10 @@ function render(){
   if(isDesigner()&&route==="studio"){renderStudioNotes(app);return;}
   if(isDesigner()&&(route==="projects"||!project)){renderDashboard(app);return;}
   if(!project){renderNoProject(app);return;}
+  if(route==="questions"&&!isDesigner()){location.hash="conversation";return;}
   renderNav();
   $("#foot").hidden=false;$("#footProject").textContent=project.name;
-  const views={home:viewHome,documents:viewDocuments,directives:viewDirectives,conversation:viewConversation,timeline:viewTimeline,meeting:viewTimeline,account:viewSettings,notes:isDesigner()?viewMeetingNotes:viewHome};
+  const views={home:viewHome,documents:viewDocuments,directives:viewDirectives,conversation:viewConversation,questions:isDesigner()?viewQuestions:viewConversation,timeline:viewTimeline,meeting:viewTimeline,account:viewSettings,notes:isDesigner()?viewMeetingNotes:viewHome};
   app.innerHTML=`<div class="view">${(views[route]||viewHome)()}</div>`;
   bind(app);
   if(route==="notes"&&ui.focusNote){const which=ui.focusNote;ui.focusNote=false;const t=$(which==="pa"?"#prepA":which==="pq"?"#prepQ":which==="q"?"#noteQ":"#noteIn")||$("#prepQ");if(t)t.focus();}
@@ -363,9 +484,9 @@ function closePops(){$("#menuPop").hidden=true;$("#bellPop").hidden=true;}
 document.addEventListener("click",e=>{if(!e.target.closest(".pop,#menuBtn,#bellBtn"))closePops();});
 function renderNav(){
   const nav=$("#nav");$("#menuBtn").hidden=false;
-  nav.innerHTML=(isDesigner()?`<a href="#projects" class="${route==="projects"?"active":""}">All projects</a><a href="#studio" class="${route==="studio"?"active":""}">Studio notes</a>`:"")+NAV.map(([k,l])=>{
-    let c="";
-    if(isDesigner()){if(k==="conversation"&&unreadNotes().length)c=unreadNotes().length;if(k==="directives"&&changedAnswers().length)c=changedAnswers().length;}
+  nav.innerHTML=(isDesigner()?`<a href="#projects" class="${route==="projects"?"active":""}">All projects</a><a href="#studio" class="${route==="studio"?"active":""}">Studio notes</a>`:"")+NAV.filter(([k])=>k!=="questions"||isDesigner()||sentQs().length).map(([k,l])=>{
+    let c="";if(k==="questions"){const x=isDesigner()?newQReplies().length:openQs().length;if(x)c=x;}
+    if(isDesigner()){if(k==="conversation"&&(unreadNotes().length+newQReplies().length))c=unreadNotes().length+newQReplies().length;if(k==="directives"&&changedAnswers().length)c=changedAnswers().length;}
     else{const nm=notifs.filter(n=>!n.seen_at&&(n.link||"")==="#conversation").length;if(k==="conversation"&&nm)c=nm;if(k==="directives"&&openAnswers().length)c=openAnswers().length;}
     return`<a href="#${k}" class="${route===k?"active":""}">${l}${c?`<span class="count">${c}</span>`:""}</a>${k==="conversation"&&isDesigner()?`<a href="#notes" class="${route==="notes"?"active":""}">Notes</a>`:""}`;}).join("");
   $("#menuBtn").onclick=e=>{e.stopPropagation();const p=$("#menuPop");const open=p.hidden;closePops();p.hidden=!open;};
@@ -373,7 +494,7 @@ function renderNav(){
   const pn=$("#projName");if(pn){pn.textContent=isDesigner()&&project&&route!=="projects"&&route!=="studio"?project.name:"";pn.hidden=!pn.textContent;}
   nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",closePops));
   const r=$("#mastRight");
-  const convCount=isDesigner()?unreadNotes().length:notifs.filter(n=>!n.seen_at&&(n.link||"")==="#conversation").length;
+  const convCount=isDesigner()?unreadNotes().length+newQReplies().length:notifs.filter(n=>!n.seen_at&&(n.link||"")==="#conversation").length;
   const newN=notifs.filter(n=>!n.seen_at).length;
   r.innerHTML=`<a class="icon-btn" href="#conversation" aria-label="Messages">${ICONS.msg}${convCount?`<span class="badge">${convCount}</span>`:""}</a>
     <button class="icon-btn" id="bellBtn" aria-label="Notifications">${ICONS.bell}${newN?`<span class="badge">${newN}</span>`:""}</button>`;
@@ -393,7 +514,7 @@ function renderPreviewBar(){
   bar.hidden=false;
   const fixed=!!cfg.PREVIEW_AS;
   bar.innerHTML=`<span>Preview · sample data</span><span class="spacer"></span><span>${fixed?`${me.role==="designer"?"Your side":"Client side"} · ${esc(me.name)}`:"Viewing as"}</span>${fixed?"":project.members.map(m=>`<button class="chip ${m.id===me.id?"on":""}" data-user="${m.id}">${esc(m.name)}</button>`).join("")}<button class="chip" id="resetSample">Reset sample</button>`;
-  bar.querySelectorAll("[data-user]").forEach(b=>b.onclick=()=>{me=store.switchUser(b.dataset.user);ui.editing={};render();});
+  bar.querySelectorAll("[data-user]").forEach(b=>b.onclick=async()=>{me=store.switchUser(b.dataset.user);ui.editing={};notifs=await store.loadNotifs();render();});
   $("#resetSample",bar).onclick=()=>{const r=store.reset();me=r.me;project=r.project;render();toast("Sample data reset");};
 }
 function renderSignIn(app){
@@ -514,18 +635,18 @@ function viewHome(){
   const unsorted=project.notes.filter(n=>!n.room).length;
   let lede,cards;
   if(d){
-    const needs=[];if(unread)needs.push(`${unread} unread message${unread>1?"s":""}`);if(changed)needs.push(`${changed} directive${changed>1?"s":""} changed`);if(req)needs.push("a meeting to confirm");if(unsorted)needs.push(`${unsorted} under Other`);
+    const needs=[];if(unread)needs.push(`${unread} unread message${unread>1?"s":""}`);if(changed)needs.push(`${changed} directive${changed>1?"s":""} changed`);if(req)needs.push("a meeting to confirm");const nq=newQReplies().length;if(nq)needs.push(`${nq} new answer${nq>1?"s":""} to your questions`);if(unsorted)needs.push(`${unsorted} under Other`);
     lede=`${needs.length?`Needs you: ${needs.join(", ")}.`:"Nothing waiting on you."} ${cs?`${esc(cs.title)} is the current stage${cs.due?`, due ${fmtLong(cs.due)}`:""}.`:""}`;
     cards=[
-      ["conversation","Messages",`${unread?unread+" unread":"Nothing unread"}${project.notes.some(n=>n.author_id!==(project.designer||{}).id&&!noteStatus(n))?" · some not yet marked":""}`,unread||""],
+      ["conversation","Messages",`${nq?`${nq} new answer${nq>1?"s":""} to your questions · `:""}${unread?unread+" unread":"Nothing unread"}${project.notes.some(n=>n.author_id!==(project.designer||{}).id&&!noteStatus(n))?" · some not yet marked":""}`,(unread+nq)||""],
       ["directives","Design directives",changed?`${changed} changed or added by the clients`:"Nothing new since you last looked",changed||""],
       ["timeline","Timeline",`${cs?cs.title+" now":"Stages and payments"}${m?` · ${meetStatus(m)==="confirmed"?"next meeting":"meeting proposed for"} ${fmtDate(m.when)}`:""}${req?" · waiting on you":""}${project.stages.some(s=>s.payment.status==="requested")?" · payment requested":""}`,req?"!":""],
       ["documents","Documents",`Process, fees, mood board, drawings`,""]
     ];
   }else{
-    lede=`${cs?`Now in the <b>${esc(cs.title.toLowerCase())}</b> stage.`:""} ${m?(req?(meetOpts(m).length?`${esc(DESIGNER_NAME)} offered a few times for the next meeting — pick one below.`:`${esc(DESIGNER_NAME)} proposed a meeting for ${fmtWeek(m.when)} at ${fmtTime(m.when)} — confirm below.`):meetStatus(m)==="confirmed"?`Next meeting ${fmtWeek(m.when)} at ${fmtTime(m.when)}.`:""):""} ${open?`${open} directive${open>1?"s":""} still open.`:""}`;
+    lede=`${cs?`Now in the <b>${esc(cs.title.toLowerCase())}</b> stage.`:""} ${m?(req?(meetOpts(m).length?`${esc(DESIGNER_NAME)} offered a few times for the next meeting — pick one below.`:`${esc(DESIGNER_NAME)} proposed a meeting for ${fmtWeek(m.when)} at ${fmtTime(m.when)} — confirm below.`):meetStatus(m)==="confirmed"?`Next meeting ${fmtWeek(m.when)} at ${fmtTime(m.when)}.`:""):""} ${open?`${open} directive${open>1?"s":""} still open.`:""}${openQs().length?` ${esc(DESIGNER_NAME)} sent you ${openQs().length===1?"a question":openQs().length+" questions"}, waiting in Messages.`:""}`;
     cards=[
-      ["conversation","Messages",`New thoughts, photos and questions, whenever they come${replied?` · ${replied} with replies from ${esc(DESIGNER_NAME)}`:""}`,replied||""],
+      ["conversation","Messages",`${openQs().length?`${openQs().length} question${openQs().length>1?"s":""} from ${esc(DESIGNER_NAME)} to answer · `:""}New thoughts, photos and questions, whenever they come${replied?` · ${replied} with replies from ${esc(DESIGNER_NAME)}`:""}`,(replied+openQs().length)||""],
       ["directives","Design directives",`How you live and what you need from each room — change or add to it any time`,open||""],
       ["timeline","Timeline",`${cs?cs.title+" now":"Stages, meetings and payments"}${m?` · ${meetStatus(m)==="confirmed"?"next meeting":"meeting proposed for"} ${fmtDate(m.when)}`:""}${project.stages.some(s=>s.payment.status==="requested")?" · payment requested":""}`,project.stages.some(s=>s.payment.status==="requested")?"!":""],
       ["documents","Documents",`Fees and process, the Pinterest board, the architect's drawings`,""]
@@ -620,6 +741,7 @@ function viewReview(){
 
 function viewConversation(){
   const d=isDesigner(),did=(project.designer||{}).id;
+  if(d&&newQReplies().length){for(const x of newQReplies()){ui.qNew[x.id]=true;x.seen_at=new Date().toISOString();}store.markQuestionRepliesSeen();setTimeout(renderNav,0);}
   if(!d){const pend=notifs.filter(n=>!n.seen_at&&(n.link||"")==="#conversation");if(pend.length){pend.forEach(n=>n.seen_at=new Date().toISOString());store.markNotifsSeenByLink("#conversation");setTimeout(renderNav,0);}}
   const rooms=["all","unsorted",...project.rooms];
   const count=r=>r==="all"?project.notes.length:r==="unsorted"?project.notes.filter(n=>!n.room).length:project.notes.filter(n=>n.room===r).length;
@@ -627,15 +749,17 @@ function viewConversation(){
   const sel=(cur,id)=>`<select class="input" style="padding:7px 10px;width:auto;font-size:12px;letter-spacing:.08em;text-transform:uppercase" data-room="${id}" aria-label="Room"><option value="">Other</option>${project.rooms.map(r=>`<option ${r===cur?"selected":""}>${esc(r)}</option>`).join("")}</select>`;
   const secFor=room=>project.intake.find(s=>s.room===room);
   const unsorted=count("unsorted");
+  const qf=q=>ui.sort==="recent"||ui.room==="all"||(ui.room==="unsorted"?!project.rooms.includes(q.room):q.room===ui.room);
+  const items=[...list,...qBatches().map(b=>({qb:b,list:b.list.filter(qf),created_at:b.at})).filter(x=>x.list.length)].sort((x,y)=>new Date(y.created_at)-new Date(x.created_at));
   return`<div class="page-head"><p class="label">Messages</p><h1>Conversation</h1>${d?(unsorted?`<p class="lede">${unsorted} under Other — file ${unsorted>1?"them":"it"} by space when you can.</p>`:""):`<p class="lede">An idea, a photo, a question, a change of heart — I want to hear it, at any point. Post it here and it will be filed by room on its own. When it's a question, you'll see my answer underneath and get an email with it.</p>`}</div>
   <form class="compose" id="compose"><p class="label">New message</p>
     <textarea class="input" id="noteBody" placeholder="${d?"Something to show them, or an idea to float…":"We kept thinking about the table…"}"></textarea>
     <div class="files"><span class="btn ghost tiny filebtn">Add image<input type="file" id="noteFiles" accept="image/*" multiple></span>${ui.composeImgs.map(u=>`<img src="${u}" alt="">`).join("")}</div>
-    <div class="actions"><button class="btn" type="submit">Post</button></div></form>
+    <div class="actions"><button class="btn" type="submit">Post</button>${d&&(project.meetingNotes||[]).some(canSendQ)?`<a class="textlink" href="#questions">Send questions from my notes</a>`:""}</div></form>
   <section class="section"><div class="band"><div class="chips"><button class="chip ${ui.sort==="recent"?"on":""}" data-sort="recent">Open · recent</button><button class="chip ${ui.sort!=="recent"?"on":""}" data-sort="room">By room</button>${d&&unreadNotes().length?`<button class="textlink" id="readAllMsgs">Mark all read</button>`:""}</div><div class="rooms" ${ui.sort==="recent"?"hidden":""}>${rooms.map(r=>`<button class="chip ${ui.room===r?"on":""}" data-pick="${esc(r)}">${r==="all"?"All":r==="unsorted"?"Other":esc(r)}</button>`).join("")}${d?`<button class="textlink" id="roomAddMsg">Add a space</button>`:""}</div></div>
   ${d&&ui.roomAdd?roomAddForm():""}
   ${ui.sort!=="recent"&&ui.room!=="all"&&ui.room!=="unsorted"&&secFor(ui.room)?`<p class="small"><button class="textlink" data-dir="sec-${secFor(ui.room).id}">See the directives for ${esc(ui.room.toLowerCase())} →</button></p>`:""}
-  <div class="note-list">${list.map(n=>{
+  <div class="note-list">${items.map(n=>{if(n.qb)return qBatchCard(n.qb,n.list);
     const mine=n.author_id===me.id,unread=!n.read_at&&n.author_id!==did,editing=ui.editing[n.id];
     const state=[];
     if(n.author_id!==did){state.push(n.read_at?`<span class="tag quiet">Read by ${esc(DESIGNER_NAME)} · ${fmtDate(n.read_at)}</span>`:`<span class="tag accent">${d?"Unread":"Not read yet"}</span>`);const st=noteStatus(n);if(st)state.push(`<span class="tag">${STATUS[st]}${n.status_at||n.integrated_at?` · ${fmtDate(n.status_at||n.integrated_at)}`:""}</span>`);}
@@ -821,7 +945,7 @@ function viewPrep(){
   <section class="section"><div class="band"><h2>Questions to ask</h2><span class="desc"></span></div>
     <div class="notetake"><div class="chips">${rooms.map(r=>`<button class="chip ${ui.noteRoom===r?"on":""}" data-nroom="${esc(r)}">${r?esc(r):"General"}</button>`).join("")}</div>
     <form id="prepQForm" class="noteadd"><div class="noteaddrow"><input class="input" id="prepQ" placeholder="A question — press Enter"><button class="btn tiny" type="submit">Add</button></div></form></div>
-    ${qs.length?`<div class="mnotes">${qs.map(n=>prepRow(n,rooms)).join("")}</div>`:""}</section>
+    ${qs.length?`<div class="mnotes">${qs.map(n=>prepRow(n,rooms)).join("")}</div>`:""}${qs.some(canSendQ)?`<div class="actions" style="margin-top:18px"><button class="btn tiny" id="qGo" data-ids="${qs.filter(canSendQ).map(n=>n.id).join(",")}">Choose questions to send</button></div>`:""}</section>
   <section class="section"><div class="band"><h2>To cover or bring</h2><span class="desc"></span></div>
     <form id="prepAForm" class="noteadd"><div class="noteaddrow"><input class="input" id="prepA" placeholder="Samples to bring, a decision to get, something to show — press Enter"><button class="btn tiny" type="submit">Add</button></div></form>
     ${ag.length?`<div class="mnotes">${ag.map(n=>prepRow(n,rooms)).join("")}</div>`:""}</section>
@@ -831,7 +955,7 @@ const sessionName=se=>se?`${se.title||se.label} · ${fmtWeek(se.at)}`:"Notes";
 function noteRow(n,rooms){
   if(ui.noteEdit===n.id)return`<form class="mnote editing" data-mnsave="${n.id}"><input class="input small" name="question" value="${esc(n.question||"")}" placeholder="Question (optional)"><textarea class="input small" name="body" placeholder="Answer or note">${esc(n.body)}</textarea><div class="actions"><select class="input tiny" name="room">${rooms.map(r=>`<option value="${esc(r)}" ${(n.room||"")===r?"selected":""}>${r?esc(r):"No room"}</option>`).join("")}</select>${(()=>{const all=sessions();const cur=n.meeting_id?"m:"+n.meeting_id:n.session_id?"s:"+n.session_id:"";return all.length>1?`<select class="input tiny" name="moveto" aria-label="Date">${all.map(x=>`<option value="${x.key}" ${x.key===cur?"selected":""}>${esc(sessionName(x))}</option>`).join("")}</select>`:"";})()}<button class="btn tiny" type="submit">Save</button><button class="textlink" type="button" data-mncancel="1">Cancel</button><button class="textlink" type="button" data-mndel="${n.id}">Remove</button></div></form>`;
   const unanswered=n.question&&!n.body;
-  return`<div class="mnote ${n.directive_id?"done":n.skipped?"skipped":""} ${unanswered?"open":""}"><div class="mtext">${n.question?`<p class="mq">${linkify(n.question)}</p>`:""}${unanswered?`<form class="mans" data-nans="${n.id}"><textarea class="input small" name="body" rows="1" placeholder="Their answer — Enter to save"></textarea></form>`:`<p>${linkify(n.body)}</p>`}</div><span class="mmeta">${n.directive_id?`<span class="tag accent">Directive</span>`:n.skipped?`<span class="tag quiet">Skipped</span>`:""}<select class="input tiny catsel ${n.room&&rooms.includes(n.room)?"":"none"}" data-nroomset="${n.id}" aria-label="Room">${rooms.map(r=>`<option value="${esc(r)}" ${(rooms.includes(n.room||"")?(n.room||""):"")===r?"selected":""}>${r?esc(r):"No room"}</option>`).join("")}</select><button class="textlink" data-mnedit="${n.id}">Edit</button></span></div>`;
+  return`<div class="mnote ${n.directive_id?"done":n.skipped?"skipped":""} ${unanswered?"open":""}"><div class="mtext">${n.question?`<p class="mq">${linkify(n.question)}</p>`:""}${unanswered?`<form class="mans" data-nans="${n.id}"><textarea class="input small" name="body" rows="1" placeholder="Their answer — Enter to save"></textarea></form>`:`<p>${linkify(n.body)}</p>`}</div><span class="mmeta">${sentQ(n.id)?`<a class="textlink" href="#conversation">${sentQ(n.id).replies.some(x=>x.author_id!==(project.designer||{}).id)?"See their reply":"Sent to clients"}</a>`:""}${n.directive_id?`<span class="tag accent">Directive</span>`:n.skipped?`<span class="tag quiet">Skipped</span>`:""}<select class="input tiny catsel ${n.room&&rooms.includes(n.room)?"":"none"}" data-nroomset="${n.id}" aria-label="Room">${rooms.map(r=>`<option value="${esc(r)}" ${(rooms.includes(n.room||"")?(n.room||""):"")===r?"selected":""}>${r?esc(r):"No room"}</option>`).join("")}</select><button class="textlink" data-mnedit="${n.id}">Edit</button></span></div>`;
 }
 function viewMeetingNotes(){
   if(ui.notesTab==="prep")return viewPrep();
@@ -859,7 +983,8 @@ function viewMeetingNotes(){
       :`<p class="lede">All done.</p><div class="actions"><a class="btn" href="#directives">See design directives</a><button class="textlink" id="draftsBack">Back to notes</button></div>`}</section>`;
   }
   const groups=rooms.map(r=>({r,list:notes.filter(n=>roomOf(n)===r)})).filter(g=>g.list.length);
-  return head+(prep.length?`<section class="section"><div class="band"><h2>Prepared</h2><span class="desc"></span></div><div class="mnotes">${prep.map(n=>n.kind==="prep"?`<div class="mnote open"><div class="mtext"><p class="mq">${linkify(n.question)}</p><form class="mans" data-pans="${n.id}"><textarea class="input small" name="body" rows="1" placeholder="Their answer — Enter to save"></textarea></form></div><span class="mmeta">${n.room&&rooms.includes(n.room)?`<span class="tag quiet">${esc(n.room)}</span>`:""}</span></div>`:`<div class="mnote"><input type="checkbox" class="pcheck" data-pdone="${n.id}" aria-label="Covered"><div class="mtext"><p>${linkify(n.body)}</p></div></div>`).join("")}</div></section>`:"")+`<section class="section notetake">
+  const toSend=notes.filter(canSendQ);
+  return head+(toSend.length?`<section class="section"><div class="actions"><button class="btn" id="qGo" data-ids="${toSend.map(n=>n.id).join(",")}">Choose questions to send</button><span class="small muted">${toSend.length} here without an answer. You choose which ones to send next.</span></div></section>`:"")+(prep.length?`<section class="section"><div class="band"><h2>Prepared</h2><span class="desc"></span></div><div class="mnotes">${prep.map(n=>n.kind==="prep"?`<div class="mnote open"><div class="mtext"><p class="mq">${linkify(n.question)}</p><form class="mans" data-pans="${n.id}"><textarea class="input small" name="body" rows="1" placeholder="Their answer — Enter to save"></textarea></form></div><span class="mmeta">${n.room&&rooms.includes(n.room)?`<span class="tag quiet">${esc(n.room)}</span>`:""}</span></div>`:`<div class="mnote"><input type="checkbox" class="pcheck" data-pdone="${n.id}" aria-label="Covered"><div class="mtext"><p>${linkify(n.body)}</p></div></div>`).join("")}</div></section>`:"")+`<section class="section notetake">
     <form id="noteAdd" class="noteadd">
       <input class="input" id="noteQ" placeholder="Question (optional)">
       <div class="noteaddrow"><textarea class="input" id="noteIn" rows="2" placeholder="Answer or note — press Enter"></textarea><button class="btn tiny" type="submit">Add</button></div>
@@ -973,6 +1098,29 @@ function bind(app){
     if(!slots.length){toast("Add a day");return;}
     if(agreed&&(slots.length>1||typeof slots[0]!=="string")){toast("To mark it confirmed, give one exact time");return;}
     meetPost(agreed?"set":"propose",{slots,where:mf.elements.where.value.trim(),message:mf.elements.notes.value});};
+  // questions
+  const qgo=$("#qGo",app);if(qgo)qgo.onclick=()=>{ui.qSel={};qgo.dataset.ids.split(",").forEach(id=>ui.qSel[id]=true);location.hash="questions";};
+  app.querySelectorAll("[data-qsel]").forEach(c=>c.onchange=()=>{ui.qSel[c.dataset.qsel]=c.checked;ui.qAsk=false;render();const el=$("#qs-"+c.dataset.qsel);if(el)el.focus();});
+  const qall=$("#qAll",app);if(qall)qall.onclick=()=>{const r=project.meetingNotes.filter(canSendQ),all=r.every(n=>ui.qSel[n.id]);ui.qSel={};if(!all)r.forEach(n=>ui.qSel[n.id]=true);ui.qAsk=false;render();};
+  const qask=$("#qAsk",app);if(qask)qask.onclick=()=>{ui.qAsk=true;render();$("#qSend").focus();};
+  const qno=$("#qAskNo",app);if(qno)qno.onclick=()=>{ui.qAsk=false;render();};
+  const qsend=$("#qSend",app);if(qsend)qsend.onclick=async()=>{qsend.disabled=true;const ids=project.meetingNotes.filter(n=>canSendQ(n)&&ui.qSel[n.id]).map(n=>n.id);try{const n=await store.sendQuestions(ids);project.questions=await store.loadQuestions(project.id);ui.qSel={};ui.qAsk=false;ui.sort="recent";toast(`Sent ${n} question${n===1?"":"s"} as a message`);location.hash="conversation";}catch(err){qsend.disabled=false;toast("Couldn't send: "+err.message);}};
+  app.querySelectorAll("[data-qback]").forEach(b=>b.onclick=()=>{ui.qBack=b.dataset.qback;render();});
+  app.querySelectorAll("[data-qbackno]").forEach(b=>b.onclick=()=>{ui.qBack=null;render();});
+  app.querySelectorAll("[data-qbackyes]").forEach(b=>b.onclick=async()=>{const id=b.dataset.qbackyes;try{const fresh=await store.loadQuestions(project.id);const q=fresh.find(x=>x.id===id);project.questions=fresh;ui.qBack=null;if(q&&q.replies.length){render();toast("They just answered it, so it stays");return;}await store.takeBackQuestion(id);project.questions=fresh.filter(x=>x.id!==id);render();toast("Taken back");}catch(err){toast("Couldn't take it back: "+err.message);}});
+  app.querySelectorAll("[data-qmore]").forEach(b=>b.onclick=()=>{const id=b.dataset.qmore;ui.qOpen[id]=true;render();const t=$(`[data-qdraft="${id}"]`);if(t)t.focus();});
+  app.querySelectorAll("[data-qdraft]").forEach(t=>t.oninput=()=>{ui.qDraft[t.dataset.qdraft]=t.value;});
+  const postReply=async(id,x)=>{const r=await store.addQuestionReply(id,x);const q=sentQs().find(y=>y.id===id);if(q&&!q.replies.some(y=>y.id===r.id))q.replies.push(r);delete ui.qOpen[id];};
+  app.querySelectorAll("[data-qreply]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const id=f.dataset.qreply,body=(ui.qDraft[id]||"").trim();if(!body)return;const b=f.querySelector("[type=submit]");b.disabled=true;try{await postReply(id,{body});delete ui.qDraft[id];render();toast(isDesigner()?"Reply sent":`Sent to ${DESIGNER_NAME}`);}catch(err){b.disabled=false;toast("Couldn't send: "+err.message);}});
+  app.querySelectorAll("[data-vstart]").forEach(b=>b.onclick=()=>voiceStart(b.dataset.vstart));
+  app.querySelectorAll("[data-vfile]").forEach(i=>i.onchange=()=>voiceFromFile(i.dataset.vfile,i.files[0]));
+  app.querySelectorAll("[data-vstop]").forEach(b=>b.onclick=voiceStop);
+  app.querySelectorAll("[data-vcancel]").forEach(b=>b.onclick=()=>{const r=voice&&voice.rec;voiceClear();if(r&&r.state!=="inactive")r.stop();render();});
+  app.querySelectorAll("[data-vagain]").forEach(b=>b.onclick=()=>{voiceClear();voiceStart(b.dataset.vagain);});
+  app.querySelectorAll("[data-vsend]").forEach(b=>b.onclick=async()=>{const v=voice;if(!v||v.state==="saving")return;v.state="saving";render();try{await postReply(b.dataset.vsend,{blob:v.blob,secs:v.secs,mime:v.mime});voiceClear();render();toast(isDesigner()?"Voice memo sent":`Voice memo sent to ${DESIGNER_NAME}`);}catch(err){v.state="done";render();toast("Couldn't send, your memo is still here: "+err.message);}});
+  const saveQNote=async(n,body)=>{const patch=answerPatch(n,body);await store.updateMeetingNote(n.id,patch);Object.assign(n,patch);render();toast("Saved to your notes");};
+  app.querySelectorAll("[data-quse]").forEach(b=>b.onclick=async()=>{const q=sentQs().find(x=>x.id===b.dataset.q),x=q.replies.find(y=>y.id===b.dataset.quse),n=project.meetingNotes.find(y=>y.id===q.note_id);try{await saveQNote(n,[(n.body||"").trim(),x.body].filter(Boolean).join("\n"));}catch(err){toast("Couldn't save: "+err.message);}});
+  app.querySelectorAll("[data-qans]").forEach(f=>{const t=f.elements.body;const go=async()=>{const body=t.value.trim();if(!body)return;try{await saveQNote(project.meetingNotes.find(x=>x.id===f.dataset.qans),body);}catch(err){toast("Couldn't save: "+err.message);}};f.onsubmit=e=>{e.preventDefault();go();};t.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();go();}};});
   // meeting notes
   app.querySelectorAll("[data-nroom]").forEach(b=>b.onclick=()=>{ui.noteRoom=b.dataset.nroom;ui.focusNote=true;render();});
   const np=$("#notesPick",app);if(np)np.onchange=()=>{ui.notesMeeting=np.value;ui.notesDrafts=null;ui.sessionEdit=false;ui.sessionDel=false;render();};
@@ -1017,7 +1165,8 @@ function bind(app){
 
 /* ---------- boot ---------- */
 function syncRoute(){const h=(location.hash||"").slice(1);route=ROUTES.includes(h)?h:(me&&isDesigner()?"projects":"home");window.scrollTo({top:0});}
-window.addEventListener("hashchange",()=>{summaries=null;syncRoute();ui.editing={};ui.open={};ui.roomEdit=null;ui.roomAdd=false;ui.replyOpen={};ui.stageEdit=null;ui.meetingEdit=false;ui.meetReply=false;ui.meetHist=false;ui.noteEdit=null;ui.notesDrafts=null;ui.notesDrafting=false;render();});
+window.addEventListener("beforeunload",e=>{if(voice&&voice.state!=="saving"){e.preventDefault();e.returnValue="";}});
+window.addEventListener("hashchange",()=>{if(voice&&voice.state==="rec")voiceStop();ui.qAsk=false;ui.qBack=null;if(location.hash!=="#conversation")ui.qNew={};else refreshQuestions();summaries=null;syncRoute();ui.editing={};ui.open={};ui.roomEdit=null;ui.roomAdd=false;ui.replyOpen={};ui.stageEdit=null;ui.meetingEdit=false;ui.meetReply=false;ui.meetHist=false;ui.noteEdit=null;ui.notesDrafts=null;ui.notesDrafting=false;render();});
 (async function start(){
   try{const p=new URLSearchParams(location.search).get("p");if(p){localStorage.setItem("parla-studio-project",p);history.replaceState(null,"",location.pathname+location.hash);}}catch(e){}
   store=LIVE?new SupabaseStore():new MockStore();

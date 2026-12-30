@@ -373,3 +373,23 @@ footer{max-width:var(--max);margin:0 auto;padding:0 var(--gutter-r) calc(80px + 
 .pickat{display:none;align-items:center;gap:8px}
 .pickat .input{width:auto}
 .pickrow:has(input[type=radio]:checked) .pickat{display:inline-flex}
+
+/* questions to clients */
+.quests{display:grid;max-width:760px}
+.quest{display:grid;gap:14px;padding:26px 0;border-bottom:1px solid var(--line)}
+.quest .qt{font-family:var(--serif);font-weight:300;font-size:clamp(21px,2vw,25px);line-height:1.3;max-width:56ch}
+.qcomp{display:grid;gap:10px;max-width:62ch}
+.qcomp textarea{min-height:52px}
+.qpick{display:flex;gap:14px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+.qpick label{flex:1;min-width:0;cursor:pointer;color:var(--ink)}
+.qpick .mmeta{flex:none}
+.vrec{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;min-height:52px}
+.vdot{width:10px;height:10px;border-radius:50%;background:#A5402D;animation:vpulse 1.4s ease-in-out infinite}
+@keyframes vpulse{50%{opacity:.25}}
+.vtime{font-variant-numeric:tabular-nums;color:var(--ink)}
+.memo{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.memo audio{height:40px;width:min(340px,100%)}
+.qbar{display:grid;gap:12px;padding-top:20px;max-width:760px}
+.qmsg .quests{border-top:1px solid var(--line-2)}
+.qmsg .quest{border-bottom-color:var(--line-2)}
+.qmsg .quest:last-child{border-bottom:0;padding-bottom:0}
