@@ -74,7 +74,23 @@ footer{max-width:1100px;margin:0 auto;padding:40px clamp(20px,4vw,48px) 60px;dis
 .ig p{margin:0 0 18px;max-width:60ch;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
 .ig button{border:1px solid var(--line);border-radius:2px;background:none;color:var(--ink);font:500 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:11px 16px;cursor:pointer}
 .ig button:hover{border-color:var(--ink)}
-@media (max-width:640px){td.d{font-size:21px;width:auto} td.d span{width:36px} td{font-size:14px} td.t{white-space:normal} td.loc{font-size:10px} .info div{grid-template-columns:1fr} nav{gap:13px} nav a{font-size:11px;letter-spacing:.06em}}
+[hidden]{display:none!important}
+.btn{border:1px solid var(--line);border-radius:2px;background:none;color:var(--ink);font:500 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:13px 18px;cursor:pointer}
+.btn:hover{border-color:var(--ink)} .btn.main{background:var(--ink);border-color:var(--ink);color:var(--red)} .btn:disabled{opacity:.5;cursor:default}
+.lk{border:0;background:none;padding:8px 0;color:var(--ink-2);font:400 14px var(--sans);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;cursor:pointer}
+.lk:hover{color:var(--ink);text-decoration-color:var(--glow)}
+.btn:focus-visible,.lk:focus-visible,.jf input:focus-visible,.jf textarea:focus-visible,.ask input:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.jf{margin:0 0 46px;max-width:680px;display:grid;gap:24px} .jf label,.jf .lab{display:block;font-size:14px;color:var(--ink);margin:0 0 7px}
+.jf input[type=text],.jf textarea,.ask input{width:100%;border:1px solid var(--line);border-radius:2px;background:var(--red-2);color:var(--ink);font:400 16.5px/1.6 var(--sans);padding:11px 13px;margin:0}
+.jf textarea{min-height:200px;resize:vertical;display:block} .jf .hint{font-size:14px;line-height:1.55;color:var(--ink-2);margin:7px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px} .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.rec{color:var(--ink);font-variant-numeric:tabular-nums} .rec::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--glow);margin-right:9px}
+.msg{color:var(--ink);margin:0} .msg.err{border-left:2px solid var(--glow);padding-left:12px}
+.entry{padding:34px 0 26px;border-top:1px solid var(--line)} .entry h3{font-family:var(--serif);font-weight:400;color:var(--ink);font-size:30px;line-height:1.15;margin:0 0 10px;overflow-wrap:anywhere}
+.entry .txt{white-space:pre-wrap;overflow-wrap:anywhere;max-width:64ch;margin:0 0 18px} .entry .player{margin:0 0 18px}
+.entry .by{font-family:var(--serif);font-style:italic;font-size:24px;line-height:1.2;color:var(--ink);margin:0;overflow-wrap:anywhere} .entry .at{font-size:13px;color:var(--ink-2);margin:5px 0 4px}
+.ask{margin-top:6px} .ask input{width:110px} .entry .jf{margin:0}
+@media (max-width:640px){html{scroll-padding-top:112px} .two{grid-template-columns:1fr} header{flex-wrap:wrap;gap:12px 20px} td.d{font-size:21px;width:auto} td.d span{width:36px} td{font-size:14px} td.t{white-space:normal} td.loc{font-size:10px} .info div{grid-template-columns:1fr} nav{gap:13px} nav a{font-size:11px;letter-spacing:.06em}}
 </style>
 </head>
 <body>
@@ -92,6 +108,7 @@ footer{max-width:1100px;margin:0 auto;padding:40px clamp(20px,4vw,48px) 60px;dis
     <a href="#cast">Cast</a>
     <a href="#schedule">Schedule</a>
     <a href="#show">Show</a>
+    <a href="#journal">Journal</a>
     <a href="#archive">Archive</a>
   </nav>
 </header>
@@ -156,6 +173,29 @@ footer{max-width:1100px;margin:0 auto;padding:40px clamp(20px,4vw,48px) 60px;dis
       <div><dt>After the show</dt><dd>Majella has invited all the dancers and choreographers to stay for a drink after the performance to celebrate together.</dd></div>
       <div><dt>Filming</dt><dd>The final run of our piece during tech and the full performance will both be professionally filmed. The footage will be shared with us afterward.</dd></div>
     </dl>
+  </section>
+
+  <section id="journal">
+    <div class="sh"><h2>Journal</h2><p class="note">Write about the themes we're exploring, or leave a voice memo. Read what others have shared, and add your own if you'd like.</p></div>
+    <p><button type="button" class="btn main" id="jnew">Add an entry</button></p>
+    <form class="jf" id="jform" novalidate hidden>
+      <div><label for="jtitle">Title or theme (optional)</label><input type="text" id="jtitle" maxlength="120" autocomplete="off"></div>
+      <div><label for="jbody">Your entry</label><textarea id="jbody" maxlength="12000"></textarea></div>
+      <div><p class="lab">Voice memo (optional)</p>
+        <div class="row" id="jidle"><button type="button" class="btn" id="jrec">Record</button><button type="button" class="lk" id="jpick">Choose an audio file</button><input type="file" id="jfile" accept="audio/*,.m4a,.mp3" hidden></div>
+        <div class="row" id="jlive" hidden><span class="rec" id="jtime">0:00</span><button type="button" class="btn" id="jstop">Stop</button></div>
+        <div id="jdone" hidden><div id="jprev"></div><button type="button" class="lk" id="jdrop">Remove recording</button></div>
+      </div>
+      <div class="two">
+        <div><label for="jname">Sign your name</label><input type="text" id="jname" maxlength="60" autocomplete="name"></div>
+        <div id="jcodebox"><label for="jcode">Choose a 4-digit code</label><input type="text" id="jcode" maxlength="4" inputmode="numeric" autocomplete="off"><p class="hint">You'll need it to edit or delete your entry from another phone or computer.</p></div>
+      </div>
+      <p class="msg err" id="jerr" role="alert" hidden></p>
+      <div class="row"><button type="submit" class="btn main" id="jsave">Post entry</button><button type="button" class="lk" id="jcancel">Cancel</button></div>
+      <p class="hint">Anyone with the link to this page can read and listen to entries.</p>
+    </form>
+    <p class="msg" id="jmsg" role="status">Loading entries…</p>
+    <div id="jlist"></div>
   </section>
 
   <section id="archive">
@@ -236,15 +276,90 @@ catch(_){getSelection().selectAllChildren(h);b.textContent='Selected, now copy'}
 const links=[...document.querySelectorAll('nav a')];
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
 document.querySelectorAll('section').forEach(s=>io.observe(s));
-(()=>{const w=document.getElementById('memo'),a=w.querySelector('audio'),b=w.querySelector('.pp'),r=w.querySelector('input'),t=w.querySelector('.tm'),d=w.querySelector('.dur'),pl=w.querySelector('.i-play'),pa=w.querySelector('.i-pause');
-const f=x=>{x=Math.floor(x||0);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
-const set=p=>{r.value=p*1000;r.style.setProperty('--p',(p*100)+'%')};
-b.onclick=()=>a.paused?a.play():a.pause();
-a.onplay=()=>{pl.style.display='none';pa.style.display='';b.setAttribute('aria-label','Pause')};
+const clock=x=>{x=Math.floor(x||0);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+// secs: known length, for recordings whose file doesn't carry one
+function player(w,secs){const a=w.querySelector('audio'),b=w.querySelector('.pp'),r=w.querySelector('input'),t=w.querySelector('.tm'),d=w.querySelector('.dur'),pl=w.querySelector('.i-play'),pa=w.querySelector('.i-pause');
+const len=()=>isFinite(a.duration)&&a.duration>0?a.duration:secs||0;
+const set=p=>{p=Math.min(p,1);r.value=p*1000;r.style.setProperty('--p',(p*100)+'%')};
+b.onclick=()=>a.paused?a.play().catch(()=>{t.textContent="Can't play"}):a.pause();
+a.onplay=()=>{document.querySelectorAll('audio,video').forEach(o=>o!==a&&o.pause());pl.style.display='none';pa.style.display='';b.setAttribute('aria-label','Pause')};
 a.onpause=()=>{pl.style.display='';pa.style.display='none';b.setAttribute('aria-label','Play')};
-a.onloadedmetadata=()=>d.textContent=f(a.duration);
-a.ontimeupdate=()=>{t.textContent=f(a.currentTime);if(a.duration)set(a.currentTime/a.duration)};
-r.oninput=()=>{if(a.duration)a.currentTime=r.value/1000*a.duration;set(r.value/1000)};})();
+a.onloadedmetadata=()=>{if(len())d.textContent=clock(len())};
+a.ontimeupdate=()=>{t.textContent=clock(a.currentTime);if(len())set(a.currentTime/len())};
+r.oninput=()=>{if(len())a.currentTime=r.value/1000*len();set(r.value/1000)};}
+player(document.getElementById('memo'));
+
+/* Journal */
+(()=>{
+const API='https://mkdauihycnsmyewwytxh.supabase.co/functions/v1/cast-journal',MAX=600;
+const $=i=>document.getElementById(i),form=$('jform'),home=form.nextElementSibling;
+const store={get(k){try{return JSON.parse(localStorage.getItem('journal-'+k))||{}}catch(_){return{}}},set(k,v){try{localStorage.setItem('journal-'+k,JSON.stringify(v))}catch(_){}}};
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;if(t==='button')n.type='button';return n};
+const show=(n,on)=>{n.hidden=!on};
+let editing=null,code='',audio,rec=null,entries=[],busy=false; // audio: undefined = unchanged, null = none, {blob,secs} = new
+async function api(body){let r;try{r=await fetch(API,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'})}catch(_){throw Error("Couldn't connect. Check your internet and try again.")}
+const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(Error(j.error||'Something went wrong. Please try again.'),{status:r.status});return j}
+function makePlayer(src,secs){const w=$('memo').cloneNode(true);w.removeAttribute('id');w.querySelector('.i-play').style.display='';w.querySelector('.i-pause').style.display='none';w.querySelector('.pp').setAttribute('aria-label','Play');
+w.querySelector('.tm').textContent='0:00';w.querySelector('.dur').textContent=secs?clock(secs):'';const r=w.querySelector('input');r.value=0;r.style.removeProperty('--p');w.querySelector('audio').src=src;player(w,secs);return w}
+function err(t){$('jerr').textContent=t||'';show($('jerr'),!!t)}
+function audioUI(src,secs){$('jprev').querySelectorAll('audio').forEach(a=>a.pause());$('jprev').replaceChildren(...(src?[makePlayer(src,secs)]:[]));show($('jdone'),!!src);show($('jidle'),!src);show($('jlive'),false)}
+function setBlob(blob,secs){audio={blob,secs};audioUI(URL.createObjectURL(blob),secs)}
+function open(e,c){stop(true);editing=e;code=c||'';audio=undefined;err();const me=store.get('me'),dr=e?e:store.get('draft');
+$('jtitle').value=dr.title||'';$('jbody').value=dr.body||'';$('jname').value=e?e.name:me.name||'';$('jcode').value=e?'':me.code||'';
+show($('jcodebox'),!e);audioUI(e&&e.audio,e&&e.audio_secs);$('jsave').textContent=e?'Save changes':'Post entry';
+if(e){const box=document.querySelector('[data-id="'+e.id+'"]');[...box.children].forEach(n=>show(n,false));box.append(form)}else home.before(form);
+show(form,true);show($('jnew'),false);(e?$('jbody'):$('jtitle')).focus()}
+function close(){stop(true);audio=undefined;audioUI();label();const e=editing;editing=null;show(form,false);home.before(form);show($('jnew'),true);if(e)draw()}
+function label(){const d=store.get('draft');$('jnew').textContent=d.title||d.body?'Continue your entry':'Add an entry'}
+function stop(discard){if(!rec)return;rec.discard=discard;if(rec.r.state!=='inactive')rec.r.stop()}
+$('jnew').onclick=()=>open(null);
+$('jcancel').onclick=()=>{if(!editing)store.set('draft',{});close()};
+form.oninput=()=>{if(!editing)store.set('draft',{title:$('jtitle').value,body:$('jbody').value})};
+$('jcode').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'')};
+$('jrec').onclick=async()=>{err();if(!navigator.mediaDevices||!window.MediaRecorder)return err("This browser can't record. Open the page in Safari or Chrome, or choose an audio file.");
+let s;$('jrec').disabled=true;
+try{s=await navigator.mediaDevices.getUserMedia({audio:true})}catch(_){return err("The microphone isn't available. Allow it for this page, or choose an audio file.")}finally{$('jrec').disabled=false}
+if(form.hidden)return s.getTracks().forEach(t=>t.stop());
+const type=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+let r;try{r=new MediaRecorder(s,{...(type&&{mimeType:type}),audioBitsPerSecond:64000});}catch(_){s.getTracks().forEach(t=>t.stop());return err("This browser can't record. Choose an audio file instead.")}
+const me={r,discard:false},parts=[],t0=Date.now();rec=me;
+const secs=()=>(Date.now()-t0)/1000,tick=setInterval(()=>{$('jtime').textContent=clock(secs());if(secs()>=MAX&&r.state!=='inactive')r.stop()},250);
+r.ondataavailable=e=>e.data.size&&parts.push(e.data);
+r.onstop=()=>{const n=Math.max(1,Math.round(secs()));clearInterval(tick);s.getTracks().forEach(t=>t.stop());rec=null;if(me.discard)return;
+if(!parts.length){audioUI();return err('Nothing was recorded. Please try again.')}setBlob(new Blob(parts,{type:(r.mimeType||parts[0].type||'audio/mp4').split(';')[0]}),n)};
+r.start(1000);$('jtime').textContent='0:00';show($('jidle'),false);show($('jlive'),true);$('jstop').focus()};
+$('jstop').onclick=()=>stop(false);
+$('jdrop').onclick=()=>{audio=null;audioUI()};
+$('jpick').onclick=()=>$('jfile').click();
+$('jfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;err();if(f.size>10485760)return err('That file is too big. Please keep it under 10 MB.');
+const a=new Audio(),u=URL.createObjectURL(f);a.preload='metadata';a.onloadedmetadata=()=>{setBlob(f,isFinite(a.duration)?Math.round(a.duration):0);URL.revokeObjectURL(u)};a.onerror=()=>err("That file won't play here. Try an m4a or mp3.");a.src=u};
+const b64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=()=>no(Error("Couldn't read the recording. Please try again."));f.readAsDataURL(b)});
+form.onsubmit=async ev=>{ev.preventDefault();if(busy)return;err();if(rec)return err('Stop the recording first.');
+const e=editing,b={action:e?'edit':'create',id:e?e.id:undefined,title:$('jtitle').value.trim(),body:$('jbody').value.trim(),name:$('jname').value.trim(),code:e?code:$('jcode').value};
+if(!b.body&&!(audio||(e&&audio===undefined&&e.has_audio)))return err('Write something or record a voice memo first.');
+if(!b.name){$('jname').focus();return err('Please sign your name.')}
+if(!e&&!/^\d{4}$/.test(b.code)){$('jcode').focus();return err('Please choose a 4-digit code.')}
+busy=true;$('jsave').disabled=$('jcancel').disabled=true;$('jsave').textContent=e?'Saving…':'Posting…';
+try{if(audio)b.audio={type:audio.blob.type||'audio/mp4',data:await b64(audio.blob),secs:audio.secs};else if(audio===null&&e)b.audio=null;
+const r=await api(b);if(!e){store.set('me',{name:b.name,code:b.code});store.set('draft',{})}store.set('mine',{...store.get('mine'),[r.id]:b.code});
+close();await load()}catch(x){err(x.message);$('jsave').textContent=e?'Save changes':'Post entry'}finally{busy=false;$('jsave').disabled=$('jcancel').disabled=false}};
+const when=t=>{const o={timeZone:'America/Los_Angeles'},d=new Date(t);return d.toLocaleDateString('en-US',{...o,weekday:'long',month:'long',day:'numeric'})+', '+d.toLocaleTimeString('en-US',{...o,hour:'numeric',minute:'2-digit'}).toLowerCase()};
+function card(e){const n=el('article','entry');n.dataset.id=e.id;if(e.title)n.append(el('h3','',e.title));if(e.body)n.append(el('p','txt',e.body));
+if(e.audio)n.append(makePlayer(e.audio,e.audio_secs));n.append(el('p','by',e.name),el('p','at',when(e.created_at)+(e.edited_at?' · edited':'')));
+const row=el('div','row');n.append(row);const mine=store.get('mine')[e.id];mine?own(row,e,mine):locked(row,e);return n}
+function own(row,e,c){const ed=el('button','lk','Edit'),de=el('button','lk','Delete');ed.onclick=()=>{if(form.hidden||!editing&&!$('jbody').value&&!audio&&!rec)return close(),open(e,c);form.scrollIntoView({block:'center'});err('Finish or cancel this one first.')};
+de.onclick=()=>{const y=el('button','btn','Delete'),k=el('button','lk','Keep it'),q=el('span','msg','Delete this entry for good?');k.onclick=()=>own(row,e,c);
+y.onclick=async()=>{y.disabled=k.disabled=true;try{await api({action:'delete',id:e.id,code:c});const m=store.get('mine');delete m[e.id];store.set('mine',m);entries=entries.filter(x=>x!==e);row.parentNode.remove();empty()}catch(x){q.textContent=x.message;y.disabled=k.disabled=false}};row.replaceChildren(q,y,k);k.focus()};
+row.replaceChildren(ed,de)}
+function locked(row,e){const b=el('button','lk','Is this yours?');b.onclick=()=>{const f=el('form','ask row'),i=el('input'),g=el('button','btn','Continue'),x=el('button','lk','Cancel'),m=el('span','msg','Enter your 4-digit code');g.type='submit';i.type='text';i.inputMode='numeric';i.maxLength=4;i.autocomplete='off';i.setAttribute('aria-label','4-digit code');x.onclick=()=>locked(row,e);
+f.onsubmit=async v=>{v.preventDefault();g.disabled=true;try{await api({action:'check',id:e.id,code:i.value});store.set('mine',{...store.get('mine'),[e.id]:i.value});own(row,e,i.value)}catch(z){m.textContent=z.message;g.disabled=false;i.select()}};
+f.append(m,i,g,x);row.replaceChildren(f);i.focus()};row.replaceChildren(b)}
+function empty(){$('jmsg').textContent=entries.length?'':'No entries yet. Yours could be the first.';show($('jmsg'),!entries.length)}
+function draw(){$('jlist').replaceChildren(...entries.map(card));empty()}
+async function load(){try{entries=(await api()).entries;draw()}catch(x){const b=el('button','lk','Try again');b.onclick=load;$('jmsg').replaceChildren("The entries didn't load. ",b);show($('jmsg'),true)}}
+addEventListener('beforeunload',e=>{if(rec||audio)e.preventDefault()});
+label();load();
+})();
 </script>
 </body>
 </html>
