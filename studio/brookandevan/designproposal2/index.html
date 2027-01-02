@@ -148,6 +148,13 @@ td small{display:block;font-size:14.5px;color:var(--muted);margin-top:6px;max-wi
 .live{display:block;width:100%;height:82vh;min-height:620px;border:1px solid var(--line);border-radius:2px;background:#EDE8DF}
 .note{max-width:90ch;margin:18px 0 0;font-size:14.5px;color:var(--muted)}
 
+/* star: an item still to be decided, explained by .star-key above the list */
+.star{font-family:var(--body);font-size:16px;line-height:1;vertical-align:.18em;color:var(--ink)}
+.plain .star{font-size:13px;vertical-align:.08em}
+.star-key{margin:56px 0 0;color:var(--ink-2)}
+.star-key .star{vertical-align:.05em;margin-right:6px}
+.star-key+.changes{margin-top:22px}
+
 /* structural list */
 .changes{list-style:none;margin:64px 0 0;padding:0}
 .changes li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) 110px;justify-items:start;gap:40px;align-items:start;border-top:1px solid var(--line);padding:30px 0 34px}
@@ -294,6 +301,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
       <p>Places where this proposal differs from the plans the architect has drawn. Each one needs to be noted on the plans and reviewed by the architect and the engineer.</p>
       <span class="label">02</span>
     </div>
+    <p class="star-key"><span class="star" aria-hidden="true">★</span> Needs to be decided</p>
     <ul class="changes">
       <li>
         <div>
@@ -301,7 +309,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
           <h3>Keep the original living room wall</h3>
         </div>
         <div>
-          <p>The hall and the washer and dryer are removed, so the living room wall can stay where it is today instead of moving to the position drawn on the plans.</p>
+          <p>The hall and the washer and dryer are removed, but I want to remeasure to ensure the wall placement in my designs matches the architect's drawings.</p>
           <p>Keeping the wall also keeps the original wood floor in the living room. Because this uses the wall that is already there, I would expect it to be simple on the engineering side.</p>
         </div>
         <span class="tag">Wall</span>
@@ -318,8 +326,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
       </li>
       <li>
         <div>
+          <div class="label">Kitchen and master bedroom to outside</div>
+          <h3>Steps to the outside&nbsp;<span class="star" role="img" aria-label="To be decided">★</span></h3>
+        </div>
+        <div>
+          <p>Two wide steps lead down to the ground from the kitchen's panoramic doors and from the master bedroom's French doors.</p>
+          <p>Do you want steps to the outside for now and to add a patio later, or to plan on the patio from the get-go?</p>
+        </div>
+        <span class="tag">Steps or patio</span>
+      </li>
+      <li>
+        <div>
           <div class="label">Loft</div>
-          <h3>Add a balcony off the loft</h3>
+          <h3>Add a balcony off the loft&nbsp;<span class="star" role="img" aria-label="To be decided">★</span></h3>
         </div>
         <div>
           <p>A balcony is added outside the loft, which is not on the current plans.</p>
@@ -340,7 +359,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
       <li>
         <div>
           <div class="label">Master bedroom</div>
-          <h3>Lofted bedroom ceiling</h3>
+          <h3>New opening in the master bedroom's east wall</h3>
+        </div>
+        <div>
+          <p>The bath door drawn in this wall is closed up, and a new opening is made further north. Its size depends on which bedroom design is chosen: an archway 3'-11" wide in layout C, or a door 2'-8" wide in layout D.</p>
+          <p>This wall may be load bearing, so the engineer needs to confirm it.</p>
+        </div>
+        <span class="tag">Opening</span>
+      </li>
+      <li>
+        <div>
+          <div class="label">Master bedroom</div>
+          <h3>Lofted bedroom ceiling&nbsp;<span class="star" role="img" aria-label="To be decided">★</span></h3>
         </div>
         <div>
           <p>The flat ceiling over the master bedroom is removed, so the room opens up to the slope of the roof as a lofted ceiling.</p>
@@ -350,13 +380,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
       <li>
         <div>
           <div class="label">Bathrooms</div>
-          <h3>Bathroom door openings and plumbing placement</h3>
+          <h3>Bathroom placement, door openings, and plumbing placement</h3>
         </div>
         <div>
-          <p>The door openings into the bathrooms change, and the plumbing is placed differently from the plans.</p>
-          <p>The west wall remains in the same place.</p>
+          <p>The guest bath turns and moves about 3'-10" north, with a 3' wide passage beside it that leads to the master bedroom. The wall between the two baths moves about 14" north, which makes the master bath deeper.</p>
+          <p>The door openings into both bathrooms change, and the plumbing is placed differently from the plans.</p>
+          <p>The wall shared with the master bedroom remains in the same place. The guest bath gets its own new west wall along the passage.</p>
         </div>
-        <span class="tag">Doors and plumbing</span>
+        <span class="tag">Walls and plumbing</span>
       </li>
       <li>
         <div>
@@ -395,9 +426,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
         </div>
         <div>
           <ul class="plain">
-            <li><strong>Master bedroom ribbon window:</strong> the two south windows become one high window, 10' wide.</li>
-            <li><strong>Master bath window:</strong> a new frosted window in the south wall, over the toilet.</li>
-            <li><strong>Office window:</strong> a new 6' × 4' window in the south wall under the ridge.</li>
+            <li><strong>Master bedroom ribbon window:</strong> the two south windows become one high window, 10' × 1'-6".</li>
+            <li><strong>Master bath window:</strong> a new frosted window, 3' × 2'-6", in the south wall over the toilet.</li>
+            <li><strong>Office window:</strong> a new tall window, 3' × 6'-6", in the south wall just west of the ridge, almost floor to ceiling.</li>
             <li><strong>Living room skylights:</strong> two, each 2' × 4', cut into the roof between the rafters.</li>
           </ul>
         </div>
