@@ -146,6 +146,8 @@ td small{display:block;font-size:14.5px;color:var(--muted);margin-top:6px;max-wi
 .chart td .price{white-space:nowrap}
 .refs .lead{max-width:62ch;margin:0 0 22px;color:var(--ink-2)}
 .compare+.compare-list{margin-top:8px}
+.compare-list>li{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+.compare-list figure{position:sticky;top:136px}
 .changes .sub{margin:22px 0 8px}
 .changes .sub+.plain li{padding-bottom:8px}
 .live{display:block;width:100%;height:82vh;min-height:620px;border:1px solid var(--line);border-radius:2px;background:#EDE8DF}
@@ -209,6 +211,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   .moves{grid-template-columns:1fr;gap:44px;margin-top:56px}
   .changes li,.mockups li,.roomlist li{grid-template-columns:1fr;gap:14px}
   .tag{justify-self:start}
+  .compare-list>li{grid-template-columns:1fr}
+  .compare-list figure{position:static;order:-1;margin-bottom:10px}
   .masonry{columns:2}
 }
 @media (max-width:560px){
@@ -247,6 +251,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
           <a href="#master-bedroom">Master bedroom</a>
           <a href="#zoe-bedroom">Zoe's bedroom</a>
           <a href="#loft">Loft</a>
+          <a href="#office">Brook's office</a>
           <a href="#other-rooms">Other rooms</a>
         </div>
       </details>
@@ -284,8 +289,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
         <li><a href="#master-bedroom"><span class="label">07</span><span class="t">Master bedroom</span></a></li>
         <li><a href="#zoe-bedroom"><span class="label">08</span><span class="t">Zoe's bedroom</span></a></li>
         <li><a href="#loft"><span class="label">09</span><span class="t">Loft</span></a></li>
-        <li><a href="#other-rooms"><span class="label">10</span><span class="t">Other rooms</span></a></li>
-        <li><a href="#climate"><span class="label">11</span><span class="t">Heating and cooling</span></a></li>
+        <li><a href="#office"><span class="label">10</span><span class="t">Brook's office</span></a></li>
+        <li><a href="#other-rooms"><span class="label">11</span><span class="t">Other rooms</span></a></li>
+        <li><a href="#climate"><span class="label">12</span><span class="t">Heating and cooling</span></a></li>
     </ol>
   </section>
   <section data-page id="additions">
@@ -839,31 +845,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
       </div>
       <span class="label">07</span>
     </div>
-    <figure class="view">
-      <img src="img/bedroom-layout-c.jpg" alt="Bedroom layout C: the bed under a high ribbon window, across from a wall with an electric fireplace, with glass doors to a small patio beside it." width="1700" height="1132" loading="lazy">
-      <figcaption class="label">Layout C</figcaption>
-    </figure>
-    <figure class="view">
-      <img src="img/bedroom-layout-d.jpg" alt="Bedroom layout D: the bed facing glass doors to the patio and garden, with a high ribbon window on the side wall." width="1700" height="1132" loading="lazy">
-      <figcaption class="label">Layout D</figcaption>
-    </figure>
-    <div class="refs layouts">
-      <h3>Layouts to compare</h3>
-      <p class="lead">These are the two layouts you chose between, C and D. Switch between them, step inside, or press play to walk through each one.</p>
-      <iframe class="live" src="/studio/brookandevan/adjustedplan1/bedroom/?only=c,d" title="Master bedroom layouts C and D, 3D model" loading="lazy"></iframe>
-      <p class="note"><a href="/studio/brookandevan/adjustedplan1/bedroom/?only=c,d">Open the layouts full screen</a>. The model is accurate to about an inch, so I would use these sizes to compare ideas, not to build from.</p>
-    </div>
     <div class="refs compare">
       <h3>How C and D compare</h3>
       <p class="lead">Both keep the closet across the north end of the room, with hanging on one side and shelving on the other. The difference is where the bed faces and how you move between the door, the closet and the bath.</p>
     </div>
-    <ul class="changes compare-list">
+    <ul class="changes mockups compare-list">
       <li>
         <div>
-          <div class="label">Layout C</div>
+          <div class="label">Layout C, to decide</div>
           <h3>Shelf-wall dressing room, with a fireplace</h3>
-        </div>
-        <div>
           <p>The bed stays under the ribbon window and faces a wall of shelving with a fireplace in it. More storage and a bigger bedroom.</p>
           <p class="label sub">What you gain</p>
           <ul class="plain">
@@ -883,14 +873,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
             <li><strong>The closet and bedroom share a cabinet, not a wall.</strong> Sound from someone dressing carries more than it would through a framed wall.</li>
           </ul>
         </div>
-        <span class="tag">To decide</span>
+        <figure>
+          <img src="img/bedroom-layout-c.jpg" alt="Bedroom layout C: the bed under a high ribbon window, across from a wall with an electric fireplace, with glass doors to a small patio beside it." width="1700" height="1132" loading="lazy">
+          <figcaption class="label">Layout C</figcaption>
+        </figure>
       </li>
       <li>
         <div>
-          <div class="label">Layout D</div>
+          <div class="label">Layout D, to decide</div>
           <h3>Walk-through closet, bed facing the garden</h3>
-        </div>
-        <div>
           <p>The bed faces the glass doors and the garden. You come in through the closet, and the bath opens off the closet, so the sleeping area is on its own.</p>
           <p class="label sub">What you gain</p>
           <ul class="plain">
@@ -912,9 +903,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
             <li><strong>The headboard wall backs onto the bath.</strong> I would add sound insulation in that wall.</li>
           </ul>
         </div>
-        <span class="tag">To decide</span>
+        <figure>
+          <img src="img/bedroom-layout-d.jpg" alt="Bedroom layout D: the bed facing glass doors to the patio and garden, with a high ribbon window on the side wall." width="1700" height="1132" loading="lazy">
+          <figcaption class="label">Layout D</figcaption>
+        </figure>
       </li>
     </ul>
+    <div class="refs layouts">
+      <h3>Layouts to compare</h3>
+      <p class="lead">These are the two layouts you chose between, C and D. Switch between them, step inside, or press play to walk through each one.</p>
+      <iframe class="live" src="/studio/brookandevan/adjustedplan1/bedroom/?only=c,d" title="Master bedroom layouts C and D, 3D model" loading="lazy"></iframe>
+      <p class="note"><a href="/studio/brookandevan/adjustedplan1/bedroom/?only=c,d">Open the layouts full screen</a>. The model is accurate to about an inch, so I would use these sizes to compare ideas, not to build from.</p>
+    </div>
     <div class="spec">
       <h3>The sizes, side by side</h3>
       <div class="tablewrap">
@@ -1014,23 +1014,23 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
       </div>
       <span class="label">09</span>
     </div>
-    <p class="lead-in">I would like more conversation about your preferences for this room. These four versions of the same loft are a place to start.</p>
+    <p class="lead-in">This adds a craft area. We can explore a spectrum, from more cozy to more open and neutral, as we get deeper into the design. For now, these are just to imagine the layout.</p>
     <div class="grid4">
       <figure>
-        <img src="img/loft-view.jpg" alt="The loft as a movie room with a deep red modular couch, red curtains and dark storage around the TV." width="1300" height="969" loading="lazy">
-        <figcaption class="label">Deep red</figcaption>
+        <img src="img/loft-open-neutral.jpg" alt="The loft with pale warm plaster walls, a linen sectional facing a TV in built-in wood storage, and a long craft table with chairs by the balcony doors." width="1700" height="1132" loading="lazy">
+        <figcaption class="label">More open and neutral</figcaption>
       </figure>
       <figure>
-        <img src="img/loft-view-rust.jpg" alt="The loft as a movie room with a rust-orange rounded couch, dark grey curtains and walnut storage." width="1300" height="969" loading="lazy">
-        <figcaption class="label">Rust couch, walnut storage</figcaption>
+        <img src="img/loft-open-neutral-2.jpg" alt="The same light plaster loft from the other side: an arched wood door, a wall of built-in wood storage, the linen sectional, and the craft table by the balcony doors." width="1700" height="1132" loading="lazy">
+        <figcaption class="label">More open and neutral, second view</figcaption>
       </figure>
       <figure>
-        <img src="img/loft-view-green.jpg" alt="The loft as a movie room with a deep green rounded couch, green curtains and walnut storage." width="1300" height="969" loading="lazy">
-        <figcaption class="label">Deep green</figcaption>
+        <img src="img/loft-cozy.jpg" alt="The loft in dark warm tones with a deep green sectional facing a TV in built-in walnut storage, and a long table with chairs and woven pendants by the balcony doors." width="1700" height="1132" loading="lazy">
+        <figcaption class="label">More cozy</figcaption>
       </figure>
       <figure>
-        <img src="img/loft-view-leather.jpg" alt="The loft as a movie room with a brown leather couch, dark navy curtains and walnut storage." width="1300" height="969" loading="lazy">
-        <figcaption class="label">Brown leather, dark curtains</figcaption>
+        <img src="img/loft-cozy-2.jpg" alt="The same dark loft from the other side: an arched wood door, a wall of slatted walnut storage, the green sectional, and the table under woven pendants by the balcony doors." width="1700" height="1132" loading="lazy">
+        <figcaption class="label">More cozy, second view</figcaption>
       </figure>
     </div>
     <ul class="changes">
@@ -1047,11 +1047,30 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     </ul>
   </section>
 
+  <section data-page id="office">
+    <div class="band">
+      <h2>Brook's office</h2>
+      <div class="feel">
+        <p class="feel-h">Dedicated and grounding space for focus</p>
+      </div>
+      <span class="label">10</span>
+    </div>
+    <p class="lead-in">This room needs some more questions answered about feeling and function. These two versions are a place to start.</p>
+    <figure class="view">
+      <img src="img/office-clay.jpg" alt="The office with clay-coloured walls, built-in oak bookshelves that follow the sloped ceiling, a light wood desk and a tall window." width="1700" height="1132" loading="lazy">
+      <figcaption class="label">Clay walls, light oak</figcaption>
+    </figure>
+    <figure class="view">
+      <img src="img/office-green.jpg" alt="The office with deep green walls, built-in wood bookshelves that follow the sloped ceiling, a traditional dark wood desk, framed art and a leather armchair." width="1700" height="1132" loading="lazy">
+      <figcaption class="label">Green walls, traditional desk</figcaption>
+    </figure>
+  </section>
+
   <section data-page id="other-rooms">
     <div class="band">
       <h2>Rooms with fewer layout choices</h2>
       <p>These rooms don't have as many layout choices that need to be made.</p>
-      <span class="label">10</span>
+      <span class="label">11</span>
     </div>
     <ul class="changes roomlist">
       <li>
@@ -1074,15 +1093,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
       </li>
       <li>
         <div>
-          <h3>Brook's office</h3>
-        </div>
-        <div>
-          <p class="feel-h">Dedicated and grounding space for focus</p>
-          <p>This room needs some more questions answered about feeling and function before I design it.</p>
-        </div>
-      </li>
-      <li>
-        <div>
           <h3>Attic storage</h3>
         </div>
         <div>
@@ -1096,7 +1106,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <div class="band">
       <h2>Heating and cooling</h2>
       <p>A mini split heats and cools without ducts. Each room it serves gets its own indoor unit and its own control, so it can be added one room at a time or across the house. Three versions, from smallest to largest.</p>
-      <span class="label">11</span>
+      <span class="label">12</span>
     </div>
     <div class="tablewrap chart">
       <table>
