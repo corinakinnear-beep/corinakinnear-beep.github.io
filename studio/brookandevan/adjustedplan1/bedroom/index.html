@@ -1075,6 +1075,13 @@ function frame(now){
   tick++;
   requestAnimationFrame(frame);
 }
+/* show only some layouts: add ?only=c,d to the address (letters as on the buttons). The design proposal embeds the page this way. */
+(function(){ var q=/[?&]only=([a-f,]+)/i.exec(location.search); if(!q) return;
+  var KEY={a:'a',b:'b',c:'d',d:'c',e:'e',f:'cur'}, keep=q[1].toLowerCase().split(',').map(function(l){ return KEY[l]; }).filter(Boolean); if(!keep.length) return;
+  Array.prototype.forEach.call(document.querySelectorAll('#lays button'),function(b){ if(keep.indexOf(b.dataset.lay)<0) b.style.display='none'; });
+  state.layout=keep[0];
+  var n=['','One layout','Two layouts','Three layouts','Four layouts','Five layouts'][keep.length], le=document.querySelector('.lede'); if(n&&le) le.textContent=n+' for the master bedroom'+(keep.length>1?', side by side. Switch between them below.':'.');
+})();
 setView('first'); requestAnimationFrame(frame);
 })();
 </script>
