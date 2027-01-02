@@ -174,7 +174,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         <dt>North bath</dt><dd>Turned a quarter turn clockwise, moved north so its north wall lines up with the master bedroom's north wall, and set against the east wall of the bath strip, with its door, 2'-8" wide, on the north wall. A passage 3'-0" wide runs along its west side to the master bedroom door. The bath is 4'-4" wide for its whole length: its west wall south of the passage moved 9" east to make the alcove 3'-0" wide. The door swings in. The toilet is on the west wall, 1'-0" further south to clear the door, with 30" of clear width; a small wall-hung basin, 16" wide, is on the east wall and a compact tub, 4'-0" long, runs across the south end.</dd>
         <dt>South bath</dt><dd>7'-8" &times; 7'-8", entered from an alcove off the bedroom (the old closet beside the baths) 3'-0" wide, through a door 2'-8" wide; the old door on the bedroom's east wall is closed up. A single vanity, 4'-0" long, on the north wall east of the door, a standard 4'-0" &times; 3'-0" shower in the south-east corner, and the toilet on the south wall under a frosted window, 3'-0" &times; 2'-6".
         <dt>Living room</dt><dd>A loveseat facing the fireplace, with two chairs under the east windows and one set cater-corner beside the open shelving.</dd>
-        <dt>Loft</dt><dd>Built-in storage in the triangular nook on the north side: cabinets at the low end, a low console at the tall end, a 65" TV set in a shallow recess above it, and more storage above the TV. The cabinet fronts are flush with the loft wall and their tops follow its diagonal edge. A door, 2'-8" &times; 6'-8", now closes the opening between the loft and the office. A low modular couch faces the TV from about 8'-6" away: three 3'-0" square pieces in a row, a chaise piece at the west end and a loose ottoman.</dd>
+        <dt>Loft</dt><dd>Built-in storage in the triangular nook on the north side: cabinets at the low end, a low console at the tall end, a 65" TV set in a shallow recess above it, and more storage above the TV. The cabinet fronts are flush with the loft wall and their tops follow its diagonal edge. An arched door, 2'-8" wide and 6'-8" at its crown, now closes the opening between the loft and the office. Built-in storage, 1'-6" deep, lines the loft's south wall from the floor to the sloped ceiling, and the door sits at the back of an archway cut through the depth of the storage. A low modular couch faces the TV from about 7'-6" away: three 3'-0" square pieces in a row, a chaise piece at the west end and a loose ottoman.</dd>
         <dt>Office</dt><dd>A window, 6'-0" &times; 4'-0", in the south wall under the ridge, with a table under it running wall to wall, 10'-0" long and 2'-0" deep, its top level with the sill at 2'-6". A wall on the east side, where headroom drops to 5'-0", with a low opening, 4'-0" wide and 5'-0" high, at its north end to the attic.</dd>
         <dt>East bedroom</dt><dd>A raised twin bed on the west wall, its platform lowered to 3'-6" with open space underneath, and a bookshelf, 3'-4" wide, 1'-0" deep and 4'-0" high, level with the top of the mattress, at its foot; its back panel continues 8" higher as the guard at the foot of the bed. Four box steps, 2'-0" wide, between the bed and the desk, rising to the head of the bed; the top step is just under the south window's sill. An L-shaped desk at child height, its top at 2'-0" with a chair seat at 1'-2", 2'-0" deep: 6'-10" along the south wall under the window, then 3'-4" north along the east wall under the south-east window. A loveseat, 5'-0" &times; 3'-0", in the north-east corner.</dd>
         <dt>Hall</dt><dd>The hallway and the washer and dryer are removed. The bedrooms and bath open onto the main rooms. The wall south of the front door moves south to line up with the east bedroom door wall, which takes out the east closet. A floor-to-ceiling closet, 2'-0" deep, runs along that wall from the east bedroom door; the 4'-0" beside the front door is shoe cubbies with coat hooks above.</dd>
@@ -655,18 +655,34 @@ function archWall(c,a,b,h,o1,o2,spring,crown){
     box(9.58,14.3,LOFT+1.8,LOFT+4.46,tn,tn+.14,M.dark,G.upper); box(9.66,14.22,LOFT+1.88,LOFT+4.38,tn+.14,tn+.16,M.tv,G.upper,true);   /* 65" TV, 4'-9" x 2'-8" */
     /* low modular couch facing the TV: three 3'-0" square pieces in a row with low backs, a backless chaise piece at the west end and a loose ottoman. Seats at 1'-1", backs at 2'-0" */
     (function(){ var y=LOFT, g=G.upper;
-      [7.5,10.55,13.6].forEach(function(x){ box(x,x+3,y,y+1.1,12.8,15.8,M.sofa,g); box(x,x+3,y+1.1,y+2,15.1,15.8,M.sofa,g); });
-      box(7.5,7.95,y+1.1,y+1.7,12.8,15.1,M.sofa,g); box(16.15,16.6,y+1.1,y+1.7,12.8,15.1,M.sofa,g);
-      box(7.5,10.5,y,y+1.1,9.75,12.75,M.sofa,g);            /* chaise piece */
-      box(13.9,15.9,y,y+1,9.9,11.9,M.sofa,g);              /* ottoman */
+      /* moved 1'-0" north, toward the TV, to leave 2'-9" in front of the storage on the south wall */
+      [7.5,10.55,13.6].forEach(function(x){ box(x,x+3,y,y+1.1,11.8,14.8,M.sofa,g); box(x,x+3,y+1.1,y+2,14.1,14.8,M.sofa,g); });
+      box(7.5,7.95,y+1.1,y+1.7,11.8,14.1,M.sofa,g); box(16.15,16.6,y+1.1,y+1.7,11.8,14.1,M.sofa,g);
+      box(7.5,10.5,y,y+1.1,8.75,11.75,M.sofa,g);            /* chaise piece */
+      box(13.9,15.9,y,y+1,8.9,10.9,M.sofa,g);              /* ottoman */
     })();
     block([[9.72,LOFT+4.6],[14.55,LOFT+4.6],[14.55,15.67],[13.3,15.67]],n1,nf,M.built);       /* storage above the TV, sloped top */
     [11.2,12.4,13.5].forEach(function(x){ seam(x,LOFT+4.68,yE(x)-.08); });
   })();
   /* the opening between loft and office is closed down to a door, 2'-8" x 6'-8" */
   box(14.3,16.6,LOFT,LOFT+6.67,D2-.4,D2,M.int,G.upper); box(19.27,E,LOFT,LOFT+6.67,D2-.4,D2,M.int,G.upper);
-  box(16.6,16.72,LOFT,LOFT+6.67,D2-.42,D2+.02,M.frame,G.upper); box(19.15,19.27,LOFT,LOFT+6.67,D2-.42,D2+.02,M.frame,G.upper); box(16.6,19.27,LOFT+6.55,LOFT+6.67,D2-.42,D2+.02,M.frame,G.upper);
-  box(16.72,19.15,LOFT,LOFT+6.55,D2-.27,D2-.13,M.beam,G.upper); box(18.8,18.92,LOFT+3,LOFT+3.12,D2-.36,D2-.04,M.steel,G.upper,true);
+  /* the door is arched: a half-round head, 2'-8" wide, springing at 5'-4" and 6'-8" at the crown. Built-in storage 1'-6" deep lines the loft's south wall,
+     floor to ceiling, and the door sits at the back of an archway cut through the full depth of the storage */
+  (function(){
+    var y=LOFT, cx=17.935, R=1.335, sp=y+5.335, wn=D2-.4, sn=wn-1.5, top=y+7.5;
+    function ext(sh,z,d,mat){ var m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:32}),mat); m.position.z=z; m.castShadow=true; m.receiveShadow=true; G.upper.add(m); return m; }
+    function over(t){ var sh=new THREE.Shape(); sh.moveTo(16.6,sp); sh.absarc(cx,sp,R,Math.PI,0,true); sh.lineTo(19.27,t); sh.lineTo(16.6,t); sh.lineTo(16.6,sp); return sh; }
+    ext(over(y+6.67),wn,.4,M.int);                                  /* wall above the arch, within the wall's thickness */
+    var ring=new THREE.Shape(); ring.moveTo(16.6,sp); ring.absarc(cx,sp,R,Math.PI,0,true); ring.lineTo(19.15,sp); ring.absarc(cx,sp,R-.12,0,Math.PI,false); ring.lineTo(16.6,sp);
+    ext(ring,wn-.02,.44,M.frame); box(16.6,16.72,y,sp,wn-.02,D2+.02,M.frame,G.upper); box(19.15,19.27,y,sp,wn-.02,D2+.02,M.frame,G.upper);   /* frame */
+    var d=new THREE.Shape(); d.moveTo(16.72,y); d.lineTo(19.15,y); d.lineTo(19.15,sp); d.absarc(cx,sp,R-.12,0,Math.PI,false); d.lineTo(16.72,y);
+    ext(d,D2-.27,.14,M.beam); box(18.8,18.92,y+3,y+3.12,D2-.36,D2-.04,M.steel,G.upper,true);           /* arched door and handle */
+    /* storage, floor to the sloped ceiling: one piece following the roof line, with the archway cut through its full depth */
+    function ch(x){ return (x<XR?hD(x):hE(x))-.32; }
+    var st=new THREE.Shape(); st.moveTo(T,y); st.lineTo(16.6,y); st.lineTo(16.6,sp); st.absarc(cx,sp,R,Math.PI,0,true); st.lineTo(19.27,y); st.lineTo(E,y); st.lineTo(E,ch(E)); st.lineTo(XR,ch(XR)); st.lineTo(T,ch(T)); st.lineTo(T,y);
+    ext(st,sn,1.5,M.built);
+    for(var q=1;q<8;q++){ var sx=T+(16.6-T)*q/8; box(sx-.02,sx+.02,y+.1,ch(sx)-.1,sn-.03,sn,M.frame,G.upper,true); }
+  })();
   /* dormer side walls: loft walls inside, cheeks above the main roof outside. */
   shapeWall('x',D2-.4,.4,[[.2,LOFT],[14.3,LOFT],[14.3,LOFT+6.67],[E,LOFT+6.67],[E,hE(E)-.3],[XR,RH-.3],[.2,hD(.2)-.3]],null,M.ext,G.dormer);
   shapeWall('x',D1,.4,[[.2,LOFT],[4,LOFT],[4,10.3],[13.3,15.67],[14.55,15.67],[14.55,LOFT],[15,LOFT],[15,hW(15)-.62],[XR,RH-.62],[XR,RH-.3],[.2,hD(.2)-.3]],null,M.ext,G.dormer);
