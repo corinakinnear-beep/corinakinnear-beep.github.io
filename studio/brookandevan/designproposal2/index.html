@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brook and Evan's Home, Floorplan Design Proposal</title>
+<meta name="description" content="Design proposals for Brook and Evan's home.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Brook and Evan's Home, Floorplan Design Proposal">
+<meta property="og:description" content="Parlā Studio">
+<meta property="og:url" content="https://parladesigns.com/studio/brookandevan/designproposal2/">
+<meta property="og:image" content="https://parladesigns.com/studio/brookandevan/designproposal2/img/share-first-floor.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3D model of the first floor of the house, seen from above with the roof lifted off.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Outfit:wght@300;400;500&display=swap">
+<style>
+:root{
+  /* layout: one long proposal document; each proposal is a numbered section with a three-column header band */
+  --ground:#EDE8DF; --surface:#F8F5F0;
+  --ink:#20211C; --ink-2:#43443C; --muted:#615F55;
+  --line:#D9D2C5; --line-2:#E5DFD4;
+  --accent:#5E6B4F; --accent-2:#8C9779;
+  --wood:#D3B285; --wood-line:#BC9865; --stone:#DDD1BC; --stone-line:#C9BBA2;
+  --display:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --body:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);font-size:16.5px;font-weight:400;line-height:1.72;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding:0 40px}
+.label{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+
+/* masthead: banner row, then section bar */
+.mast{position:sticky;top:0;z-index:5;background:rgba(237,232,223,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.banner{display:flex;justify-content:space-between;align-items:center;gap:24px;height:54px;border-bottom:1px solid var(--line-2)}
+.wordmark{font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.wordmark.client{text-align:right}
+.sections{display:flex;flex-wrap:wrap;align-items:center;gap:0 30px;min-height:50px}
+.sections a,.rooms summary{font-size:12px;letter-spacing:.11em;text-transform:uppercase;text-decoration:none;color:var(--ink-2);padding:15px 0 13px;border-bottom:2px solid transparent;cursor:pointer}
+.sections a:hover,.rooms summary:hover{color:var(--accent)}
+.sections a[aria-current],.rooms.on summary{color:var(--ink);border-bottom-color:var(--accent)}
+.rooms{position:relative}
+.rooms summary{list-style:none;display:block}
+.rooms summary::-webkit-details-marker{display:none}
+.rooms summary::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 9px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg)}
+.rooms[open] summary::after{transform:rotate(225deg);margin-bottom:-1px}
+.rooms .menu{position:absolute;left:-18px;top:100%;min-width:250px;background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:8px 0;display:flex;flex-direction:column}
+.rooms .menu a{padding:10px 18px;border-bottom:0}
+.rooms .menu a[aria-current]{color:var(--accent);border-bottom:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+
+/* title */
+.title{padding:96px 0 64px}
+.title h1{font-family:var(--display);font-weight:300;font-size:clamp(58px,9vw,116px);line-height:.95;letter-spacing:-.01em;margin:14px 0 0;text-wrap:balance}
+.title .lede{font-family:var(--display);font-weight:300;font-size:clamp(22px,2.2vw,29px);line-height:1.32;color:var(--ink-2);max-width:34ch;margin:34px 0 0}
+
+/* section band */
+section{padding-bottom:72px}
+section[data-page]:not(#overview){padding-top:72px}
+section[data-page]{scroll-margin-top:140px}
+.band{display:grid;border-top:0!important;padding-top:0!important;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:40px;align-items:baseline;border-top:1px solid var(--line);padding-top:26px}
+.band h2{font-family:var(--display);font-weight:300;font-size:clamp(40px,4.6vw,62px);line-height:1;margin:0}
+.band p{margin:0;max-width:56ch;color:var(--ink-2)}
+
+/* the feeling of a room */
+.feel-h{font-family:var(--display);font-weight:300;font-style:italic;font-size:clamp(28px,3vw,40px);line-height:1.12;margin:0;color:var(--ink);max-width:22ch;text-wrap:balance}
+.feel-s{margin:14px 0 0;max-width:52ch;color:var(--ink-2)}
+.feel-s:empty{display:none}
+.lead-in{margin:56px 0 0;max-width:62ch;color:var(--ink-2)}
+.lead-in+.refs{margin-top:56px}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px;margin:40px 0 0}
+.grid4 figure{margin:0}
+.grid4 img{width:100%}
+.grid4 figcaption{margin-top:10px}
+.grid4+.changes{margin-top:56px}
+.band>.label:last-child{align-self:start;padding-top:6px}
+.roomlist li{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+.roomlist h3{margin:0;font-size:34px}
+.roomlist .feel-h{font-size:clamp(24px,2.4vw,30px);margin-bottom:12px;max-width:none}
+.roomlist figure{margin:24px 0 0}
+.roomlist img{width:100%}
+.roomlist figcaption{margin-top:10px}
+/* a proposal inside a room page */
+.part{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:40px;align-items:baseline;border-top:1px solid var(--line);padding-top:26px;margin-top:96px}
+.part h3{font-family:var(--display);font-weight:300;font-size:clamp(32px,3.4vw,46px);line-height:1.05;margin:0}
+.part p{margin:0;max-width:56ch;color:var(--ink-2)}
+.band+.part{margin-top:64px}
+.empty{margin:56px 0 0;color:var(--muted)}
+.note a{color:var(--accent)}
+.intro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;padding-bottom:88px}
+.intro h2{font-family:var(--display);font-weight:300;font-size:clamp(34px,3.6vw,48px);line-height:1.05;margin:10px 0 16px}
+.intro p{margin:0;max-width:46ch;color:var(--ink-2)}
+.toc-label{padding-bottom:14px}
+/* overview contents */
+.toc{list-style:none;margin:0;padding:0;columns:2;column-gap:40px;border-top:1px solid var(--line)}
+.toc li{break-inside:avoid;border-bottom:1px solid var(--line)}
+.toc a{display:flex;align-items:baseline;gap:22px;padding:17px 0;text-decoration:none}
+.toc .t{font-family:var(--display);font-weight:300;font-size:27px;line-height:1.15}
+.toc a:hover .t{color:var(--accent)}
+/* previous / next */
+.pager{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;border-top:1px solid var(--line);padding:30px 0 64px}
+.pager a{display:flex;flex-direction:column;gap:4px;text-decoration:none}
+.pager a .t{font-family:var(--display);font-weight:300;font-size:28px;line-height:1.15}
+.pager a:hover .t{color:var(--accent)}
+.pager #next{text-align:right;align-items:flex-end}
+.pager #prev .t::before{content:"\2190\00a0"}
+.pager #next .t::after{content:"\00a0\2192"}
+
+/* the three moves */
+.moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:72px}
+.move h3{font-family:var(--display);font-weight:300;font-size:30px;line-height:1.12;margin:10px 0 12px;text-wrap:balance}
+.move p{margin:0;color:var(--ink-2)}
+
+/* plan sketch */
+.sketch{margin:84px 0 0}
+.sketch svg{display:block;width:100%;height:auto}
+.sketch .keys{display:grid;grid-template-columns:33.3% 41.7% 25%;margin-top:14px}
+.sketch .keys span{padding-right:12px}
+.sketch figcaption{margin-top:18px;color:var(--muted);font-size:14.5px}
+
+/* spec table */
+.spec{margin-top:84px}
+.spec h3,.refs h3{font-family:var(--display);font-weight:300;font-size:34px;line-height:1.1;margin:0 0 22px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:16px 24px 16px 0;border-top:1px solid var(--line)}
+thead th{font-weight:400;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);border-top:0;padding-top:0}
+tbody th{font-weight:400;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);width:22%;padding-top:20px}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:1px solid var(--line)}
+td .price,.changes .price{font-family:var(--display);font-weight:300;font-size:30px;line-height:1.1;display:block;color:var(--ink)}
+td small{display:block;font-size:14.5px;color:var(--muted);margin-top:6px;max-width:44ch}
+.chart{margin-top:64px}
+.chart tbody th{width:20%;font-size:13px;color:var(--ink)}
+.chart tbody th{white-space:nowrap}
+.chart tbody th .tag{display:inline;margin:0;padding:0;font-size:11px}
+.chart td{font-size:16.5px}
+.chart td .price{white-space:nowrap}
+.refs .lead{max-width:62ch;margin:0 0 22px;color:var(--ink-2)}
+.live{display:block;width:100%;height:82vh;min-height:620px;border:1px solid var(--line);border-radius:2px;background:#EDE8DF}
+.note{max-width:90ch;margin:18px 0 0;font-size:14.5px;color:var(--muted)}
+
+/* structural list */
+.changes{list-style:none;margin:64px 0 0;padding:0}
+.changes li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) 110px;justify-items:start;gap:40px;align-items:start;border-top:1px solid var(--line);padding:30px 0 34px}
+.changes li:last-child{border-bottom:1px solid var(--line)}
+.changes h3{font-family:var(--display);font-weight:300;font-size:30px;line-height:1.12;margin:8px 0 0;text-wrap:balance}
+.changes p{margin:0;color:var(--ink-2);max-width:56ch}
+.changes p+p{margin-top:10px}
+.mockups h3+p{margin-top:0}
+.changes .plain{list-style:disc;margin:0;padding:0 0 0 20px;max-width:56ch;color:var(--ink-2)}
+.changes .plain li{display:list-item;border:0;padding:0 0 6px;font-size:16.5px}
+.changes .plain strong{font-weight:500;color:var(--ink)}
+.changes .price{margin-bottom:8px}
+.changes small{display:block;font-size:14.5px;color:var(--muted);margin-top:6px;max-width:52ch}
+.tag{display:inline-block;justify-self:end;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;padding-top:6px}
+
+.mockups li{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);align-items:start}
+.mockups h3{margin-bottom:12px}
+.mockups figure{margin:0;width:100%}
+.mockups img{width:100%}
+.mockups figcaption{margin-top:10px}
+.mockups .stack{display:grid;gap:34px}
+.view{margin:64px 0 0}
+.view img{width:100%}
+.view figcaption{margin-top:10px}
+.view+.changes{margin-top:56px}
+.mockups .ref{margin-top:28px;max-width:260px}
+
+.jumps{display:flex;flex-wrap:wrap;gap:10px;margin:40px 0 0}
+.jumps a{text-decoration:none}
+.cat{margin-top:72px;scroll-margin-top:90px}
+.cat-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:26px}
+.cat-head h3{font-family:var(--display);font-weight:300;font-size:34px;line-height:1.1;margin:0}
+
+/* references */
+.refs{margin-top:96px}
+.masonry{columns:3;column-gap:34px}
+.masonry figure{margin:0 0 34px;break-inside:avoid}
+.masonry img{width:100%;transition:opacity .25s}
+.masonry figure:hover img{opacity:.88}
+.masonry figcaption{margin-top:10px}
+
+footer{border-top:1px solid var(--line);padding:28px 0 56px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .band,.part{grid-template-columns:1fr;gap:16px}
+  .toc{columns:1}
+  .intro{grid-template-columns:1fr;gap:48px;padding-bottom:64px}
+  .moves{grid-template-columns:1fr;gap:44px;margin-top:56px}
+  .changes li,.mockups li,.roomlist li{grid-template-columns:1fr;gap:14px}
+  .tag{justify-self:start}
+  .masonry{columns:2}
+}
+@media (max-width:560px){
+  .wrap{padding:0 22px}
+  .grid4{grid-template-columns:1fr}
+  .wordmark{font-size:11px;letter-spacing:.1em}
+  .mast{position:static}
+  .sections{gap:0 20px}
+  .pager a .t{font-size:21px}
+  .title{padding:72px 0 68px}
+  .masonry{columns:1}
+  .sketch .keys{font-size:10.5px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.masonry img{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap banner">
+    <a class="wordmark" href="#overview">Parlā Studio</a>
+    <span class="wordmark client">Brook and Evan's Home</span>
+  </div>
+  <div class="wrap">
+    <nav class="sections" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#3d">3D Design</a>
+      <a href="#structure">Structural changes</a>
+      <details class="rooms">
+        <summary><span id="roomsLabel">Rooms</span></summary>
+        <div class="menu">
+          <a href="#living">Living room</a>
+          <a href="#kitchen">Kitchen</a>
+          <a href="#outside">Outside space</a>
+          <a href="#master-bedroom">Master bedroom</a>
+          <a href="#zoe-bedroom">Zoe's bedroom</a>
+          <a href="#loft">Loft</a>
+          <a href="#other-rooms">Other rooms</a>
+        </div>
+      </details>
+      <a href="#climate">Heating and cooling</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section data-page id="overview">
+    <div class="title">
+      <h1>Floorplan Design Proposal</h1>
+    </div>
+    <div class="intro">
+      <div>
+        <div class="label">Our focus</div>
+        <h2>Movement patterns</h2>
+        <p>How you move through the space now, and how you want to. Your priorities, how your time is spent, what will change in the next ten years.</p>
+      </div>
+      <div>
+        <div class="label">The conversation starts about</div>
+        <h2>Feeling</h2>
+        <p>The goal of each room and of the house as a whole. A retreat, a lively place that welcomes guests, an intimate safe space. Whether work spaces should energize or focus.</p>
+      </div>
+    </div>
+    <div class="label toc-label">Sections</div>
+    <ol class="toc">
+        <li><a href="#3d"><span class="label">01</span><span class="t">3D Design</span></a></li>
+        <li><a href="#structure"><span class="label">02</span><span class="t">Structural changes</span></a></li>
+        <li><a href="#living"><span class="label">03</span><span class="t">Living room</span></a></li>
+        <li><a href="#kitchen"><span class="label">04</span><span class="t">Kitchen</span></a></li>
+        <li><a href="#outside"><span class="label">05</span><span class="t">Outside space</span></a></li>
+        <li><a href="#master-bedroom"><span class="label">06</span><span class="t">Master bedroom</span></a></li>
+        <li><a href="#zoe-bedroom"><span class="label">07</span><span class="t">Zoe's bedroom</span></a></li>
+        <li><a href="#loft"><span class="label">08</span><span class="t">Loft</span></a></li>
+        <li><a href="#other-rooms"><span class="label">09</span><span class="t">Other rooms</span></a></li>
+        <li><a href="#climate"><span class="label">10</span><span class="t">Heating and cooling</span></a></li>
+    </ol>
+  </section>
+  <section data-page id="3d">
+    <div class="band">
+      <h2>3D Design</h2>
+      <p>The house as a 3D model, with the changes proposed here drawn in. Look at it from outside, lift the roof off, or step inside each room.</p>
+      <span class="label">01</span>
+    </div>
+    <div class="refs layouts">
+      <iframe class="live" src="/studio/brookandevan/adjustedplan1/" title="3D model of the house" loading="lazy"></iframe>
+      <p class="note"><a href="/studio/brookandevan/adjustedplan1/">Open the model full screen</a>.</p>
+    </div>
+  </section>
+
+  <section data-page id="structure">
+    <div class="band">
+      <h2>Structural changes</h2>
+      <p>Places where this proposal differs from the plans the architect has drawn. Each one needs to be noted on the plans and reviewed by the architect and the engineer.</p>
+      <span class="label">02</span>
+    </div>
+    <ul class="changes">
+      <li>
+        <div>
+          <div class="label">Living room</div>
+          <h3>Keep the original living room wall</h3>
+        </div>
+        <div>
+          <p>The hall and the washer and dryer are removed, so the living room wall can stay where it is today instead of moving to the position drawn on the plans.</p>
+          <p>Keeping the wall also keeps the original wood floor in the living room. Because this uses the wall that is already there, I would expect it to be simple on the engineering side.</p>
+        </div>
+        <span class="tag">Wall</span>
+      </li>
+      <li>
+        <div>
+          <div class="label">Kitchen to outside</div>
+          <h3>Add panoramic doors</h3>
+        </div>
+        <div>
+          <p>Panoramic glass doors open the kitchen to the outside, in place of the single door on the plans. This is where the tile floor carries through.</p>
+        </div>
+        <span class="tag">Opening</span>
+      </li>
+      <li>
+        <div>
+          <div class="label">Loft</div>
+          <h3>Add a balcony off the loft</h3>
+        </div>
+        <div>
+          <p>A balcony is added outside the loft, which is not on the current plans.</p>
+        </div>
+        <span class="tag">Addition</span>
+      </li>
+      <li>
+        <div>
+          <div class="label">Master bedroom</div>
+          <h3>Bedroom French doors move</h3>
+        </div>
+        <div>
+          <p>The glass French doors on the master bedroom's west wall will move along that wall. How far depends on which bedroom design is chosen.</p>
+          <p>The doors themselves are already a change: they take the place of the two west windows on the architect's plans.</p>
+        </div>
+        <span class="tag">Distance to be decided</span>
+      </li>
+      <li>
+        <div>
+          <div class="label">Master bedroom</div>
+          <h3>Lofted bedroom ceiling</h3>
+        </div>
+        <div>
+          <p>The flat ceiling over the master bedroom is removed, so the room opens up to the slope of the roof as a lofted ceiling.</p>
+        </div>
+        <span class="tag">Ceiling</span>
+      </li>
+      <li>
+        <div>
+          <div class="label">Bathrooms</div>
+          <h3>Bathroom door openings and plumbing placement</h3>
+        </div>
+        <div>
+          <p>The door openings into the bathrooms change, and the plumbing is placed differently from the plans.</p>
+          <p>The west wall remains in the same place.</p>
+        </div>
+        <span class="tag">Doors and plumbing</span>
+      </li>
+      <li>
+        <div>
+          <div class="label">Kitchen and living room</div>
+          <h3>Arch opening</h3>
+        </div>
+        <div>
+          <p>An arched opening between the kitchen and the living room.</p>
+        </div>
+        <span class="tag">Opening</span>
+      </li>
+      <li>
+        <div>
+          <div class="label">Office</div>
+          <h3>Office walls and doors clarified</h3>
+        </div>
+        <div>
+          <p>The walls and doors of the office are set out more clearly than on the plans.</p>
+        </div>
+        <span class="tag">Walls and doors</span>
+      </li>
+      <li>
+        <div>
+          <div class="label">Ceilings</div>
+          <h3>Exposed rafters</h3>
+        </div>
+        <div>
+          <p>The rafters are left exposed. This is possibly already in the plans.</p>
+        </div>
+        <span class="tag">Possibly in the plans</span>
+      </li>
+      <li>
+        <div>
+          <div class="label">Windows</div>
+          <h3>New windows</h3>
+        </div>
+        <div>
+          <ul class="plain">
+            <li><strong>Master bedroom ribbon window:</strong> the two south windows become one high window, 10' wide.</li>
+            <li><strong>Master bath window:</strong> a new frosted window in the south wall, over the toilet.</li>
+            <li><strong>Office window:</strong> a new 6' × 4' window in the south wall under the ridge.</li>
+            <li><strong>Living room skylights:</strong> two, each 2' × 4', cut into the roof between the rafters.</li>
+          </ul>
+        </div>
+        <span class="tag">Openings</span>
+      </li>
+    </ul>
+
+  </section>
+
+  <section data-page id="living">
+    <div class="band">
+      <h2>Living room</h2>
+      <div class="feel">
+        <p class="feel-h">Light, airy, welcoming entry to the whole house</p>
+        <p class="feel-s">Spacious and clean.</p>
+      </div>
+      <span class="label">03</span>
+    </div>
+    <div class="part">
+      <h3>Focal point</h3>
+      <p>The tall wall above the archway, under the ceiling, is where the eye lands in the living room. It needs one focal point. Three choices are recommended, each shown below.</p>
+    </div>
+    <figure class="view">
+      <img src="img/living-structure.jpg" alt="The living room looking toward the kitchen: a tall plaster wall above the archway, exposed rafters and two skylights, with nothing on the wall." width="1700" height="1428" loading="lazy">
+      <figcaption class="label">The structure on its own, with nothing added</figcaption>
+    </figure>
+    <ul class="changes mockups">
+      <li>
+        <div>
+          <div class="label">Choice 1</div>
+          <h3>A lighting fixture</h3>
+          <p>A cluster of woven pendants hung at different heights from one point, filling the height of the room in front of the wall.</p>
+        </div>
+        <figure>
+          <img src="img/living-choice-light.jpg" alt="The living room with four woven pendant lights hanging at different heights in front of the wall above the archway." width="1700" height="1428" loading="lazy">
+          <figcaption class="label">A cluster of woven pendants</figcaption>
+        </figure>
+      </li>
+      <li>
+        <div>
+          <div class="label">Choice 2</div>
+          <h3>A large piece of art</h3>
+          <p>One large piece on the wall above the archway. Three examples show how different kinds of art would sit there.</p>
+        </div>
+        <div class="stack">
+          <figure>
+            <img src="img/living-choice-art-1.jpg" alt="The living room with a large grid of soft coloured spheres hung on the wall above the archway." width="1700" height="1428" loading="lazy">
+            <figcaption class="label">Art example 1</figcaption>
+          </figure>
+          <figure>
+            <img src="img/living-choice-art-2.jpg" alt="The living room with a large bold, colourful painting of two figures around a fire hung above the archway." width="1700" height="1428" loading="lazy">
+            <figcaption class="label">Art example 2</figcaption>
+          </figure>
+          <figure>
+            <img src="img/living-choice-art-3.jpg" alt="The living room with a large botanical textile hanging from branches above the archway." width="1700" height="1428" loading="lazy">
+            <figcaption class="label">Art example 3</figcaption>
+          </figure>
+        </div>
+      </li>
+      <li>
+        <div>
+          <div class="label">Choice 3</div>
+          <h3>A textured wall</h3>
+          <p>A limestone wash or a solid colour on the whole wall, floor to ceiling with no break, over the archway and down both sides, so the surface itself is the feature.</p>
+        </div>
+        <figure>
+          <img src="img/living-choice-texture.jpg" alt="The living room with a warm limestone wash over the whole wall around the archway, floor to ceiling." width="1700" height="1428" loading="lazy">
+          <figcaption class="label">A limestone wash from floor to ceiling</figcaption>
+        </figure>
+      </li>
+    </ul>
+    <p class="note">These images compare the three ideas. They show the idea, not final selections.</p>
+    <div class="part">
+      <h3>Floor</h3>
+      <p>Light, sun-bleached wood in the living room, pale limestone-look tile in the kitchen, and a soft curved line where the two meet under the archway. The tile carries on outside so the kitchen and the outdoors read as one floor.</p>
+    </div>
+    <div class="moves">
+      <div class="move">
+        <div class="label">Living room</div>
+        <h3>Keep the wood floor and refinish it lighter</h3>
+        <p>Keeping the original living room wall means the original wood floor can stay. It is refinished to a much lighter tone, closer to the sun-bleached, boho and Mediterranean feel of the house.</p>
+      </div>
+      <div class="move">
+        <div class="label">Under the archway</div>
+        <h3>A curved line, like a wave</h3>
+        <p>The wood does not stop at a straight threshold. It ends in a circular line under the arch, where the floor turns into tile.</p>
+      </div>
+      <div class="move">
+        <div class="label">Kitchen and outside</div>
+        <h3>Limestone-look tile, inside and out</h3>
+        <p>Large 24 x 48 porcelain tile for the kitchen floor. The same colour continues outside as a thicker paver with more grip.</p>
+      </div>
+    </div>
+
+    <figure class="sketch">
+      <svg viewBox="0 0 1200 330" role="img" aria-label="Plan sketch: light refinished wood in the living room meets limestone-look tile along a wave under the archway; the tile continues through the kitchen and outside.">
+        <defs>
+          <pattern id="tile" width="320" height="160" patternUnits="userSpaceOnUse">
+            <path d="M0 .5H320M0 80.5H320M.5 0V80M160.5 80V160" fill="none" stroke="#C9BBA2" stroke-width="1"/>
+          </pattern>
+          <pattern id="plank" width="240" height="44" patternUnits="userSpaceOnUse">
+            <path d="M0 .5H240M0 22.5H240M70.5 0V22M190.5 22V44" fill="none" stroke="#BC9865" stroke-width="1"/>
+          </pattern>
+          <clipPath id="woodclip"><path d="M0 0H400C478 96 322 234 400 330H0Z"/></clipPath>
+        </defs>
+        <rect width="1200" height="330" fill="#DDD1BC"/>
+        <rect width="1200" height="330" fill="url(#tile)"/>
+        <rect x="900" width="300" height="330" fill="#D3C6AF" opacity=".55"/>
+        <g clip-path="url(#woodclip)">
+          <rect width="520" height="330" fill="#D3B285"/>
+          <rect width="520" height="330" fill="url(#plank)"/>
+        </g>
+        <path d="M400 0C478 96 322 234 400 330" fill="none" stroke="#20211C" stroke-width="1.5"/>
+        <rect x="386" y="0" width="28" height="34" fill="#20211C"/>
+        <rect x="386" y="296" width="28" height="34" fill="#20211C"/>
+        <path d="M900 0V330" fill="none" stroke="#20211C" stroke-width="1.5" stroke-dasharray="7 6"/>
+      </svg>
+      <div class="keys label">
+        <span>Living room, lighter wood</span>
+        <span>Kitchen, 24 x 48 tile</span>
+        <span>Outside, 2 cm paver</span>
+      </div>
+      <figcaption>A sketch of the idea, not to scale. The dark marks are the two sides of the archway; the dashed line is the door to outside.</figcaption>
+    </figure>
+
+    <div class="spec">
+      <h3>The tile</h3>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><td></td><th scope="col">Inside, kitchen</th><th scope="col">Outside</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Tile</th>
+              <td>Limestone-look porcelain, 24 x 48</td>
+              <td>Porcelain paver in the same colour</td>
+            </tr>
+            <tr>
+              <th scope="row">Thickness</th>
+              <td>Standard, about 9 to 10 mm</td>
+              <td>2 cm (3/4")</td>
+            </tr>
+            <tr>
+              <th scope="row">Surface</th>
+              <td>Smooth matte</td>
+              <td>Grippier, slip-rated</td>
+            </tr>
+            <tr>
+              <th scope="row">Price per sq ft</th>
+              <td><span class="price">about $4.50 to $10</span>
+                <small>Home Depot lists an MSI limestone-look 24 x 48 at $4.63. TileBar's Italian-made Era Crema Beige runs $8.95.</small></td>
+              <td><span class="price">about $8.50 to $15</span>
+                <small>TileBar's 2 cm paver listings sit mostly between $8.49 and $14.95.</small></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Prices are for material only.</p>
+    </div>
+
+    <div class="refs">
+      <h3>References</h3>
+      <div class="masonry">
+        <figure>
+          <img src="img/tile-inside-outside-2.jpg" alt="Pale limestone-look tile running from a living room through a sliding door onto a terrace." width="1024" height="1536" loading="lazy">
+          <figcaption class="label">One tile, inside to outside</figcaption>
+        </figure>
+        <figure>
+          <img src="img/wave-wood-stone.jpg" alt="A wood floor meeting pale travertine-look tile along an S-shaped curve." width="1080" height="1120" loading="lazy">
+          <figcaption class="label">The wave where wood meets tile</figcaption>
+        </figure>
+        <figure>
+          <img src="img/curve-wood-stone.jpg" alt="A light timber floor ending in a long curve where it meets pale stone, beside sheer linen curtains." width="1200" height="1783" loading="lazy">
+          <figcaption class="label">A curved line instead of a threshold</figcaption>
+        </figure>
+        <figure>
+          <img src="img/tile-inside-outside-1.jpg" alt="Large beige tile continuing from an open living room out to a garden terrace." width="1000" height="1500" loading="lazy">
+          <figcaption class="label">Large format, level with the terrace</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section data-page id="kitchen">
+    <div class="band">
+      <h2>Kitchen</h2>
+      <div class="feel">
+        <p class="feel-h">The warm heart of the California bungalow</p>
+        <p class="feel-s">Easy seating and a dedicated cooking area.</p>
+      </div>
+      <span class="label">04</span>
+    </div>
+    <figure class="view">
+      <img src="img/kitchen-view.jpg" alt="The kitchen: a stone island with a cooktop and a long wood table attached, woven stools, wood and plaster cabinets, a wide window over the sink, glass doors to the garden and exposed beams." width="1700" height="1547" loading="lazy">
+      <figcaption class="label">The kitchen, with the island and the table attached</figcaption>
+    </figure>
+    <ul class="changes">
+      <li>
+        <div>
+          <div class="label">Island</div>
+          <h3>4' between the island and the counter</h3>
+        </div>
+        <div>
+          <p>The usual distance between an island and the counter is 3' to 4'. This plan uses 4', the generous end of that range.</p>
+          <p>This is not fixed. The gap can come in toward 3' if more room is needed elsewhere in the kitchen.</p>
+        </div>
+        <span class="tag">Can change</span>
+      </li>
+      <li>
+        <div>
+          <div class="label">Island</div>
+          <h3>Island length and shape</h3>
+        </div>
+        <div>
+          <p>In the layout proposed now, the island is an extra foot long. I think it can go even longer if it has some sort of shape to it.</p>
+          <p>Do we like it rectangular, or with a rounded side?</p>
+        </div>
+        <span class="tag">To decide</span>
+      </li>
+    </ul>
+  
+    <div class="refs">
+      <h3>References</h3>
+      <div class="masonry">
+        <figure>
+          <img src="img/insp-kitchen-island-table.jpg" alt="Kitchen with a stone-topped island and a lower wood table attached, with three chairs." width="736" height="1104" loading="lazy">
+          <figcaption class="label">Island with a lower wood table attached</figcaption>
+        </figure>
+        <figure>
+          <img src="img/insp-kitchen-round-island.jpg" alt="A long stone kitchen island ending in a round table with two stools." width="1170" height="1386" loading="lazy">
+          <figcaption class="label">Stone island ending in a round table</figcaption>
+        </figure>
+      <figure>
+          <img src="https://cfzywrsdawcjyejaumhu.supabase.co/storage/v1/object/public/studio/a2e141ae-8305-419d-a787-78dbc31fd5e1/1793846299683-IMG_0446.JPG" alt="A kitchen island with a curved lower counter and four stools." width="547" height="980" loading="lazy">
+          <figcaption class="label">Island with a curved lower seating counter</figcaption>
+        </figure>
+        <figure>
+          <img src="https://cfzywrsdawcjyejaumhu.supabase.co/storage/v1/object/public/studio/a2e141ae-8305-419d-a787-78dbc31fd5e1/1793846300467-IMG_0448.JPG" alt="A long stone-topped island with wood stools, under exposed beams and open to a terrace." width="736" height="720" loading="lazy">
+          <figcaption class="label">A long island, open to the terrace</figcaption>
+        </figure>
+        <figure>
+          <img src="https://cfzywrsdawcjyejaumhu.supabase.co/storage/v1/object/public/studio/a2e141ae-8305-419d-a787-78dbc31fd5e1/1793846300980-IMG_0449.JPG" alt="A pale kitchen island under a large skylight, with glass doors to a garden." width="1200" height="1500" loading="lazy">
+          <figcaption class="label">Island under a skylight</figcaption>
+        </figure>
+        <figure>
+          <img src="https://cfzywrsdawcjyejaumhu.supabase.co/storage/v1/object/public/studio/a2e141ae-8305-419d-a787-78dbc31fd5e1/1793846301594-IMG_0450.JPG" alt="A stone island with a wood dining table attached at a lower height." width="1200" height="1200" loading="lazy">
+          <figcaption class="label">Stone island with a dining table attached</figcaption>
+        </figure>
+        <figure>
+          <img src="https://cfzywrsdawcjyejaumhu.supabase.co/storage/v1/object/public/studio/a2e141ae-8305-419d-a787-78dbc31fd5e1/1793846302058-IMG_0451.JPG" alt="An island with a rounded wood seating ledge wrapping one end." width="1000" height="1500" loading="lazy">
+          <figcaption class="label">A rounded wood ledge for seating</figcaption>
+        </figure>
+        <figure>
+          <img src="https://cfzywrsdawcjyejaumhu.supabase.co/storage/v1/object/public/studio/a2e141ae-8305-419d-a787-78dbc31fd5e1/1793846302436-IMG_0452.JPG" alt="A blush plaster island with rounded corners and three stools." width="1199" height="1388" loading="lazy">
+          <figcaption class="label">A plaster island with soft corners</figcaption>
+        </figure>
+        <figure>
+          <img src="https://cfzywrsdawcjyejaumhu.supabase.co/storage/v1/object/public/studio/a2e141ae-8305-419d-a787-78dbc31fd5e1/1793846303029-IMG_0453.JPG" alt="A stone island with a long wood table and bench attached, under exposed rafters." width="1200" height="1200" loading="lazy">
+          <figcaption class="label">Wood table and bench off a stone island</figcaption>
+        </figure>
+        <figure>
+          <img src="https://cfzywrsdawcjyejaumhu.supabase.co/storage/v1/object/public/studio/a2e141ae-8305-419d-a787-78dbc31fd5e1/1793846303846-IMG_0454.JPG" alt="A dining table running off a kitchen island toward an open terrace." width="1200" height="1087" loading="lazy">
+          <figcaption class="label">A table running off the island</figcaption>
+        </figure>
+        <figure>
+          <img src="https://cfzywrsdawcjyejaumhu.supabase.co/storage/v1/object/public/studio/a2e141ae-8305-419d-a787-78dbc31fd5e1/1793846304509-IMG_0455.JPG" alt="A curved wood table attached to the end of a stone island, with six chairs." width="1200" height="1419" loading="lazy">
+          <figcaption class="label">A curved table at the end of the island</figcaption>
+        </figure>
+      </div>
+    </div>
+    <p class="note">The limestone-look tile floor for the kitchen is described under <a href="#living">Living room</a>, in the floor proposal.</p>
+  </section>
+
+  <section data-page id="outside">
+    <div class="band">
+      <h2>Outside space</h2>
+      <div class="feel">
+        <p class="feel-h">Always room for one more at the table</p>
+        <p class="feel-s">Indoor-outdoor living.</p>
+      </div>
+      <span class="label">05</span>
+    </div>
+    <figure class="view">
+      <img src="img/outside-view.jpg" alt="The back of the house from the garden: tiled steps down from the panoramic glass doors, an outdoor shower on a stone wall beside them, the loft balcony above, and a long wood table in the foreground." width="1700" height="1548" loading="lazy">
+      <figcaption class="label">The back of the house, from the outdoor table</figcaption>
+    </figure>
+    <ul class="changes">
+      <li>
+        <div>
+          <div class="label">Steps</div>
+          <h3>The tiles continue down the stairs</h3>
+        </div>
+        <div>
+          <p>The limestone tiles from the kitchen carry on outside and continue down the steps.</p>
+        </div>
+        <span class="tag">Flooring</span>
+      </li>
+      <li>
+        <div>
+          <div class="label">Outdoor shower</div>
+          <h3>Stone behind the shower</h3>
+        </div>
+        <div>
+          <p>The wall behind the outdoor shower is stone.</p>
+          <p>The outdoor shower has easy access to the panoramic doors and to the secret garden and bedroom.</p>
+        </div>
+        <span class="tag">Wall</span>
+      </li>
+    </ul>
+    <p class="note">The tile that carries from the kitchen to the outside is described under <a href="#living">Living room</a>, in the floor proposal.</p>
+  </section>
+
+  <section data-page id="master-bedroom">
+    <div class="band">
+      <h2>Master bedroom</h2>
+      <div class="feel">
+        <p class="feel-h">A calm, quiet, private place</p>
+        <p class="feel-s">Minimal and focused on sleep.</p>
+      </div>
+      <span class="label">06</span>
+    </div>
+    <div class="refs layouts">
+      <h3>Layouts to compare</h3>
+      <p class="lead">I have drawn six ways to arrange the bedroom, closet and bath. Switch between them, step inside, or press play to walk through each one.</p>
+      <iframe class="live" src="/studio/brookandevan/adjustedplan1/bedroom/" title="Master bedroom layouts, 3D model" loading="lazy"></iframe>
+      <p class="note"><a href="/studio/brookandevan/adjustedplan1/bedroom/">Open the layouts full screen</a>. The model is accurate to about an inch, so I would use these sizes to compare ideas, not to build from.</p>
+    </div>
+    <div class="refs">
+      <h3>References</h3>
+      <p class="lead">Most show a wall behind the bed with the closet or dressing area on the other side.</p>
+      <div class="masonry">
+        <figure>
+          <img src="img/master-bedroom-view.jpg" alt="A calm bedroom with linen bedding, glass doors to a garden, and a plaster partition with an arched reeded-glass panel in front of an open closet." width="1700" height="1216" loading="lazy">
+          <figcaption class="label">The bedroom, with the dressing area behind an arched glass panel</figcaption>
+        </figure>
+        <figure>
+          <img src="img/insp-bedroom-arch-partition.jpg" alt="Bedroom with a curved plaster partition, a fluted glass arch and a floating wood vanity beside built-in cabinets." width="735" height="977" loading="lazy">
+          <figcaption class="label">Curved partition, fluted glass arch, floating vanity</figcaption>
+        </figure>
+        <figure>
+          <img src="img/insp-bedroom-plaster-wall.jpg" alt="A plaster wall behind a bed with an open wood closet on the other side." width="653" height="1050" loading="lazy">
+          <figcaption class="label">A plaster wall behind the bed, closet beyond</figcaption>
+        </figure>
+        <figure>
+          <img src="img/insp-bedroom-walnut-closet.jpg" alt="A walnut closet wall facing a low dresser that divides off the bed, under exposed beams." width="1122" height="1389" loading="lazy">
+          <figcaption class="label">Walnut closet wall, low dresser as divider</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section data-page id="zoe-bedroom">
+    <div class="band">
+      <h2>Zoe's bedroom</h2>
+      <div class="feel">
+        <p class="feel-h">A room that changes as she does</p>
+        <p class="feel-s"></p>
+      </div>
+      <span class="label">07</span>
+    </div>
+    <figure class="view">
+      <img src="img/zoe-bedroom-view.jpg" alt="A child's bedroom with a raised bed over drawers and steps, an L-shaped desk under the windows, a rug for play and a loveseat." width="1700" height="1225" loading="lazy">
+      <figcaption class="label">Zoe's bedroom, with the bed raised</figcaption>
+    </figure>
+    <ul class="changes">
+      <li>
+        <div>
+          <div class="label">Layout</div>
+          <h3>Room for a desk, a play area and a bed</h3>
+        </div>
+        <div>
+          <p>The bedroom has enough room for a desk, a play area and a bed, especially if we raise the bed a bit.</p>
+        </div>
+        <span class="tag">Layout</span>
+      </li>
+    </ul>
+  </section>
+
+  <section data-page id="loft">
+    <div class="band">
+      <h2>Loft</h2>
+      <div class="feel">
+        <p class="feel-h">Cozy and casual for movies and play</p>
+        <p class="feel-s"></p>
+      </div>
+      <span class="label">08</span>
+    </div>
+    <p class="lead-in">I would like more conversation about your preferences for this room. These four versions of the same loft are a place to start.</p>
+    <div class="grid4">
+      <figure>
+        <img src="img/loft-view.jpg" alt="The loft as a movie room with a deep red modular couch, red curtains and dark storage around the TV." width="1300" height="969" loading="lazy">
+        <figcaption class="label">Deep red</figcaption>
+      </figure>
+      <figure>
+        <img src="img/loft-view-rust.jpg" alt="The loft as a movie room with a rust-orange rounded couch, dark grey curtains and walnut storage." width="1300" height="969" loading="lazy">
+        <figcaption class="label">Rust couch, walnut storage</figcaption>
+      </figure>
+      <figure>
+        <img src="img/loft-view-green.jpg" alt="The loft as a movie room with a deep green rounded couch, green curtains and walnut storage." width="1300" height="969" loading="lazy">
+        <figcaption class="label">Deep green</figcaption>
+      </figure>
+      <figure>
+        <img src="img/loft-view-leather.jpg" alt="The loft as a movie room with a brown leather couch, dark navy curtains and walnut storage." width="1300" height="969" loading="lazy">
+        <figcaption class="label">Brown leather, dark curtains</figcaption>
+      </figure>
+    </div>
+    <ul class="changes">
+      <li>
+        <div>
+          <div class="label">Storage</div>
+          <h3>Built-in storage</h3>
+        </div>
+        <div>
+          <p>How much built-in storage would you like here?</p>
+        </div>
+        <span class="tag">To decide</span>
+      </li>
+    </ul>
+  </section>
+
+  <section data-page id="other-rooms">
+    <div class="band">
+      <h2>Rooms with fewer layout choices</h2>
+      <p>These rooms don't have as many layout choices that need to be made.</p>
+      <span class="label">09</span>
+    </div>
+    <ul class="changes roomlist">
+      <li>
+        <div>
+          <h3>Master bath</h3>
+        </div>
+        <div>
+          <p class="feel-h">Simple, minimal bathhouse feel</p>
+          <p>The master bathroom will depend on the bedroom floor plan.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Guest and Zoe's bath</h3>
+        </div>
+        <div>
+          <p class="feel-h">Guests feel expected, Zoe feels at home</p>
+          <p>The guest bathroom could be a really fun place for some personality. I will show you some samples for inspiration.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Brook's office</h3>
+        </div>
+        <div>
+          <p class="feel-h">Dedicated and grounding space for focus</p>
+          <p>This room needs some more questions answered about feeling and function before I design it.</p>
+        </div>
+      </li>
+      <li>
+        <div>
+          <h3>Attic storage</h3>
+        </div>
+        <div>
+          <p>The attic entrance could be a fun place for design.</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section data-page id="climate">
+    <div class="band">
+      <h2>Heating and cooling</h2>
+      <p>A mini split heats and cools without ducts. Each room it serves gets its own indoor unit and its own control, so it can be added one room at a time or across the house. Three versions, from smallest to largest.</p>
+      <span class="label">10</span>
+    </div>
+    <div class="tablewrap chart">
+      <table>
+        <thead>
+          <tr><th scope="col">Version</th><th scope="col">Rooms</th><th scope="col">Indoor units</th><th scope="col">Ballpark cost, installed</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Version 1<br><span class="tag">Proposed</span></th>
+            <td>Loft</td>
+            <td><span class="price">1</span></td>
+            <td><span class="price">$3,000 to $6,000</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Version 2<br><span class="tag">Potential</span></th>
+            <td>Loft<br>Kitchen and living room, one shared unit<br>Master bedroom</td>
+            <td><span class="price">3</span></td>
+            <td><span class="price">$9,000 to $15,000</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Version 3<br><span class="tag">Potential</span></th>
+            <td>Loft<br>Kitchen and living room, one shared unit<br>Both bedrooms</td>
+            <td><span class="price">4</span></td>
+            <td><span class="price">$12,000 to $18,000</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Ballpark figures for a professional installation in Los Angeles, equipment and labor together, from price ranges published in 2026. The real number depends on how many indoor units are needed, the brand, and any electrical work, and comes from an installer's quote. LADWP offers rebates on qualifying heat pump units, which can bring the cost down.</p>
+  </section>
+
+  <nav class="pager" aria-label="Previous and next section">
+    <a id="prev" href="#"><span class="label">Previous</span><span class="t"></span></a>
+    <span class="label" id="count"></span>
+    <a id="next" href="#"><span class="label">Next</span><span class="t"></span></a>
+  </nav>
+
+</main>
+
+<footer>
+  <div class="wrap label">
+    <span>Brook and Evan's Home</span>
+    <span>Floorplan Design Proposal, January 2027</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var pages=[].slice.call(document.querySelectorAll('[data-page]'));
+  var ids=pages.map(function(p){return p.id});
+  var links=[].slice.call(document.querySelectorAll('.sections a'));
+  var rooms=document.querySelector('.rooms'), roomsLabel=document.getElementById('roomsLabel');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), count=document.getElementById('count');
+  function name(id){var a=document.querySelector('.sections a[href="#'+id+'"]');return a?a.textContent:''}
+  function show(first){
+    var id=location.hash.slice(1); var i=ids.indexOf(id); if(i<0){i=0;id=ids[0]}
+    pages.forEach(function(p,k){p.hidden=k!==i});
+    var inRooms=false;
+    links.forEach(function(a){var on=a.getAttribute('href')==='#'+id; if(on){a.setAttribute('aria-current','page'); if(a.closest('.rooms'))inRooms=true} else a.removeAttribute('aria-current')});
+    rooms.classList.toggle('on',inRooms); roomsLabel.textContent=inRooms?'Rooms: '+name(id):'Rooms'; rooms.open=false;
+    function set(a,k){ if(k<0||k>=ids.length){a.style.visibility='hidden'} else {a.style.visibility='';a.href='#'+ids[k];a.querySelector('.t').textContent=name(ids[k])} }
+    set(prev,i-1); set(next,i+1);
+    count.textContent=i===0?'':i+' of '+(ids.length-1);
+    window.scrollTo(0,0); if(first) setTimeout(function(){window.scrollTo(0,0)},0);
+  }
+  window.addEventListener('hashchange',function(){show(false)});
+  document.addEventListener('click',function(e){if(rooms.open&&!rooms.contains(e.target))rooms.open=false});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')rooms.open=false});
+  show(true);
+})();
+</script>
+
+</body>
+</html>
