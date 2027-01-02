@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brook and Evan's Home 3D model, kitchen layouts</title>
+<meta name="description" content="An explorable 3D model with layout options for the kitchen.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: fixed control column on the left, model fills the rest; stacks on phones */
+  --ground:#EDE8DF; --surface:#F8F5F0; --ink:#20211C; --ink-2:#43443C; --muted:#615F55;
+  --line:#D9D2C5; --accent:#5E6B4F; --accent-hover:#8C9779;
+  --likely:#C8462A; --maybe:#E1A528;
+  --display:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --body:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ground);color:var(--ink);font-family:var(--body);font-size:16.5px;font-weight:400;line-height:1.72}
+#app{display:grid;grid-template-columns:310px 1fr;height:100%}
+#panel{background:var(--surface);border-right:1px solid var(--line);padding:26px 22px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:22px}
+.eyebrow,.label,.tag,#hint,.site-label{font-size:11.5px;letter-spacing:.11em;text-transform:uppercase}
+.eyebrow{color:var(--muted);margin:0 0 6px}
+h1{font-family:var(--display);font-weight:300;font-size:38px;line-height:1.08;margin:0;text-wrap:balance}
+.lede{font-family:var(--display);font-weight:300;font-size:20px;line-height:1.35;color:var(--ink-2);margin:8px 0 0}
+section{display:flex;flex-direction:column;gap:10px}
+.label{color:var(--muted);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button.tag{font-family:var(--body);font-weight:400;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:2px;padding:8px 10px;cursor:pointer;line-height:1.2}
+button.tag:hover{border-color:var(--accent-hover)}
+button.tag[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.check{display:flex;align-items:center;gap:10px;font-size:15.5px;line-height:1.3;cursor:pointer}
+.check input{width:17px;height:17px;accent-color:var(--accent);margin:0;flex:none}
+.legend{display:none;flex-direction:column;gap:5px;font-size:14.5px;line-height:1.35;color:var(--ink-2);padding-left:27px}
+.legend.on{display:flex}
+.legend span{display:flex;align-items:center;gap:8px}
+.sw{width:22px;height:9px;flex:none}
+.cut{display:flex;align-items:center;gap:12px}
+.cut input{flex:1;accent-color:var(--accent);min-width:0}
+.cut output{font-size:15px;font-variant-numeric:tabular-nums;min-width:4.2em;text-align:right;color:var(--ink-2)}
+.note{font-size:14.5px;line-height:1.55;color:var(--muted);margin:0;border-top:1px solid var(--line);padding-top:16px}
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--ground)}
+#view{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.site-label{position:absolute;left:0;top:0;white-space:nowrap;color:var(--ink);background:rgba(248,245,240,.82);border:1px solid var(--line);border-radius:2px;padding:2px 7px;line-height:1.5;will-change:transform}
+.site-label{text-align:center}
+.site-label .sz{display:block;text-transform:none;letter-spacing:.02em;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#labels.nodims .sz{display:none}
+.site-label.dim{text-transform:none;letter-spacing:.02em;font-size:12.5px;color:var(--accent);border-color:var(--accent-hover);background:rgba(248,245,240,.93);font-variant-numeric:tabular-nums}
+.facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:14.5px;line-height:1.45;font-variant-numeric:tabular-nums}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;color:var(--ink)}
+.desc{font-size:15.5px;line-height:1.55;color:var(--ink-2);margin:2px 0 4px}
+.fine{font-size:13.5px;line-height:1.5;color:var(--muted);margin:0}
+.site-label.tape{text-transform:none;letter-spacing:.02em;font-size:13px;color:#fff;background:var(--ink);border-color:var(--ink);font-variant-numeric:tabular-nums}
+.site-label.tape .sz{color:var(--line)}
+#labels.nodims .tape .sz{display:block}
+#view.measuring{cursor:crosshair}
+.site-label.plain{background:transparent;border-color:transparent;color:var(--muted)}
+#hint{position:absolute;left:16px;bottom:14px;right:150px;color:var(--muted);margin:0;line-height:1.6}
+#pad{position:absolute;right:16px;bottom:14px;display:none;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px);gap:4px}
+#pad.on{display:grid}
+#pad button{font-size:17px;background:rgba(248,245,240,.9);border:1px solid var(--line);border-radius:2px;color:var(--ink);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad button:hover{border-color:var(--accent-hover)}
+#pad .f{grid-column:2;grid-row:1}#pad .l{grid-column:1;grid-row:2}#pad .b{grid-column:2;grid-row:2}#pad .r{grid-column:3;grid-row:2}
+#fail{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:32px;text-align:center;color:var(--ink-2)}
+@media (max-width:760px){
+  #app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,46%)}
+  #stage{grid-row:1}
+  #panel{grid-row:2;border-right:0;border-top:1px solid var(--line);padding:18px 16px;gap:18px}
+  h1{font-size:30px}.lede{font-size:18px}
+  #hint{right:16px;bottom:10px}
+  #pad{bottom:44px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <header>
+      <p class="eyebrow">Venice remodel &middot; Adjusted plan 1 &middot; Kitchen</p>
+      <h1>Brook and Evan's Home</h1>
+      <p class="lede">Layouts for the kitchen and living room, in adjusted plan 1.</p>
+    </header>
+
+    <section aria-labelledby="l-lay">
+      <p class="label" id="l-lay">Kitchen layout</p>
+      <div class="row" id="lays">
+        <button class="tag" type="button" data-lay="a" aria-pressed="true">A &middot; Counter-height island</button>
+        <button class="tag" type="button" data-lay="b" aria-pressed="false">B &middot; Island with lower table</button>
+        <button class="tag" type="button" data-lay="c" aria-pressed="false">C &middot; Longer table</button>
+        <button class="tag" type="button" data-lay="d" aria-pressed="false">D &middot; Lower table, plaster hood</button>
+      </div>
+      <p class="desc" id="lay-note"></p>
+      <dl class="facts" id="lay-facts"></dl>
+      <p class="desc" id="lay-check" hidden></p>
+      <div class="row" style="margin-top:.5rem"><button class="tag" type="button" id="b-tour" aria-pressed="false">Play walkthrough</button></div>
+    </section>
+
+    <section aria-labelledby="l-view">
+      <p class="label" id="l-view">View</p>
+      <div class="row" id="views">
+        <button class="tag" type="button" data-view="first" aria-pressed="true">First floor</button>
+        <button class="tag" type="button" data-view="plan" aria-pressed="false">Plan</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="l-in">
+      <p class="label" id="l-in">Step inside</p>
+      <div class="row" id="rooms">
+        <button class="tag" type="button" data-room="kitchen" aria-pressed="false">Kitchen</button>
+        <button class="tag" type="button" data-room="sink" aria-pressed="false">Kitchen sink</button>
+        <button class="tag" type="button" data-room="arch" aria-pressed="false">Through the arch</button>
+        <button class="tag" type="button" data-room="living" aria-pressed="false">Living</button>
+        <button class="tag" type="button" data-room="front" aria-pressed="false">Front door</button>
+        <button class="tag" type="button" data-room="patio" aria-pressed="false">Back patio</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="l-show">
+      <p class="label" id="l-show">Show</p>
+      <label class="check" for="c-labels"><input type="checkbox" id="c-labels">Room labels</label>
+      <label class="check" for="c-dims"><input type="checkbox" id="c-dims">Measurements</label>
+      <label class="check" for="c-glass"><input type="checkbox" id="c-glass">Panoramic doors open</label>
+      <div class="row" style="margin-top:.7rem"><button class="tag" type="button" id="b-save">Save this view as image</button></div>
+    </section>
+
+    <section aria-labelledby="l-tape">
+      <p class="label" id="l-tape">Measuring tape</p>
+      <div class="row">
+        <button class="tag" type="button" id="b-tape" aria-pressed="false">Measure</button>
+        <button class="tag" type="button" id="b-tapeclear">Clear</button>
+      </div>
+      <p class="fine">Turn it on, then click two points on the model. Points snap to nearby corners, so click the two edges of an opening to measure it. Lengths are read from the model, to the nearest inch.</p>
+    </section>
+
+    <section aria-labelledby="l-cut">
+      <p class="label" id="l-cut">Slice the house at a height</p>
+      <div class="cut">
+        <input type="range" id="cut" min="3" max="8.25" step="0.25" value="8.25" aria-labelledby="l-cut">
+        <output id="cutv" for="cut">Off</output>
+      </div>
+    </section>
+
+    <section aria-labelledby="l-chg">
+      <p class="label" id="l-chg">What changed</p>
+      <dl class="facts">
+        <dt>Glass wall</dt><dd>Door 02 becomes a five-panel glass wall, 12'-3&frac12;" &times; 6'-8". The panels slide north and stack over the first one; the Panoramic doors open switch under Show opens and closes them.</dd>
+        <dt>Dining wall</dt><dd>A floor-to-ceiling closet, 1'-6" deep, replaces the bench; its west 2'-0", beside the glass wall, is shoe cubbies under a table top.</dd>
+        <dt>Hall arch</dt><dd>The entry from the kitchen side into the hall that leads to the master bedroom is arched: 3'-0" wide, half-round, 7'-6" at its crown.</dd>
+        <dt>Arch</dt><dd>A wall with an arched opening now sits between kitchen and living. The arch is 10'-0" wide and 7'-10" at its crown. On the living room side the wall above it is one flush plane up to the roof, with no ledge at the loft floor.</dd>
+        <dt>Ceilings</dt><dd>Exposed rafters in the living room and exposed joists over the kitchen and dining, 2'-0" apart. Two skylights over the living room, each 2'-0" &times; 4'-0", set between the rafters.</dd>
+        <dt>Shelving</dt><dd>The wall north of the arch is opened up as open shelving, 2'-3" wide, 1'-0" deep, up to the kitchen ceiling at 8'-4". A potted olive tree stands on the second shelf.</dd>
+        <dt>Stair</dt><dd>A storage box under the stair, 2'-6" wide, 3'-0" deep, 1'-6" high.</dd>
+        <dt>Entry</dt><dd>The wall south of the front door moves south to line up with the east bedroom door wall. A floor-to-ceiling closet, 2'-0" deep, runs along it from the east bedroom door; the 4'-0" beside the front door is shoe cubbies with coat hooks above.</dd>
+      </dl>
+      <p class="fine">These stay the same in every kitchen layout. The rest of the house is as in adjusted plan 1.</p>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="view" aria-label="3D model of the house"></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <p id="hint"></p>
+    <div id="pad" aria-label="Walk controls">
+      <button type="button" class="f" data-k="f" aria-label="Walk forward">&#8593;</button>
+      <button type="button" class="l" data-k="l" aria-label="Turn left">&#8592;</button>
+      <button type="button" class="b" data-k="b" aria-label="Walk back">&#8595;</button>
+      <button type="button" class="r" data-k="r" aria-label="Turn right">&#8594;</button>
+    </div>
+    <div id="fail">This model needs WebGL, which is not available in this browser. Try opening it in Chrome or Safari on a newer device.</div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var stage=document.getElementById('stage'), canvas=document.getElementById('view');
+function fail(){ document.getElementById('fail').style.display='flex'; canvas.style.display='none'; document.getElementById('hint').textContent=''; }
+if(!window.THREE){ fail(); return; }
+var renderer;
+try{ renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true}); }catch(e){ fail(); return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled=true;
+
+var scene=new THREE.Scene(); scene.background=new THREE.Color(0xEDE8DF);
+var camera=new THREE.PerspectiveCamera(40,1,0.3,1500);
+scene.fog=new THREE.Fog(0xEDE8DF,260,520);
+scene.add(new THREE.HemisphereLight(0xffffff,0xb9b1a1,0.56));
+var sun=new THREE.DirectionalLight(0xfff3df,0.6);
+sun.position.set(-45,95,75); sun.target.position.set(8,0,16); scene.add(sun); scene.add(sun.target);
+var inLight=new THREE.AmbientLight(0xfff6e8,0); scene.add(inLight);
+sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+var sc=sun.shadow.camera; sc.left=-80; sc.right=80; sc.top=80; sc.bottom=-80; sc.near=1; sc.far=320;
+sun.shadow.bias=-0.0006; sun.shadow.normalBias=0.06;
+
+/* ---------- materials ---------- */
+var cut=new THREE.Plane(new THREE.Vector3(0,-1,0),1000);
+function hm(color,o){ var p={color:color,roughness:.92,metalness:0,side:THREE.DoubleSide,clippingPlanes:[cut],clipShadows:true}; if(o){ for(var k in o) p[k]=o[k]; } return new THREE.MeshStandardMaterial(p); }
+function sm(color,o){ var p={color:color,roughness:.95,metalness:0}; if(o){ for(var k in o) p[k]=o[k]; } return new THREE.MeshStandardMaterial(p); }
+var M={
+  ext:hm(0xF7F3EB), int:hm(0xFBF9F5), floor:hm(0xCDB58F), loftFloor:hm(0xD3BD98), ceil:hm(0xF4F0E8),
+  roof:hm(0x6F6C64), frame:hm(0x45463E), door:hm(0x8C9779), glass:hm(0x9DB8BE,{transparent:true,opacity:.3,roughness:.15,depthWrite:false}),
+  cab:hm(0x8C9779), top:hm(0xEFEADF), built:hm(0xE6DFD1), white:hm(0xFFFFFF,{roughness:.5}), tile:hm(0x7F8F74,{roughness:.6}),
+  chim:hm(0xE4DCCD), dark:hm(0x2B2B27), steel:hm(0x3A3B35,{roughness:.6}), deck:hm(0xBFA67F),
+  attic:hm(0xDCD5C6), frost:hm(0xF1F3EF,{transparent:true,opacity:.9,roughness:.95}), tv:hm(0x2B2D2C,{roughness:.25}), brass:hm(0xB08D57,{roughness:.45}), bulb:hm(0xFFF4D6,{emissive:0xFFE9B0,emissiveIntensity:.9}), sofa:hm(0xD8D0BF), fridge:hm(0xC9CBC8,{roughness:.5}), beam:hm(0xA98458), pot:hm(0xB5694C), trunk:hm(0x6E5B45), olive:hm(0x98A288,{flatShading:true,transparent:true,opacity:.5,depthWrite:false}), step:hm(0xD9D0C0), paver:hm(0xE2D3C0), yard:hm(0xE6E2CC), garden:hm(0xB9BC9A), water:hm(0x9FC0CC,{roughness:.3}), water2:hm(0xC2D9DE,{roughness:.3}), hedge:hm(0x6F8F5A), leaf:hm(0x7F9468,{flatShading:true}), deck2:hm(0xD2C2A4), oven:hm(0xEFE9DD), likely:hm(0xC8462A), maybe:hm(0xE1A528),
+  ground:sm(0xCFC8B9), lot:sm(0xDAD3C5), street:sm(0xBDB6A8), garage:sm(0xE6E0D4), garageRoof:sm(0x8A867B,{flatShading:true})
+};
+
+/* ---------- groups ---------- */
+var G={site:new THREE.Group(),shell:new THREE.Group(),interior:new THREE.Group(),upper:new THREE.Group(),dormer:new THREE.Group(),roof:new THREE.Group(),dims:new THREE.Group(),tape:new THREE.Group()};
+for(var gk in G) scene.add(G[gk]);
+/* kitchen layouts: whatever is built inside lay(keys, fn) shows only while one of those layouts is chosen, e.g. lay('a,b', function(){ ... }).
+   Layout text, measurements and cameras are in LAYOUTS, bdim() and ROOMV further down. The master bedroom is fixed at its layout C. */
+var LAYS=[];
+function lay(key,fn){ var gs=[G.site,G.shell,G.interior,G.upper,G.dims], n0=gs.map(function(g){ return g.children.length; }); fn();
+  gs.forEach(function(g,i){ var add=g.children.slice(n0[i]); if(!add.length) return; var sub=new THREE.Group(); sub.userData.lay=key.split(','); add.forEach(function(o){ sub.add(o); }); g.add(sub); LAYS.push(sub); }); }
+
+/* ---------- geometry helpers. x = feet east of the west wall, n = feet south of the north wall, y = feet above finished floor ---------- */
+function box(x1,x2,y1,y2,n1,n2,mat,group,noShadow){
+  var m=new THREE.Mesh(new THREE.BoxGeometry(x2-x1,y2-y1,n2-n1),mat);
+  m.position.set((x1+x2)/2,(y1+y2)/2,(n1+n2)/2);
+  m.castShadow=!noShadow; m.receiveShadow=true; group.add(m); return m;
+}
+function shapeWall(axis,a0,thick,outline,holes,mat,group){
+  var s=new THREE.Shape();
+  outline.forEach(function(p,i){ if(i) s.lineTo(p[0],p[1]); else s.moveTo(p[0],p[1]); });
+  (holes||[]).forEach(function(h){ var p=new THREE.Path(); p.moveTo(h[0],h[2]); p.lineTo(h[1],h[2]); p.lineTo(h[1],h[3]); p.lineTo(h[0],h[3]); p.lineTo(h[0],h[2]); s.holes.push(p); });
+  var m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:thick,bevelEnabled:false}),mat);
+  if(axis==='x'){ m.position.z=a0; } else { m.rotation.y=-Math.PI/2; m.position.x=a0+thick; }
+  m.castShadow=true; m.receiveShadow=true; group.add(m); return m;
+}
+var glassPanels=[];
+function fill(axis,a0,thick,u1,u2,v1,v2,type){
+  var mid=a0+thick/2, f=.14, d=thick+.08;
+  function B(ua,ub,va,vb,dd,mat,ns){ return axis==='x' ? box(ua,ub,va,vb,mid-dd/2,mid+dd/2,mat,G.shell,ns) : box(mid-dd/2,mid+dd/2,va,vb,ua,ub,mat,G.shell,ns); }
+  B(u1,u2,v2-f,v2,d,M.frame); B(u1,u1+f,v1,v2,d,M.frame); B(u2-f,u2,v1,v2,d,M.frame);
+  B(u1,u2,v1,v1+(type==='win'?f:.05),d,M.frame);
+  if(type==='door'){ B(u1+f,u2-f,v1+.05,v2-f,.16,M.door); }
+  else{
+    B(u1+f,u2-f,v1+.05,v2-f,.05,M.glass,true);
+    if(type==='french') B((u1+u2)/2-f/2,(u1+u2)/2+f/2,v1,v2,d,M.frame);
+  }
+}
+function prism(top,t,mat,group){
+  var n=top.length,pos=[],T=top,Bm=top.map(function(p){return [p[0],p[1]-t,p[2]];});
+  function tri(a,b,c){ pos.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]); }
+  for(var i=1;i<n-1;i++){ tri(T[0],T[i],T[i+1]); tri(Bm[0],Bm[i+1],Bm[i]); }
+  for(var j=0;j<n;j++){ var k=(j+1)%n; tri(T[j],Bm[j],Bm[k]); tri(T[j],Bm[k],T[k]); }
+  var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.computeVertexNormals();
+  var m=new THREE.Mesh(g,mat); m.castShadow=true; m.receiveShadow=true; group.add(m); return m;
+}
+
+/* ---------- key dimensions from the sheets ---------- */
+var BW=33.71, BD=33.79, NX=21.1, NN=3.75;   /* overall width and depth; north-east notch */
+var XR=16.96, RH=18.67, S=6.9/12, SD=1.3/12; /* ridge position and height; main and dormer slopes */
+var D1=4.46, D2=19.46;                       /* dormer runs between these, measured from the north wall */
+var GR=-1.5, T=.45, LOFT=9.0;
+function hE(x){ return RH-(x-XR)*S; }
+function hW(x){ return RH-(XR-x)*S; }
+function hD(x){ return RH-(XR-x)*SD; }
+
+/* ---------- site ---------- */
+(function(){
+  var g=new THREE.Mesh(new THREE.CircleGeometry(520,48),M.ground); g.rotation.x=-Math.PI/2; g.position.y=GR-.06; g.receiveShadow=true; G.site.add(g);
+  box(-52.5,47.5,GR-.05,GR,-3.5,38.2,M.lot,G.site,true);
+  box(47.5,78,GR-.05,GR-.02,-60,95,M.street,G.site,true);
+  box(-44.96,-24.13,GR,7,-2.6,16.35,M.garage,G.site);
+  var cg=new THREE.ConeGeometry(1,3.5,4); cg.rotateY(Math.PI/4);
+  var cone=new THREE.Mesh(cg,M.garageRoof); cone.scale.set(11.4/.7071,1,10.5/.7071); cone.position.set(-34.55,8.75,6.88); cone.castShadow=true; G.site.add(cone);
+})();
+
+/* ---------- shell: floor, exterior walls, openings, chimney, porch ---------- */
+(function(){
+  box(T,NX-T,-.4,0,T,BD-T,M.floor,G.shell);
+  box(NX-T,BW-T,-.4,0,NN+T,BD-T,M.floor,G.shell);
+  var he=hE(BW)-.3, hw=hW(0)-.3, hd=hD(0)-.3, hb=hE(NX)-.3;
+  /* south wall: one high ribbon window, 10'-0" x 1'-6" with its sill at 5'-5", in the west bedroom in place of its two windows; a 3'-0" x 2'-6" window over the south bath vanity */
+  var sH=[[1.5,11.5,5.4,6.9],[13.5,16.5,4.4,6.9],[25.7,28.7,2.9,6.9],[13.46,16.46,LOFT+.5,LOFT+7]];   /* the last is the office window, 3'-0" x 6'-6", almost floor to ceiling, 2'-0" west of the ridge line; the head is 6" lower because the ceiling slopes down to the west */
+  shapeWall('x',BD-T,T,[[0,GR],[BW,GR],[BW,he],[XR,RH-.3],[0,hw]],sH,M.ext,G.shell);
+  [[1.5,4,5.4,6.9],[4,6.5,5.4,6.9],[6.5,9,5.4,6.9],[9,11.5,5.4,6.9],sH[2],sH[3]].forEach(function(h){ fill('x',BD-T,T,h[0],h[1],h[2],h[3],'win'); });
+  (function(){ var c0=G.shell.children.length; fill('x',BD-T,T,sH[1][0],sH[1][1],sH[1][2],sH[1][3],'win'); G.shell.children.slice(c0).forEach(function(m){ if(m.material===M.glass) m.material=M.frost; }); })();   /* south bath window, frosted */
+  shapeWall('x',0,T,[[0,GR],[NX,GR],[NX,hb],[XR,RH-.3],[0,hw]],[[7.8,12.8,3,6.5]],M.ext,G.shell);
+  fill('x',0,T,7.8,12.8,3,6.5,'win');
+  var n2=[[21.96,23.8,2.8,6.6],[30.9,32.7,2.8,6.6]];
+  shapeWall('x',NN,T,[[NX-T,GR],[BW,GR],[BW,he],[NX-T,hE(NX-T)-.3]],n2,M.ext,G.shell);
+  n2.forEach(function(h){ fill('x',NN,T,h[0],h[1],h[2],h[3],'win'); });
+  shapeWall('n',NX-T,T,[[0,GR],[NN+T,GR],[NN+T,hb],[0,hb]],[[1.1,2.8,3.1,6.6]],M.ext,G.shell);
+  fill('n',NX-T,T,1.1,2.8,3.1,6.6,'win');
+  var eW=[[28.6,31,2.7,6.6],[22.9,25.35,2.7,6.6],[10.8,13.2,2.8,6.7],[7.6,10,2.8,6.7]], eD=[15.9,18.9,0,6.7];
+  shapeWall('n',BW-T,T,[[NN,GR],[BD,GR],[BD,he],[NN,he]],eW.concat([eD]),M.ext,G.shell);
+  eW.forEach(function(h){ fill('n',BW-T,T,h[0],h[1],h[2],h[3],'win'); });
+  fill('n',BW-T,T,eD[0],eD[1],eD[2],eD[3],'door');
+  /* adjusted plan 1: kitchen glass wall (five panels, 12'-3 1/2" overall) replaces door 02 and the pantry; one pair of French doors replaces bedroom windows 07 and 08 */
+  var PW=9.8333/4, NP=5, GW1=5.5-PW, wG=[[GW1,GW1+NP*PW,0,6.7]], wF=[null,[8.6,14.7,LOFT,LOFT+6.7]], FD={c:[23.4,29.4,0,6.7]};
+  (function(k){
+    shapeWall('n',0,T,[[0,GR],[BD,GR],[BD,hw],[D2,hw],[D2,hd],[D1,hd],[D1,hw],[0,hw]],wG.concat([FD[k],wF[1]]),M.ext,G.shell);
+    fill('n',0,T,FD[k][0],FD[k][1],FD[k][2],FD[k][3],'french');
+    steps(FD[k][0],Math.max(BD-2,FD[k][1]+1),4);   /* bedroom: the top step is 4'-0" deep, as a small bedroom patio. It starts at the north edge of the French doors. */
+  })('c');
+  /* each panel is its own group so the wall can be opened: the panels slide north and stack over the first one, on parallel tracks */
+  for(var gp=0;gp<NP;gp++){
+    var c0=G.shell.children.length;
+    fill('n',0,T,GW1+gp*PW,GW1+(gp+1)*PW,0,6.7,'pane');
+    if(gp===NP-1) box(-.12,T+.12,3,3.45,GW1+(NP-1)*PW+.22,GW1+(NP-1)*PW+.3,M.dark,G.shell,true);   /* handle on the south panel */
+    var pg=new THREE.Group(); G.shell.children.slice(c0).forEach(function(m){ pg.add(m); }); G.shell.add(pg);
+    pg.userData={openZ:-gp*PW,openX:-gp*.09}; glassPanels.push(pg);
+  }
+  fill('n',0,T,wF[1][0],wF[1][1],wF[1][2],wF[1][3],'french');
+  /* steps down to the garden: two steps, three 6" risers, 1'-6" beyond each side of the opening */
+  function steps(a,b,d){ box(-d,0,GR,-.5,a,b,M.step,G.shell); box(-d-1.5,-d,GR,-1,a,b,M.step,G.shell); }
+  steps(GW1-1.5,GW1+NP*PW+1.5,1.5);
+  /* loft balcony, cantilevered: the loft floor joists run on through the west wall and carry it, so there are no posts or brackets.
+     It starts at the north edge of the loft French doors and runs south to the end of the dormer. 3'-0" deep, guard 3'-6" high. */
+  (function(){
+    var b1=wF[1][0], b2=D2, out=-3, top=8.7, r=top+3.5, j;
+    for(j=9.2;j<b2;j+=2) box(out,0,7.75,8.33,j-.15,j+.15,M.beam,G.shell);           /* joists, on the lines of the kitchen joists */
+    box(out,0,7.75,8.33,b1,b1+.3,M.beam,G.shell); box(out,0,7.75,8.33,b2-.3,b2,M.beam,G.shell);
+    box(out-.15,out,7.75,8.45,b1,b2,M.beam,G.shell);                                /* rim */
+    box(out,0,8.33,top,b1,b2,M.deck,G.shell);                                        /* decking, a step below the loft floor */
+    var ps=[b1+.05,b1+3.63,b1+7.21,b2-.05];
+    ps.forEach(function(n){ box(out-.05,out+.05,top,r,n-.05,n+.05,M.steel,G.shell); });
+    [1.15,2.3,3.45].forEach(function(h){
+      box(out-.03,out+.03,top+h,top+h+.06,b1,b2,M.steel,G.shell,true);
+      box(out,0,top+h,top+h+.06,b1,b1+.06,M.steel,G.shell,true); box(out,0,top+h,top+h+.06,b2-.06,b2,M.steel,G.shell,true);
+    });
+  })();
+  /* ---- landscape, from the Dex Studio "Site Layout / Landscape Framework" sheet (scaled from the drawing) ---- */
+  (function(){
+    var g=GR+.05;
+    function part(geo,mat,x,y,n){ var m=new THREE.Mesh(geo,mat); m.position.set(x,y,n); m.castShadow=true; m.receiveShadow=true; G.shell.add(m); return m; }
+    box(-24.1,0,GR,g,-3.5,16.4,M.paver,G.shell,true);                      /* patio between house and garage */
+    box(-45,-15.4,GR,GR+.03,16.4,38.2,M.yard,G.shell,true);                /* lower yard */
+    box(-11,-1.15,GR,GR+.06,18.3,33.4,M.garden,G.shell,true);              /* private garden outside the west bedroom */
+    /* outdoor cooking along the north edge of the patio, with an oven */
+    box(-15.8,-5.7,g,g+2.9,-3.5,-1.15,M.oven,G.shell); box(-15.85,-5.65,g+2.9,g+3,-3.5,-1.1,M.top,G.shell);
+    box(-9.6,-7,g+3,g+3.04,-3.1,-1.5,M.dark,G.shell,true);
+    var dome=part(new THREE.SphereGeometry(1.15,24,12,0,Math.PI*2,0,Math.PI/2),M.oven,-12.75,g+3,-2.3);
+    box(-13.25,-12.25,g+3,g+3.8,-1.2,-1.12,M.dark,G.shell,true);
+    box(-13,-12.5,g+3.9,g+5.6,-2.55,-2.05,M.oven,G.shell);
+    /* table for eight, running east-west, centred on the kitchen glass wall */
+    var tc=GW1+NP*PW/2;
+    box(-14.6,-6.4,g+2.35,g+2.5,tc-1.55,tc+1.55,M.beam,G.shell);
+    [[-14.35,tc-1.35],[-6.9,tc-1.35],[-14.35,tc+1.1],[-6.9,tc+1.1]].forEach(function(l){ box(l[0],l[0]+.25,g,g+2.35,l[1],l[1]+.25,M.beam,G.shell); });
+    [-13.5,-11.5,-9.5,-7.5].forEach(function(cx){
+      [[tc-2.85,tc-1.55,tc-2.85],[tc+1.55,tc+2.85,tc+2.73]].forEach(function(c){
+        box(cx-.7,cx+.7,g+1.35,g+1.5,c[0],c[1],M.built,G.shell); box(cx-.7,cx+.7,g+1.5,g+2.9,c[2],c[2]+.12,M.built,G.shell);
+        box(cx-.65,cx-.55,g,g+1.35,c[0]+.05,c[1]-.05,M.built,G.shell); box(cx+.55,cx+.65,g,g+1.35,c[0]+.05,c[1]-.05,M.built,G.shell);
+      });
+    });
+    box(-24,-21.6,g,g+1.5,3.3,10.2,M.oven,G.shell); box(-24,-23.6,g+1.5,g+3,3.3,10.2,M.oven,G.shell);   /* built-in seating by the garage */
+    /* plunge pool (42" deep) with a sun shelf (18" deep) */
+    box(-41.4,-34.35,GR,GR+.08,24.6,32.6,M.water,G.shell,true); box(-34.35,-29.35,GR,GR+.08,24.6,32.6,M.water2,G.shell,true);
+    box(-41.9,-28.85,GR,GR+.14,24.1,24.6,M.step,G.shell,true); box(-41.9,-28.85,GR,GR+.14,32.6,33.1,M.step,G.shell,true);
+    box(-41.9,-41.4,GR,GR+.14,24.6,32.6,M.step,G.shell,true); box(-29.35,-28.85,GR,GR+.14,24.6,32.6,M.step,G.shell,true);
+    box(-34.43,-34.27,GR,GR+.12,24.6,32.6,M.step,G.shell,true);
+    /* tree between the patio and the private garden */
+    part(new THREE.CylinderGeometry(.3,.42,7,10),M.trunk,-14.8,GR+3.5,21.9);
+    [[0,10,0,3.6],[1.8,9,1.2,2.6],[-1.9,9.2,-.8,2.7],[.4,12,-.5,2.6],[-.6,8.6,2,2.3],[.8,8.8,-2.2,2.3]].forEach(function(b){ part(new THREE.IcosahedronGeometry(b[3],1),M.leaf,-14.8+b[0],GR+b[1],21.9+b[2]); });
+    /* planting lines */
+    [[[-45,33.4],[-43,35.7],[-37.2,37.5],[-30.3,37.1],[-22.8,35.7],[-19.4,34.2],[-15.6,33.9]]].forEach(function(pts){
+      var c=new THREE.CatmullRomCurve3(pts.map(function(q){ return new THREE.Vector3(q[0],GR+.5,q[1]); }));
+      var m=new THREE.Mesh(new THREE.TubeGeometry(c,60,.6,8,false),M.hedge); m.castShadow=true; m.receiveShadow=true; G.shell.add(m);
+    });
+    /* outdoor shower on the west wall south of the glass wall, between it and the bedroom French doors */
+    box(-3.2,-.05,GR,GR+.2,17.1,20,M.deck,G.shell,true);
+    box(-.16,-.08,GR+3,GR+7.3,18.46,18.54,M.steel,G.shell,true); box(-1.3,-.08,GR+7.22,GR+7.3,18.46,18.54,M.steel,G.shell,true);
+    part(new THREE.CylinderGeometry(.33,.33,.08,20),M.steel,-1.3,GR+7.14,18.5);
+    box(-.2,-.04,GR+3.4,GR+3.8,18.36,18.64,M.steel,G.shell,true);
+    /* privacy planting: a ring of tall shrubs south of the shower pad that takes in the tree. It is two spiral arms that overlap
+       on the north side, so the way in is a hidden passage between them, entered from beside the shower. */
+    (function(){
+      var SC=[-8.33,26.6];
+      function arm(pre,a0,a1,r0,r1){ var pts=pre.slice(), n=Math.ceil(Math.abs(a1-a0)/4), k, a, r;
+        for(k=0;k<=n;k++){ a=(a0+(a1-a0)*k/n)*Math.PI/180; r=r0+(r1-r0)*k/n; pts.push([SC[0]+r*Math.cos(a),SC[1]+r*Math.sin(a)]); } return pts; }
+      function shrubs(pts){ var gap=1.55, need=0, i, a, b, d, u;
+        for(i=0;i<pts.length-1;i++){ a=pts[i]; b=pts[i+1]; d=Math.hypot(b[0]-a[0],b[1]-a[1]); u=need;
+          while(u<=d){ var x=a[0]+(b[0]-a[0])*u/d, n=a[1]+(b[1]-a[1])*u/d;
+            if(Math.hypot(x+14.8,n-21.9)>1.5){ var m=part(new THREE.IcosahedronGeometry(.95,1),M.hedge,x,GR+2.75,n); m.scale.set(1,2.9,1); }
+            u+=gap; }
+          need=u-d; } }
+      shrubs(arm([[-.8,32.9]],55,285,7.6,8.2));                   /* outer arm: from the house wall near the south corner, round the south and west, through the tree, to the north */
+      shrubs(arm([[-.9,20.5],[-2.9,21.1]],308,225,5.6,4.2));      /* inner arm: from the house wall south of the shower, round the north inside the outer arm */
+    })();
+    /* door swings, dotted: the path of each French door leaf opening outward all the way round to lie flat against the house */
+    var swingMat=new THREE.LineDashedMaterial({color:0x20211C,dashSize:.22,gapSize:.16,clippingPlanes:[cut]});
+    function swing(hn,dir,r,y){
+      var pts=[], k, t;
+      for(k=0;k<=48;k++){ t=k/48*Math.PI; pts.push(new THREE.Vector3(-.05-r*Math.sin(t),y,hn+dir*r*Math.cos(t))); }   /* leaf tip, from closed round to flat against the wall */
+      [pts,[new THREE.Vector3(-.05,y,hn),new THREE.Vector3(-.05-r,y,hn)]].forEach(function(q){ var l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(q),swingMat); l.computeLineDistances(); G.shell.add(l); });
+    }
+    swing(FD.c[0]+.14,1,2.86,-.46); swing(FD.c[1]-.14,-1,2.86,-.46);        /* west bedroom French doors, onto the bedroom patio */
+    swing(wF[1][0]+.14,1,2.91,8.74); swing(wF[1][1]-.14,-1,2.91,8.74);        /* loft French doors, onto the balcony */
+    /* front: future deck wrapping the existing porch (porch footprint unchanged), and steps to the street side */
+    box(38.6,39.9,GR,-.15,4.6,21.5,M.deck2,G.shell); box(BW,38.6,GR,-.15,19.2,21.5,M.deck2,G.shell);
+    box(39.9,41.1,GR,-.65,14.5,19.5,M.step,G.shell); box(41.1,42.3,GR,-1.15,14.5,19.5,M.step,G.shell);
+  })();
+  /* chimney and fireplace */
+  box(24.8,29.8,GR,6.7,1.35,NN,M.chim,G.shell);
+  box(26.1,28.5,6.7,15.4,1.35,3.3,M.chim,G.shell);
+  box(26.1,28.5,0,2.6,NN+T,NN+T+.06,M.dark,G.shell,true);
+  /* covered porch */
+  box(BW,38.6,GR,-.15,4.7,19.2,M.deck,G.shell);
+  box(38.15,38.5,-.15,7.15,4.85,5.2,M.ext,G.shell); box(38.15,38.5,-.15,7.15,18.7,19.05,M.ext,G.shell);
+  prism([[BW,8.75,4.5],[38.9,7.45,4.5],[38.9,7.45,19.4],[BW,8.75,19.4]],.35,M.roof,G.shell);
+})();
+
+/* ---------- first-floor interior ---------- */
+var bearing=[];
+function iwall(axis,c,a,b,h,ops,tag){
+  var t=.4,cur=a,segs=[];
+  (ops||[]).slice().sort(function(p,q){return p[0]-q[0];}).forEach(function(o){ if(o[0]>cur) segs.push([cur,o[0],0,h]); segs.push([o[0],o[1],6.67,h]); cur=o[1]; });
+  if(cur<b) segs.push([cur,b,0,h]);
+  segs.forEach(function(s){
+    var m= axis==='x' ? box(s[0],s[1],s[2],s[3],c-t/2,c+t/2,M.int,G.interior) : box(c-t/2,c+t/2,s[2],s[3],s[0],s[1],M.int,G.interior);
+    if(tag){ m.userData.tag=tag; bearing.push(m); }
+  });
+}
+function archWall(c,a,b,h,o1,o2,spring,crown){
+  var t=.4, mid=(o1+o2)/2, rx=(o2-o1)/2, ry=crown-spring, m;
+  function put(s){ m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:false,curveSegments:36}),M.int);
+    m.rotation.y=-Math.PI/2; m.position.x=c+t/2; m.castShadow=true; m.receiveShadow=true; G.interior.add(m); }
+  if(crown>=h-.01){   /* the crown meets the ceiling: no wall is left above the arch, so the wall is two pieces that meet at the crown */
+    var L=new THREE.Shape(); L.moveTo(a,0); L.lineTo(o1,0); L.lineTo(o1,spring); L.absellipse(mid,spring,rx,ry,Math.PI,Math.PI/2,true); L.lineTo(a,h); L.lineTo(a,0); put(L);
+    var R=new THREE.Shape(); R.moveTo(mid,h); R.absellipse(mid,spring,rx,ry,Math.PI/2,0,true); R.lineTo(o2,0); R.lineTo(b,0); R.lineTo(b,h); R.lineTo(mid,h); put(R);
+    return m; }
+  var s=new THREE.Shape();
+  s.moveTo(a,0); s.lineTo(o1,0); s.lineTo(o1,spring);
+  s.absellipse(mid,spring,rx,ry,Math.PI,0,true);
+  s.lineTo(o2,0); s.lineTo(b,0); s.lineTo(b,h); s.lineTo(a,h); s.lineTo(a,0);
+  put(s); return m;
+}
+(function(){
+  var H=8.33, I=BD-T;
+  iwall('x',17.4,T,13,H,null,'likely');                 /* dining / west bedroom */
+  /* west of the bath strip. Bedroom door 2'-8". An archway 3'-11" wide and 7'-0" at its crown opens to the alcove. */
+  iwall('n',12.8,17.6,20.6,H,[[17.8,20.47]],'likely'); archWall(12.8,20.6,25.5,H,21.15,25.1,5.2,7); iwall('n',12.8,25.5,I,H,null,'likely');
+  iwall('n',20.9,21.2,I,H,null,'likely');               /* east of bath strip */
+  /* north bath turned a quarter turn clockwise, moved 4'-4" north and set against the east wall of the bath strip. Door on its north wall.
+     A passage 3'-0" wide runs along its west side to the west bedroom door, so the bath is 4'-4" wide beside the passage and 5'-0" wide south of it. */
+  iwall('x',17.4,16,20.7,H,[[17.9,20.57]]);               /* north bath, north wall and door, in line with the west bedroom's north wall */
+  iwall('n',16.2,17.2,25.67,H);   /* north bath west wall, now one straight line: south of the passage it moved 9" east so the alcove is 3'-0" wide */                          /* north bath, west wall beside the passage */
+  (function(){   /* the entry from the kitchen side into the hall to the master bedroom is an arch: 3'-0" wide, half-round, springing at 6'-0" and 7'-6" at its crown */
+    var sh=new THREE.Shape(); sh.moveTo(13,6); sh.absarc(14.5,6,1.5,Math.PI,0,true); sh.lineTo(16,H); sh.lineTo(13,H); sh.lineTo(13,6);
+    var m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.4,bevelEnabled:false,curveSegments:32}),M.int); m.position.z=17.2; m.castShadow=true; m.receiveShadow=true; G.interior.add(m);
+  })();
+  iwall('x',20.85,13,16.4,H);                             /* end of the passage, and the jog where the bath widens */
+                           /* north bath, west wall south of the passage */
+  iwall('x',21.2,21.1,27.3,H,[[21.35,24]]);
+  /* between the baths: the south bath's door, 2'-8", is at the end of the alcove. */
+  iwall('x',25.47,13,20.7,H,[[13.17,15.84]]);
+  archWall(20.9,6.25,21,H,6.4,16.4,5.25,7.85);           /* kitchen / living wall with an arched opening; it closes the old hall. North of the arch the wall is opened up for shelving. */
+  /* open shelving in place of the wall north of the arch: 2'-3" wide with its south side, 1'-0" deep, floor to the loft floor; open to both rooms */
+  (function(){
+    var x1=20.7,x2=21.7,n1=NN+T,n2=6.25;
+    box(21.1,x2,0,H,n2,6.4,M.int,G.interior);            /* south side, continuing the arch jamb to the full depth */
+    box(x1,x2,0,H,n1,n1+.08,M.int,G.interior);            /* north side against the exterior wall */
+    box(x1,x2,H-.1,H,n1+.08,n2,M.beam,G.interior);        /* top */
+    [0,1.45,6.85].forEach(function(y){ box(x1,x2,y,y+.1,n1+.08,n2,M.beam,G.interior); });   /* shelves 1, 2 and 6; 3 to 5 are left out for the tree */
+    box(20.8,21.1,H,LOFT,n1,5.9,M.int,G.interior);        /* wall closed above the shelving, so it stops at the kitchen ceiling */
+    /* potted olive tree standing on shelf 2 */
+    var tx=21.2,tn=5.2,y0=1.55;
+    function part(geo,mat,x,y,n){ var m=new THREE.Mesh(geo,mat); m.position.set(x,y,n); m.castShadow=true; m.receiveShadow=true; G.interior.add(m); }
+    /* olive-tree shape, still minimal and see-through: a slim trunk with a slight bend that forks into a few rising branches,
+       and an open, irregular crown of small flattened leaf clusters rather than one round ball */
+    part(new THREE.CylinderGeometry(.3,.22,.6,20),M.pot,tx,y0+.3,tn);
+    function limb(a,b,r){ var A=new THREE.Vector3(tx+a[0],a[1],tn+a[2]), B=new THREE.Vector3(tx+b[0],b[1],tn+b[2]), d=B.clone().sub(A);
+      var m=new THREE.Mesh(new THREE.CylinderGeometry(r*.7,r,d.length(),6),M.trunk); m.position.copy(A).add(B).multiplyScalar(.5);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); m.castShadow=true; G.interior.add(m); }
+    var k1=[.06,3.25,-.1], k2=[-.04,3.95,.06];
+    limb([0,y0+.55,0],k1,.04); limb(k1,k2,.034);
+    var tips=[[.12,5.25,.62],[-.1,5.75,.12],[.08,5.45,-.34],[-.02,4.75,-.72]];
+    limb(k2,tips[0],.022); limb(k2,tips[1],.024); limb(k2,tips[2],.022); limb(k1,tips[3],.02);
+    [[.12,5.3,.66,.3],[.02,4.95,.44,.24],[.2,5.6,.4,.22],[-.1,5.85,.14,.3],[.06,6.15,-.02,.24],[-.2,5.5,.3,.2],
+     [.08,5.5,-.38,.3],[.18,5.85,-.22,.22],[-.04,4.8,-.78,.28],[.1,5.1,-.62,.22],[-.14,5.2,-.5,.2],[-.02,4.55,.2,.18]].forEach(function(b,i){
+      var m=new THREE.Mesh(new THREE.IcosahedronGeometry(b[3],1),M.olive); m.scale.set(.8,.5,1.25); m.rotation.set(.3*((i%3)-1),i*1.1,.25*((i%2)*2-1));
+      m.position.set(tx+b[0],b[1],tn+b[2]); G.interior.add(m); });
+  })();
+  /* storage box under the stair, between the stair pole and the east wall: 2'-6" wide, 3'-0" deep, 1'-6" high */
+  box(18.15,20.65,0,1.4,T,T+3,M.built,G.interior); box(18.1,20.65,1.4,1.5,T,T+3.05,M.beam,G.interior);
+  iwall('x',21.2,27.3,BW-T,H,null,'maybe');              /* wall south of the front door, moved south to line up with the east bedroom door wall. The laundry and east closet are removed. */
+  iwall('n',14.6,T,2.6,H);                               /* end of kitchen run */
+  /* fixed in every layout: dining wall closet and cubbies, entry closet and cubbies */
+  function closet(x1,x2,n1,n2,h){ box(x1,x2,0,h,n1,n2,M.built,G.interior); for(var q=1,c=Math.round((x2-x1)/2.2);q<c;q++){ var sx=x1+(x2-x1)*q/c; box(sx-.02,sx+.02,.1,h-.1,n1-.03,n1,M.frame,G.interior,true); } }
+  function cubby(x1,x2,n1,n2,h,cols,rows){ var q;
+    box(x1,x2,0,h,n2-.06,n2,M.built,G.interior); box(x1,x1+.06,0,h,n1,n2,M.built,G.interior); box(x2-.06,x2,0,h,n1,n2,M.built,G.interior);
+    for(q=1;q<cols;q++){ var dx=x1+(x2-x1)*q/cols; box(dx-.03,dx+.03,0,h,n1,n2,M.built,G.interior); }
+    for(q=0;q<rows;q++) box(x1,x2,h*q/rows,h*q/rows+.06,n1,n2,M.built,G.interior);
+    box(x1-.04,x2+.04,h,h+.1,n1-.08,n2,M.beam,G.interior); }
+  closet(T+2,13,15.7,17.2,H);                            /* floor-to-ceiling closet along the dining wall, 1'-6" deep, in place of the bench */
+  cubby(T,T+2,15.7,17.2,2.9,2,3);                        /* its west 2'-0", beside the glass wall: shoe cubbies under a table top */
+  closet(24.2,BW-T-4,19,21,8);                           /* floor-to-ceiling closet along the wall south of the front door, 2'-0" deep, from the east bedroom door */
+  cubby(BW-T-4,BW-T,19.6,21,1.5,3,2);                    /* its east 4'-0", beside the front door: shoe cubbies with coat hooks above */
+  box(BW-T-3.8,BW-T-.2,5.4,5.56,20.93,21,M.beam,G.interior,true);
+  [.5,1.25,2,2.75,3.5].forEach(function(o){ box(BW-T-4+o-.03,BW-T-4+o+.03,5.42,5.5,20.72,20.93,M.steel,G.interior,true); });
+  /* ==== kitchen layouts. All share the north counter and appliances; the island differs, and C has a shorter west counter ==== */
+  lay('a,b,c,d',function(){
+    box(T,14.4,0,3,T,2.6,M.cab,G.interior); box(T,14.4,3,3.12,T,2.68,M.top,G.interior);
+    box(3.35,6.02,0,5.83,T,2.95,M.fridge,G.interior); box(4.65,4.71,.4,5.6,2.95,2.99,M.steel,G.interior,true);   /* refrigerator on the north wall, 32" wide, 30" deep, 70" high, 8" clear of the west counter */
+    box(9.05,11.55,3.12,3.15,.85,2.25,M.steel,G.interior,true);                                      /* sink, centred on the kitchen window */
+    box(10.26,10.34,3.12,4.15,.6,.68,M.steel,G.interior,true); box(10.26,10.34,4.07,4.15,.6,1.35,M.steel,G.interior,true);
+    box(11.75,13.75,.3,2.92,2.6,2.65,M.fridge,G.interior,true); box(11.95,13.55,2.55,2.62,2.65,2.7,M.steel,G.interior,true);   /* dishwasher east of the sink */
+    /* high cabinets on the north wall, on the wall space either side of the window and over the refrigerator */
+    [[T,3.35,4.5],[3.35,6.02,6],[6.02,7.6,4.5],[13,14.4,4.5]].forEach(function(c){ box(c[0],c[1],c[2],7.5,T,c[2]>5?2.6:1.55,M.cab,G.interior); });
+    [1.9,6.8,13.7].forEach(function(sx){ box(sx-.02,sx+.02,4.6,7.4,1.55,1.58,M.frame,G.interior,true); });
+  });
+  /* the counter continues south along the west wall, in front of the glass. C stops it 1'-0" past the north counter so the island can move west */
+  function west(e){ box(T,2.6,0,3,2.6,e-.08,M.cab,G.interior); box(T,2.68,3,3.12,2.6,e,M.top,G.interior); }
+  lay('a,b,d',function(){ west(5.5+1.5*9.8333/4-1+.08); }); lay('c',function(){ west(3.68); });
+  /* A: one counter-height island with five stools, as on the adjusted plan 1 page */
+  lay('a',function(){
+    box(6.78,15.28,0,3,6.78,10.08,M.cab,G.interior); box(6.68,15.38,3,3.12,6.68,10.18,M.top,G.interior);   /* island, 3'-6" deep, 4'-0" clear of the north and west counters */
+    box(7.5,10,3.12,3.15,7.6,9.26,M.dark,G.interior,true);                                       /* cooktop on the island, off-centre to the west */
+    /* five counter stools at the east half of the island, two on the north side and three on the south at 2'-0" centres */
+    [[10.9,5.2,6.5,1],[12.9,5.2,6.5,1],[10.5,10.36,11.66,-1],[12.5,10.36,11.66,-1],[14.5,10.36,11.66,-1]].forEach(function(c){ var x=c[0],n1=c[1],n2=c[2];
+      box(x-.65,x+.65,2.05,2.17,n1,n2,M.beam,G.interior);
+      [[x-.6,n1+.05],[x+.52,n1+.05],[x-.6,n2-.13],[x+.52,n2-.13]].forEach(function(l){ box(l[0],l[0]+.08,0,2.05,l[1],l[1]+.08,M.beam,G.interior); });
+      var bn=c[3]>0?n1:n2-.08; box(x-.65,x+.65,2.17,3.1,bn,bn+.08,M.beam,G.interior);
+    });
+  });
+  /* two-height island: a counter-height block around the cooktop, then a wood table at 2'-6" high.
+     w, n0 = west and north edges of the top; cl, tl = lengths of the counter top and the table; chairs = [centre x, side] with side 1 = north, -1 = south.
+     The dining chairs are 1'-6" wide with seats at 1'-6", pushed in. The table stands on a base set in 1'-2" from each side for knees. */
+  function island2(w,n0,cl,tl,chairs){ var s=n0+3.5, m=w+cl, e=m+tl;
+    box(w+.1,m,0,3,n0+.1,s-.1,M.cab,G.interior); box(w,m,3,3.12,n0,s,M.top,G.interior);
+    box(w+.82,w+3.32,3.12,3.15,n0+.92,n0+2.58,M.dark,G.interior,true);   /* cooktop */
+    box(m,e,2.36,2.5,n0,s,M.beam,G.interior); box(m,e-.48,0,2.36,n0+1.22,n0+2.28,M.beam,G.interior);
+    chairs.forEach(function(c){ var x=c[0], nn=c[1]>0, n1=nn?n0-.93:s-.65, n2=n1+1.58, bk=nn?n1:n2-.14;
+      box(x-.75,x+.75,1.3,1.5,n1,n2,M.sofa,G.interior); box(x-.75,x+.75,1.95,2.7,bk,bk+.14,M.sofa,G.interior);
+      [x-.72,x+.63].forEach(function(l){ var fr=nn?n2-.13:n1+.04, bb=nn?n1+.02:n2-.11; box(l,l+.09,0,1.3,fr,fr+.09,M.trunk,G.interior); box(l,l+.09,0,2.6,bb,bb+.09,M.trunk,G.interior); });
+    });
+  }
+  /* B and D: two heights, on the same footprint as A */
+  lay('b,d',function(){ island2(6.68,6.68,3.68,5.02,[[11.65,1],[14.05,1],[11.2,-1],[12.87,-1],[14.54,-1]]); });
+  /* C: B with the table 1'-8" longer, moved 3'-0" west now that the west counter is short. 3'-3" between the island and the glass; the east end stops 1'-6" short of the stair's first step. */
+  lay('c',function(){ island2(3.68,6.68,3.68,6.69,[[8.5,1],[10.7,1],[8.5,-1],[10.7,-1],[12.9,-1]]); });
+  /* D: B with a Mediterranean plaster hood over the cooktop: a wood lip, then a curved plaster flare rising to a neck that passes between two joists to the ceiling.
+     3'-0" x 2'-3" at the lip, whose underside is 6'-1" above the floor, 3'-0" above the counter. */
+  lay('d',function(){
+    var hx=8.75, hn=8.43, y0=6.12, w0=1.5, d0=1.125, w1=.62, d1=.5, yl=y0+.3, yn=7.72, k, N=18, rows=[], f;
+    box(hx-w0-.04,hx+w0+.04,y0,yl,hn-d0-.04,hn+d0+.04,M.beam,G.interior); box(hx-1.2,hx+1.2,y0-.02,y0,hn-.8,hn+.8,M.steel,G.interior,true);
+    for(k=0;k<=N;k++){ var t=k/N, c=1-Math.pow(1-t,2.4); rows.push([yl+(yn-yl)*t,w0+(w1-w0)*c,d0+(d1-d0)*c]); } rows.push([H,w1,d1]);
+    for(f=0;f<4;f++){ var pos=[], idx=[];
+      rows.forEach(function(q,i){ var cs=[[-1,-1],[1,-1],[1,1],[-1,1]], a=cs[f], b=cs[(f+1)%4];
+        pos.push(hx+a[0]*q[1],q[0],hn+a[1]*q[2], hx+b[0]*q[1],q[0],hn+b[1]*q[2]);
+        if(i) idx.push(2*i-2,2*i,2*i-1, 2*i-1,2*i,2*i+1); });
+      var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals();
+      var m=new THREE.Mesh(g,M.int); m.castShadow=true; m.receiveShadow=true; G.interior.add(m); }
+  });
+  /* ---- master bedroom: layout C from the bedroom layouts page ---- */
+  var GM=[hm(0xE9E2D3),hm(0xA7AF94),hm(0xC9A58A),hm(0x55574D),hm(0xD7C7A8),hm(0xF4F1EA),hm(0x8C9779)], R=9.6;   /* the east 3'-0" is kept clear for the door from the passage */
+  function wardrobe(x1,x2,n1,n2,low){
+    var mid=(n1+n2)/2, k=0, sy=low?5.2:5.62, hw=Math.min(.78,(n2-n1)/2-.1);
+    box(x2-.07,x2,0,low?sy+.1:7.95,n1,n2,M.built,G.interior);
+    box(x1,x2-.07,sy,sy+.1,n1,n2,M.built,G.interior); if(!low) box(x1,x2-.07,6.95,7.05,n1,n2,M.built,G.interior);
+    box(x1,x2-.07,sy-.24,sy-.18,mid-.03,mid+.03,M.steel,G.interior,true);
+    for(var x=x1+.22;x<x2-.25;x+=.26){ k++; var len=2.3+((k*37)%11)/11*(low?1.1:1.6);   /* clothes, of mixed lengths */
+      box(x-.05,x+.05,sy-.27-len,sy-.27,mid-hw,mid+hw,GM[(k*5)%GM.length],G.interior,true); }
+  }
+  wardrobe(T,R,17.6,19.6);   /* hanging on the north wall, 2'-0" deep and 9'-2" long, rod at 5'-5", two shelves above */
+  /* open shelving whose solid back is the bedroom wall (from the bedroom layouts page) */
+  function shelves(x1,x2,n1,n2,h,back){
+    var c=Math.max(1,Math.round((x2-x1)/2.3)), w=(x2-x1)/c, q, k=0, a=n1, b=n2;
+    if(back==='s'){ box(x1,x2,0,h,n2-.1,n2,M.int,G.interior); b=n2-.1; } else if(back==='n'){ box(x1,x2,0,h,n1,n1+.1,M.int,G.interior); a=n1+.1; }
+    for(q=0;q<=c;q++) box(x1+w*q-(q===c?.07:0),x1+w*q+(q===c?0:.07),0,h,a,b,M.built,G.interior);
+    [.25,1.5,2.75,4,5.25,6.5].forEach(function(y,r){ box(x1,x2,y,y+.07,a,b,M.built,G.interior);
+      for(q=0;q<c;q++){ k++; if((k*7+r)%3===0) continue; var sx=x1+w*q+.25+((k*5)%4)*.12, sh=.35+((k*3)%4)*.14;
+        box(sx,sx+Math.min(1,w-.7),y+.07,y+.07+sh,a+.12,b-.12,GM[(k*5+r)%GM.length],G.interior,true); } });
+    box(x1,x2,h-.07,h,a,b,M.built,G.interior);
+  }
+  /* king bed, 6'-4" x 6'-8", with a bedside table (1'-8" wide x 1'-6" deep x 2'-0" high) and a pendant light hung to 5'-0" on each side.
+     axis 'n': headboard on a north or south wall, x1 = west edge. axis 'x': headboard on an east or west wall, x1 = north edge. s = which way the bed runs from that wall */
+  function bed(axis,x1,nh,s,tables,tw){ tw=tw||.83;   /* tw = half the width of a bedside table */
+    var x2=x1+6.34;
+    function bx(xa,xb,ya,yb,d1,d2,m,ns){ var p=nh+s*d1, q=nh+s*d2, lo=Math.min(p,q), hi=Math.max(p,q);
+      return axis==='n' ? box(xa,xb,ya,yb,lo,hi,m,G.interior,ns) : box(lo,hi,ya,yb,xa,xb,m,G.interior,ns); }
+    function at(o,a,y,d){ if(axis==='n') o.position.set(a,y,nh+s*d); else o.position.set(nh+s*d,y,a); G.interior.add(o); }
+    bx(x1,x2,0,1.1,0,6.74,M.built); bx(x1+.05,x2-.05,1.1,1.95,.25,6.69,M.white); bx(x1-.1,x2+.1,0,3.6,0,.25,M.built);
+    bx(x1+.47,x1+2.87,1.95,2.4,.4,2,M.white); bx(x1+3.47,x1+5.87,1.95,2.4,.4,2,M.white);
+    tables.forEach(function(tx){
+      bx(tx-tw,tx+tw,0,1.9,.1,1.6,M.built); bx(tx-tw-.03,tx+tw+.03,1.9,2,.1,1.63,M.beam); bx(tx-.012,tx+.012,5.5,hW(axis==='n'?tx:nh+s*.85)-.66,.838,.862,M.dark,true);   /* the pendant's cord runs up to the sloped ceiling */
+      var sh=new THREE.Mesh(new THREE.CylinderGeometry(.1,.36,.5,20,1,true),M.brass); sh.castShadow=true; at(sh,tx,5.25,.85);
+      at(new THREE.Mesh(new THREE.SphereGeometry(.11,12,8),M.bulb),tx,5.1,.85);
+    });
+  }
+  /* layout C · shelf-wall dressing room, fireplace. Dressing room 12'-2" x 5'-7": hanging on the north wall, a 2'-6" aisle, and open shelving 1'-1" deep and 9'-2" long
+     whose solid back is the bedroom wall; a 3'-0" opening to the bedroom at the east end. An electric fireplace, 5'-0" x 1'-6", on the bedroom face across from the foot of the bed.
+     King bed with its headboard on the south wall under the ribbon window. Robe hooks in the alcove. */
+  (function(){
+    shelves(T,R,22.1,23.2,H,'s');
+    box(3.9,9.1,1.15,2.85,23.2,23.24,M.frame,G.interior,true); box(4,9,1.25,2.75,23.2,23.27,M.dark,G.interior,true); box(4.3,8.7,1.38,1.62,23.27,23.29,M.bulb,G.interior,true);
+    bed('n',3.33,I,-1,[2.33,10.67]);
+    box(15.92,16,5.5,5.62,21.3,24.6,M.beam,G.interior,true); [21.7,22.5,23.3,24.1].forEach(function(n){ box(15.77,15.92,5.5,5.58,n-.03,n+.03,M.steel,G.interior,true); });
+  })();
+  /* ---- east bedroom: a raised twin bed on the west wall with a bookshelf at its foot, wide box steps, an L-shaped desk on the south and east walls, and a loveseat in the north-east corner ---- */
+  (function(){
+    var W=21.1, BE=24.43, S=I, BN=I-6.42, PH=3.5, SE=26.43, X=BW-T;      /* platform 3'-4" x 6'-5", top at 3'-6", for a twin mattress, 38" x 75"; steps 2'-0" wide */
+    box(W,BE,PH-.2,PH,BN,S,M.beam,G.interior);                   /* platform */
+    box(W+.08,W+3.25,PH,PH+.5,S-6.33,S-.08,M.white,G.interior);  /* twin mattress */
+    box(W+.5,BE-.6,PH+.5,PH+.75,S-1.7,S-.3,M.white,G.interior);  /* pillow, head at the south wall */
+    box(BE-.08,BE,PH+1.1,PH+1.2,BN,S-3.2,M.beam,G.interior); [BN+.04,S-3.24].forEach(function(n){ box(BE-.08,BE,PH,PH+1.1,n-.04,n+.04,M.beam,G.interior); });   /* guard rail on the open side, up to the steps */
+    /* bookshelf at the foot of the bed: 3'-4" wide, 1'-0" deep, 4'-0" high (level with the top of the mattress), open to the room; it also carries the foot of the platform */
+    box(W,BE,0,4,BN-.06,BN,M.built,G.interior); box(W,W+.06,0,4,BN-1,BN-.06,M.built,G.interior); box(BE-.06,BE,0,4,BN-1,BN-.06,M.built,G.interior);
+    box(W,BE,4,PH+1.2,BN-.06,BN,M.built,G.interior);   /* its back panel runs 8" above the mattress, to the height of the side rail, as the guard at the foot */
+    [0,1.3,2.6,3.94].forEach(function(y){ box(W+.06,BE-.06,y,y+.06,BN-1,BN-.06,M.beam,G.interior); });
+    for(var i=1;i<=4;i++) box(BE,SE,0,i*.7,S-3.2+(i-1)*.8,S-3.2+i*.8,M.built,G.interior);   /* four box steps, 2'-0" wide, 8 1/2" risers and 9 1/2" treads, rising south to the head of the bed; the top one, at 2'-10", stays under the window sill */
+    /* child-height desk and chair: desk top at 2'-0", chair seat at 1'-2" */
+    box(SE,X,1.9,2,S-2,S,M.beam,G.interior);                     /* desk, south run: from the steps to the east wall, 2'-0" deep */
+    box(X-2,X,1.9,2,28,S-2,M.beam,G.interior);                   /* desk, east run: 3'-4" further north under the south-east window */
+    box(X-2,X-1.88,0,1.9,28,28.12,M.beam,G.interior); box(X-2,X-1.88,0,1.9,S-2.12,S-2,M.beam,G.interior);
+    box(28.25,29.45,1.08,1.17,S-3.4,S-2.25,M.sofa,G.interior); box(28.25,29.45,1.17,2.25,S-3.4,S-3.32,M.sofa,G.interior);
+    [[28.3,S-3.36],[29.33,S-3.36],[28.3,S-2.37],[29.33,S-2.37]].forEach(function(l){ box(l[0],l[0]+.07,0,1.08,l[1],l[1]+.07,M.beam,G.interior); });   /* chair */
+    /* loveseat in the north-east corner, 5'-0" x 3'-0", back to the north wall */
+    var lx=X-5, ln=21.4; box(lx,X,0,1.35,ln,ln+3,M.sofa,G.interior); box(lx,X,1.35,2.75,ln,ln+.6,M.sofa,G.interior);
+    box(lx,lx+.4,1.35,2.1,ln+.6,ln+3,M.sofa,G.interior); box(X-.4,X,1.35,2.1,ln+.6,ln+3,M.sofa,G.interior);
+  })();
+  /* living room: a couch facing the fireplace and two chairs under the east windows; a built-in nook in the north-west corner */
+  lay('a,b,c,d',function(){
+    function seat(x1,x2,n1,n2,back,g){ var a=.4; g=g||G.interior;   /* back: 's', 'n' or 'e' = which side the backrest is on */
+      box(x1,x2,0,1.35,n1,n2,M.sofa,g);
+      if(back==='s'){ box(x1,x2,1.35,2.75,n2-.7,n2,M.sofa,g); box(x1,x1+a,1.35,2.1,n1,n2-.7,M.sofa,g); box(x2-a,x2,1.35,2.1,n1,n2-.7,M.sofa,g); }
+      else if(back==='n'){ box(x1,x2,1.35,2.75,n1,n1+.6,M.sofa,g); box(x1,x1+a,1.35,2.1,n1+.6,n2,M.sofa,g); box(x2-a,x2,1.35,2.1,n1+.6,n2,M.sofa,g); }
+      else { box(x2-.6,x2,1.35,2.75,n1,n2,M.sofa,g); box(x1,x2-.6,1.35,2.1,n1,n1+a,M.sofa,g); box(x1,x2-.6,1.35,2.1,n2-a,n2,M.sofa,g); }
+    }
+    seat(24.8,29.8,11,14,'s');            /* loveseat, 5'-0" x 3'-0", about 6'-9" from the fireplace */
+    seat(30.5,32.83,5.8,8.13,'e'); seat(30.5,32.83,8.8,11.13,'e');   /* two chairs under the east windows, 2'-4" square */
+/* built-in nook in the corner between the open shelving and the fireplace: an L-shaped built-in bench, 1'-6" deep with its seat at 1'-6",
+       4'-0" along the north wall under the window and 3'-0" down the west side, and a round table, 2'-0" across and 2'-6" high */
+    var g=G.interior, bx1=21.7, bn1=4.2;
+    box(bx1,bx1+4,0,1.3,bn1,bn1+1.5,M.built,g); box(bx1,bx1+4,1.3,1.5,bn1,bn1+1.55,M.sofa,g);           /* bench on the north wall, with a seat cushion */
+    box(bx1,bx1+4,1.5,2.7,bn1,bn1+.3,M.sofa,g);                                                       /* back cushion, under the window sill */
+    box(bx1,bx1+1.5,0,1.3,bn1+1.5,bn1+4.5,M.built,g); box(bx1,bx1+1.55,1.3,1.5,bn1+1.5,bn1+4.5,M.sofa,g);  /* return along the west side; no back, so the shelving behind stays open */
+    box(bx1+4,bx1+4.08,0,2.1,bn1,bn1+1.5,M.built,g);                                                   /* end panel toward the fireplace */
+    var tt=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.1,36),M.beam); tt.position.set(24.1,2.45,6.6); tt.castShadow=true; tt.receiveShadow=true; g.add(tt);
+    var ts=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2.35,12),M.dark); ts.position.set(24.1,1.2,6.6); ts.castShadow=true; g.add(ts);
+    var tb=new THREE.Mesh(new THREE.CylinderGeometry(.55,.6,.06,24),M.dark); tb.position.set(24.1,.03,6.6); g.add(tb);
+  });
+  /* baths */
+  box(16.4,20.7,0,.03,17.6,25.27,M.tile,G.interior,true); box(13,20.7,0,.03,25.67,I,M.tile,G.interior,true);
+  /* north bath. Toilet set for clearances: 30" clear width (15" each side of its centre) and more than 24" clear in front. */
+  box(16.45,18.35,0,1.4,19.17,20.57,M.white,G.interior);    /* toilet on the west wall, moved 1'-0" south so the 2'-8" door can swing in */
+  box(19.7,20.65,2.45,2.85,21.15,22.5,M.white,G.interior);   /* small wall-hung basin, 16" wide x 12" deep, on the east wall between the toilet's clear space and the tub */
+  box(16.5,20.6,0,1.7,22.5,25.17,M.white,G.interior);      /* tub, across the south end */
+   /* open shelving in the recess between the tub and the wall jog */
+  /* the closet beside the baths is now an open alcove from the bedroom to the south bath */   /* closet beside the baths, entered from the west bedroom: shelves at the south end and a hanging rod */
+  /* south bath, 7'-8" x 7'-8", one sink */
+  box(14.3,15.7,0,1.4,31.44,I,M.white,G.interior);          /* toilet on the south wall under the window, centre 2'-0" from the west wall and 1'-8" from the shower */
+  box(16.65,20.65,0,7,30.34,I,M.glass,G.interior,true);   /* shower, a standard 4'-0" x 3'-0", in the south-east corner, where the toilet was */
+  box(16.65,20.65,0,2.8,25.7,27.3,M.built,G.interior);       /* single vanity, 4'-0", on the north wall east of the door, where the shower was */
+  /* spiral stair to the loft */
+  var cx=17.75,cn=3.2,N=14;
+  var pole=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,LOFT+3.2,12),M.steel); pole.position.set(cx,(LOFT+3.2)/2,cn); pole.castShadow=true; G.interior.add(pole);
+  for(var i=0;i<N;i++){
+    var a=(90-(N-1-i)*22)*Math.PI/180, y=(i+1)*LOFT/N;
+    var tr=new THREE.Mesh(new THREE.BoxGeometry(2.26,.12,.95),M.loftFloor);
+    tr.position.set(cx+Math.cos(a)*1.27,y-.06,cn+Math.sin(a)*1.27); tr.rotation.y=-a; tr.castShadow=true; tr.receiveShadow=true; G.interior.add(tr);
+  }
+})();
+
+/* ---------- second floor: loft, office (habitable attic), low attic, ceilings ---------- */
+(function(){
+  var I=BD-T, E=20.8, OW=12.8, OE=23.2;   /* office west wall; line where headroom drops to 5'-0" */
+  box(T,15,8.33,LOFT,T,D2,M.loftFloor,G.upper); box(15,E,8.33,LOFT,5.9,D2,M.loftFloor,G.upper);
+  box(12.6,E,8,8.4,D2,I,M.ceil,G.upper);
+  /* master bedroom: no flat ceiling. The room is open to the underside of the west roof, from 8'-1" at the French doors up to 15'-6" at the east wall.
+     The closet across the north end keeps its flat ceiling (its north part is under the loft), and the wall above the shelf wall runs up to the roof. */
+  (function(){ var Lw=23.2, cy=function(x){ return hW(x)-.62; };
+    box(T,12.6,8,8.4,D2,Lw-.4,M.ceil,G.upper);
+    shapeWall('x',Lw-.4,.4,[[T,8],[12.6,8],[12.6,cy(12.6)],[T,cy(T)]],null,M.int,G.upper);
+    shapeWall('x',Lw,I-Lw,[[T,cy(T)-.08],[12.6,cy(12.6)-.08],[12.6,cy(12.6)],[T,cy(T)]],null,M.ceil,G.upper);
+  })();
+  box(E,27.3,8,8.4,19,I,M.ceil,G.upper);   /* trimmed back to the wall above, so no ledge projects over the entry closet and the east bedroom door */ box(27.3,BW-T,8,8.4,19.2,I,M.ceil,G.upper);
+  box(OW+.2,OE,8.4,LOFT,D2,I,M.loftFloor,G.upper);                 /* office floor */
+  box(OE,BW-T,8.4,LOFT,19.4,I,M.attic,G.upper);                    /* attic under 5'-0" */
+  box(OW-.2,OW+.2,8.33,hW(OW-.2)-.45,D2,I,M.int,G.upper);          /* office west wall; on its other side it is the tall east wall of the vaulted master bedroom */
+  /* office east wall, on the line where headroom drops to 5'-0", with a low opening (4'-0" x 5'-0") at its north end to the attic */
+  var ot=hE(OE)-.6; box(OE-.15,OE+.15,LOFT,ot,D2,D2+.45,M.int,G.upper); box(OE-.15,OE+.15,LOFT+5,ot,D2+.45,D2+4.45,M.int,G.upper); box(OE-.15,OE+.15,LOFT,ot,D2+4.45,I,M.int,G.upper);
+  box(E,NX,8.33,hE(NX)-.6,NN+T,D2,M.int,G.upper);                  /* loft east wall; it starts at the top of the arch wall below, so the living room side is one flush wall from the arch up to the roof with no ledge at the loft floor */
+  shapeWall('x',19,.4,[[E,8],[BW-T,8],[BW-T,hE(BW-T)-.45],[E,hE(E)-.45]],null,M.int,G.upper); /* attic / living vault */
+  /* closet / storage north of the loft */
+  shapeWall('x',2.2,.15,[[4,LOFT],[14.55,LOFT],[14.55,hW(14.55)-.6],[4,hW(4)-.6]],null,M.int,G.upper);
+  box(3.85,4,LOFT,hW(4)-.6,2.2,D1,M.int,G.upper); box(14.55,14.7,LOFT,hW(14.55)-.6,2.2,D1,M.int,G.upper);
+  /* built-ins in the triangular nook on the loft's north side (under the main roof). Their fronts sit flush with the loft wall and their
+     tops follow the diagonal edge of that wall, so the cabinetry fills the triangle. Storage at the low west end, a low console along the
+     tall east end, a 65" TV above it set 1'-10" forward of the back wall, and storage above the TV. */
+  (function(){
+    var n1=2.36, nf=D1+.38, tn=n1+1.8333;                       /* back wall, cabinet fronts, TV panel */
+    function yE(x){ return Math.min(15.67,10.3+(x-4)*(15.67-10.3)/(13.3-4)); }   /* the diagonal edge of the wall above */
+    function block(pts,z1,z2,mat){ var sh=new THREE.Shape(); pts.forEach(function(q,k){ if(k) sh.lineTo(q[0],q[1]); else sh.moveTo(q[0],q[1]); }); sh.lineTo(pts[0][0],pts[0][1]);
+      var m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:z2-z1,bevelEnabled:false}),mat); m.position.z=z1; m.castShadow=true; m.receiveShadow=true; G.upper.add(m); }
+    function seam(x,y1,y2){ box(x-.02,x+.02,y1,y2,nf,nf+.03,M.frame,G.upper,true); }
+    block([[4,LOFT],[9.4,LOFT],[9.4,yE(9.4)],[4,yE(4)]],n1,nf,M.built);                      /* west storage, sloped top */
+    [5.8,7.6].forEach(function(x){ seam(x,LOFT+.1,yE(x)-.1); }); seam(9.38,LOFT+.1,yE(9.38)-.1);
+    box(9.4,14.55,LOFT,LOFT+1.5,n1,nf,M.built,G.upper); box(9.4,14.55,LOFT+1.5,LOFT+1.58,n1,nf+.04,M.beam,G.upper);   /* console */
+    [11.1,12.85].forEach(function(x){ seam(x,LOFT+.1,LOFT+1.4); });
+    box(9.4,14.55,LOFT+1.58,LOFT+4.6,n1,tn,M.built,G.upper);                                 /* panel behind the TV */
+    box(9.58,14.3,LOFT+1.8,LOFT+4.46,tn,tn+.14,M.dark,G.upper); box(9.66,14.22,LOFT+1.88,LOFT+4.38,tn+.14,tn+.16,M.tv,G.upper,true);   /* 65" TV, 4'-9" x 2'-8" */
+    /* low modular couch facing the TV: three 3'-0" square pieces in a row with low backs, a backless chaise piece at the west end and a loose ottoman. Seats at 1'-1", backs at 2'-0" */
+    (function(){ var y=LOFT, g=G.upper;
+      /* moved 1'-0" north, toward the TV, to leave 2'-9" in front of the storage on the south wall */
+      /* the whole group sits 1'-0" further east than before, to make room for the long table by the French doors */
+      [8.5,11.55,14.6].forEach(function(x){ box(x,x+3,y,y+1.1,11.8,14.8,M.sofa,g); box(x,x+3,y+1.1,y+2,14.1,14.8,M.sofa,g); });
+      box(8.5,8.95,y+1.1,y+1.7,11.8,14.1,M.sofa,g); box(17.15,17.6,y+1.1,y+1.7,11.8,14.1,M.sofa,g);
+      box(8.5,11.5,y,y+1.1,8.75,11.75,M.sofa,g);            /* chaise piece */
+      box(14.9,16.9,y,y+1,8.9,10.9,M.sofa,g);              /* ottoman */
+      /* long table beside the French doors: 9'-0" x 3'-0", centred on the doors, with eight chairs, four each side */
+      box(2.6,5.6,y+2.38,y+2.5,7.15,16.15,M.beam,g);
+      [[2.75,7.3],[5.33,7.3],[2.75,15.88],[5.33,15.88]].forEach(function(l){ box(l[0],l[0]+.12,y,y+2.38,l[1],l[1]+.12,M.dark,g); });
+      [8.3,10.55,12.75,15].forEach(function(n){ [[1.15,1],[5.75,-1]].forEach(function(c){ var x=c[0];
+        box(x,x+1.35,y+1.42,y+1.5,n-.68,n+.68,M.sofa,g); box(c[1]>0?x:x+1.27,c[1]>0?x+.08:x+1.35,y+1.5,y+2.8,n-.68,n+.68,M.sofa,g);
+        [[x+.04,n-.64],[x+1.23,n-.64],[x+.04,n+.56],[x+1.23,n+.56]].forEach(function(l){ box(l[0],l[0]+.08,y,y+1.42,l[1],l[1]+.08,M.beam,g,true); }); }); });
+    })();
+    block([[9.72,LOFT+4.6],[14.55,LOFT+4.6],[14.55,15.67],[13.3,15.67]],n1,nf,M.built);       /* storage above the TV, sloped top */
+    [11.2,12.4,13.5].forEach(function(x){ seam(x,LOFT+4.68,yE(x)-.08); });
+  })();
+  /* the opening between loft and office is closed down to a door, 2'-8" x 6'-8" */
+  box(14.3,16.6,LOFT,LOFT+6.67,D2-.4,D2,M.int,G.upper); box(19.27,E,LOFT,LOFT+6.67,D2-.4,D2,M.int,G.upper);
+  /* the door is arched: a half-round head, 2'-8" wide, springing at 5'-4" and 6'-8" at the crown. Built-in storage 1'-6" deep lines the loft's south wall,
+     floor to ceiling, and the door sits at the back of an archway cut through the full depth of the storage */
+  (function(){
+    var y=LOFT, cx=17.935, R=1.335, sp=y+5.335, wn=D2-.4, sn=wn-1.5, top=y+7.5;
+    function ext(sh,z,d,mat){ var m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:32}),mat); m.position.z=z; m.castShadow=true; m.receiveShadow=true; G.upper.add(m); return m; }
+    function over(t){ var sh=new THREE.Shape(); sh.moveTo(16.6,sp); sh.absarc(cx,sp,R,Math.PI,0,true); sh.lineTo(19.27,t); sh.lineTo(16.6,t); sh.lineTo(16.6,sp); return sh; }
+    ext(over(y+6.67),wn,.4,M.int);                                  /* wall above the arch, within the wall's thickness */
+    var ring=new THREE.Shape(); ring.moveTo(16.6,sp); ring.absarc(cx,sp,R,Math.PI,0,true); ring.lineTo(19.15,sp); ring.absarc(cx,sp,R-.12,0,Math.PI,false); ring.lineTo(16.6,sp);
+    ext(ring,wn-.02,.44,M.frame); box(16.6,16.72,y,sp,wn-.02,D2+.02,M.frame,G.upper); box(19.15,19.27,y,sp,wn-.02,D2+.02,M.frame,G.upper);   /* frame */
+    var d=new THREE.Shape(); d.moveTo(16.72,y); d.lineTo(19.15,y); d.lineTo(19.15,sp); d.absarc(cx,sp,R-.12,0,Math.PI,false); d.lineTo(16.72,y);
+    ext(d,D2-.27,.14,M.beam); box(18.8,18.92,y+3,y+3.12,D2-.36,D2-.04,M.steel,G.upper,true);           /* arched door and handle */
+    /* storage, floor to the sloped ceiling: one piece following the roof line, with the archway cut through its full depth */
+    function ch(x){ return (x<XR?hD(x):hE(x))-.32; }
+    var st=new THREE.Shape(); st.moveTo(T,y); st.lineTo(16.6,y); st.lineTo(16.6,sp); st.absarc(cx,sp,R,Math.PI,0,true); st.lineTo(19.27,y); st.lineTo(E,y); st.lineTo(E,ch(E)); st.lineTo(XR,ch(XR)); st.lineTo(T,ch(T)); st.lineTo(T,y);
+    ext(st,sn,1.5,M.built);
+    for(var q=1;q<8;q++){ var sx=T+(16.6-T)*q/8; box(sx-.02,sx+.02,y+.1,ch(sx)-.1,sn-.03,sn,M.frame,G.upper,true); }
+  })();
+  /* dormer side walls: loft walls inside, cheeks above the main roof outside. */
+  shapeWall('x',D2-.4,.4,[[.2,LOFT],[14.3,LOFT],[14.3,LOFT+6.67],[E,LOFT+6.67],[E,hE(E)-.3],[XR,RH-.3],[.2,hD(.2)-.3]],null,M.ext,G.dormer);
+  shapeWall('x',D1,.4,[[.2,LOFT],[4,LOFT],[4,10.3],[13.3,15.67],[14.55,15.67],[14.55,LOFT],[15,LOFT],[15,hW(15)-.62],[XR,RH-.62],[XR,RH-.3],[.2,hD(.2)-.3]],null,M.ext,G.dormer);
+})();
+
+/* ---------- exposed framing: joists under the loft over kitchen and dining, rafters under the living room roof. 2'-0" apart, on the same lines ---------- */
+(function(){
+  for(var n=1.2;n<17.5;n+=2){
+    box(T,n<5.9?15:20.7,7.75,8.33,n-.15,n+.15,M.beam,G.upper);
+    if(n>NN+T+.5){
+      var x1=21.1,x2=BW-T,u=.6;
+      prism([[x1,hE(x1)-u,n-.15],[x2,hE(x2)-u,n-.15],[x2,hE(x2)-u,n+.15],[x1,hE(x1)-u,n+.15]],.55,M.beam,G.roof);
+    }
+  }
+})();
+
+/* ---------- roof ---------- */
+(function(){
+  var o=.4,t=.6;
+  function rq(x1,x2,n1,n2,h){ prism([[x1,h(x1),n1],[x2,h(x2),n1],[x2,h(x2),n2],[x1,h(x1),n2]],t,M.roof,G.roof); }
+  rq(XR,NX+o,-o,NN-o,hE);
+  /* east slope, with two skylights over the living room, each 2'-0" x 4'-0", set between the exposed rafters */
+  var sk=[[7.35,9.05],[13.35,15.05]], sx1=25, sx2=28.5, at=NN-o;
+  sk.forEach(function(k){ rq(XR,BW+o,at,k[0],hE); rq(XR,sx1,k[0],k[1],hE); rq(sx2,BW+o,k[0],k[1],hE); at=k[1];
+    prism([[sx1,hE(sx1)+.06,k[0]],[sx2,hE(sx2)+.06,k[0]],[sx2,hE(sx2)+.06,k[1]],[sx1,hE(sx1)+.06,k[1]]],.08,M.glass,G.roof); });
+  rq(XR,BW+o,at,BD+o,hE);
+  rq(-o,XR,-o,D1,hW); rq(-o,XR,D2,BD+o,hW);
+  rq(-o,XR,D1-.3,D2+.3,hD);
+})();
+
+/* ---------- labels ---------- */
+var labelBox=document.getElementById('labels'), labels=[];
+function label(text,x,y,n,level,plain,sz){ var el=document.createElement('div'); el.className='site-label'+(plain?' plain':''); el.textContent=text;
+  if(sz){ var s=document.createElement('span'); s.className='sz'; s.textContent=sz; el.appendChild(s); }
+  labelBox.appendChild(el); labels.push({el:el,x:x,y:y,n:n,level:level}); }
+label('Kitchen',8.6,3.4,4.2,1,false,'20\'-3" × 16\'-8½" with dining'); label('Dine / Work',6.6,2,12.6,1); label('Living',27,2,11,1,false,'~12\'-2" × 14\'-11"');
+label('Master bedroom',6,2.6,27.5,1);
+label('Bedroom',27.2,2,27.5,1); label('Bath',18.7,2,21,1); label('Bath',16.2,2,30,1);
+label('Porch',36.2,.5,12,0,false,'~5\' × 14\''); label('Existing garage',-34.5,11.5,6.9,0,false,'20\'-10" wide');
+label('Patio',-17,GR+.4,10.5,0); label('Seating',-22.8,GR+3.3,6.7,0); label('Private garden',-6,GR+.5,27,0); label('Plunge',-37.9,GR+.5,28.6,0,false,'42" deep'); label('Shelf',-31.8,GR+.5,28.6,0,false,'18" deep'); label('Future deck',39.3,.4,20.6,0); label('Street',60,GR,17,0,true); label('North',17,GR,-14,0,true);
+
+/* ---------- measurements: lines on the floor or a counter, each labelled with its length read from the model. bdim(keys, ...) shows them for those layouts; '*' = every layout ---------- */
+var dimMat=new THREE.LineBasicMaterial({color:0x5E6B4F});
+function cutH(){ return state.cut>=20?1000:state.cut; }
+function ftin(h){ var f=Math.floor(h), i=Math.round((h-f)*12); if(i===12){f++;i=0;} return f+"'-"+i+'"'; }
+function bdim(keys,x1,n1,x2,n2,y){
+  y=y||.07; var A=new THREE.Vector3(x1,y,n1), B=new THREE.Vector3(x2,y,n2), L=Math.hypot(x2-x1,n2-n1), t=new THREE.Vector3(-(n2-n1)/L*.18,0,(x2-x1)/L*.18);
+  function put(){ G.dims.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([A,B,A.clone().sub(t),A.clone().add(t),B.clone().sub(t),B.clone().add(t)]),dimMat)); }
+  if(keys==='*') put(); else lay(keys,put);
+  var e=document.createElement('div'); e.className='site-label dim'; e.textContent=ftin(L); labelBox.appendChild(e);
+  labels.push({el:e,x:(x1+x2)/2,y:y+.1,n:(n1+n2)/2,level:3,lay:keys==='*'?null:keys.split(',')});
+}
+(function(){
+  bdim('*',.45,14.8,20.7,14.8);                                   /* kitchen and dining, glass wall to arch wall */
+  bdim('*',20.9,6.4,20.9,16.4);                                   /* arch opening */
+  bdim('*',21.1,16.6,BW-T,16.6);                                  /* living room, arch wall to the front wall */
+  bdim('a,b,d',9.3,2.68,9.3,6.68); bdim('a,b,d',2.68,7.5,6.68,7.5);       /* aisles between the counters and the island */
+  bdim('a',6.68,9.7,15.38,9.7,3.2); bdim('a',14.6,6.68,14.6,10.18,3.2);
+  bdim('b,d',6.68,9.75,10.36,9.75,3.2); bdim('b,d',10.36,9.75,15.38,9.75,2.58); bdim('b,d',14.9,6.68,14.9,10.18,2.58);   /* island top */
+  bdim('a,b,d',7.2,10.18,7.2,15.7); bdim('a,b,d',15.38,8.6,20.7,8.6);     /* island to the dining closet, and to the arch wall */
+  bdim('a,b,d',15.38,6.68,15.57,4.32);                              /* island corner to the first step of the spiral stair */
+  bdim('c',8.8,2.68,8.8,6.68); bdim('c',.45,8.9,3.68,8.9); bdim('c',2.68,3.68,3.68,6.68);       /* C: aisles */
+  bdim('c',3.68,9.75,7.36,9.75,3.2); bdim('c',7.36,9.75,14.05,9.75,2.58); bdim('c',13.4,6.68,13.4,10.18,2.58);
+  bdim('c',7.2,10.18,7.2,15.7); bdim('c',14.05,8.6,20.7,8.6); bdim('c',15.57,4.32,14.05,6.68);
+  bdim('*',27.3,4.2,27.3,11);                                     /* fireplace wall to the loveseat */
+})();
+
+/* a light grey cover over the rooms this page is not about, in the First floor and Plan views. It is one L-shaped piece: the master bedroom, hall and
+   baths, and the east bedroom. Left clear: the kitchen, the living room and the entry. Its top follows the slice height. */
+var veil=new THREE.Group(); scene.add(veil);
+(function(){
+  var sh=new THREE.Shape(); [[-.04,17.61],[20.69,17.61],[20.69,21.41],[BW+.04,21.41],[BW+.04,BD+.04],[-.04,BD+.04]].forEach(function(p,i){ if(i) sh.lineTo(p[0],-p[1]); else sh.moveTo(p[0],-p[1]); });
+  var g=new THREE.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false}); g.rotateX(-Math.PI/2);
+  var pre=new THREE.Mesh(g,new THREE.MeshBasicMaterial({transparent:true,colorWrite:false}));   /* writes depth only, so the cover is one even tone however it is turned */
+  var col=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x9a9993,transparent:true,opacity:.5,depthWrite:false}));
+  pre.renderOrder=4; col.renderOrder=5; veil.add(pre); veil.add(col); veil.position.y=GR;
+})();
+
+/* ---------- state ---------- */
+/* one entry per layout: the line under the buttons and its sizes */
+var LAYOUTS={
+  a:{note:'One long island, all at counter height, with the cooktop at the west end and five stools. This is the kitchen in adjusted plan 1.',
+     facts:[['North counter','13\'-11" long, 2\'-2" deep, sink centred on the window'],['West counter','5\'-7" further south, in front of the glass'],['Island','8\'-8" \u00d7 3\'-6" top, counter height'],['Seats','5 stools: 2 north, 3 south'],['Aisles','4\'-0" north and west, 5\'-6" to the dining closet'],['Living','Loveseat, two chairs, corner nook with a round table']]},
+  b:{note:'The same island footprint in two heights: counter height around the cooktop, then a step down to a wood table at standard height with dining chairs.',
+     facts:[['North counter','13\'-11" long, 2\'-2" deep, sink centred on the window'],['West counter','5\'-7" further south, in front of the glass'],['Island','8\'-8" \u00d7 3\'-6" overall'],['Cooktop end','3\'-8" long, counter height, 3\'-1"'],['Table end','5\'-0" long, 2\'-6" high'],['Seats','5 dining chairs: 2 north, 3 south'],['Aisles','4\'-0" north and west, 5\'-6" to the dining closet'],['Living','Loveseat, two chairs, corner nook with a round table']]},
+  c:{note:'Option B with a longer table. The counter beside the panoramic doors is shorter, so the island moves west toward the glass and clears the stairs.',
+     facts:[['North counter','13\'-11" long, 2\'-2" deep, sink centred on the window'],['West counter','1\'-0" further south, leaving the glass clear'],['Island','10\'-4" \u00d7 3\'-6" overall'],['Cooktop end','3\'-8" long, counter height, 3\'-1"'],['Table end','6\'-8" long, 2\'-6" high'],['Seats','5 dining chairs: 2 north, 3 south'],['Aisles','4\'-0" north, 3\'-3" to the glass wall, 5\'-6" to the dining closet, 6\'-8" to the arch'],['Living','Loveseat, two chairs, corner nook with a round table']]},
+  d:{note:'Option B with a Mediterranean hood over the cooktop: a curved plaster flare with a wood lip, rising to the ceiling between the joists.',
+     facts:[['North counter','13\'-11" long, 2\'-2" deep, sink centred on the window'],['West counter','5\'-7" further south, in front of the glass'],['Island','8\'-8" \u00d7 3\'-6" overall'],['Cooktop end','3\'-8" long, counter height, 3\'-1"'],['Hood','3\'-0" \u00d7 2\'-3" at the lip, 3\'-0" above the counter, 6\'-1" above the floor'],['Table end','5\'-0" long, 2\'-6" high'],['Seats','5 dining chairs: 2 north, 3 south'],['Aisles','4\'-0" north and west, 5\'-6" to the dining closet'],['Living','Loveseat, two chairs, corner nook with a round table']],
+     check:'Hood duct: it could run west between the joists, but it would come out near the glass doors and the loft balcony. The architect needs to confirm the route. The neck also needs framing above it to hang from.'}
+};
+/* cameras that differ from ROOMS in a layout where the furniture moves: ROOMV.kitchen={b:{p:[x,eye height,n],yaw:..}} */
+var ROOMV={};
+var state={layout:'a',glassOpen:false,roof:false,upper:false,labels:false,dims:false,measure:false,cut:8.25,mode:'orbit',view:'first',room:null};
+var orbit={t:new THREE.Vector3(16.5,0,11.5),r:58,theta:-.42,phi:.56}, goal=null, look={p:new THREE.Vector3(),yaw:0,pitch:0};
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var VIEWS={
+  first:{roof:false,upper:false,cut:8.25,t:[16.5,0,11.5],r:58,theta:-.42,phi:.56},
+  plan:{roof:false,upper:false,cut:8.25,t:[17,0,14],r:74,theta:0,phi:.02}
+};
+var ROOMS={
+  living:{p:[27.3,3.8,12.4],yaw:0},
+  kitchen:{p:[17.2,5.3,13.4],yaw:-1.02},
+  front:{p:[32,5.3,17.4],yaw:-1.3},
+  sink:{p:[10.3,5.3,3.3],yaw:2.09},
+  arch:{p:[24.4,5.3,11.4],yaw:-1.5},
+  patio:{p:[-19,GR+5.3,11.5],yaw:1.45,out:true}
+};
+var el={labels:document.getElementById('c-labels'),dims:document.getElementById('c-dims'),
+  cut:document.getElementById('cut'),cutv:document.getElementById('cutv'),tape:document.getElementById('b-tape'),tapeClear:document.getElementById('b-tapeclear'),hint:document.getElementById('hint'),pad:document.getElementById('pad')};
+var layShown=null;
+function layInfo(){ if(layShown===state.layout) return; layShown=state.layout; var d=LAYOUTS[state.layout], dl=document.getElementById('lay-facts');
+  document.getElementById('lay-note').textContent=d.note; dl.textContent='';
+  var ck=document.getElementById('lay-check'); ck.textContent=d.check||''; ck.hidden=!d.check;
+  d.facts.forEach(function(f){ var a=document.createElement('dt'), b=document.createElement('dd'); a.textContent=f[0]; b.textContent=f[1]; dl.appendChild(a); dl.appendChild(b); }); }
+function apply(){
+  G.roof.visible=state.roof; G.upper.visible=state.upper; G.dormer.visible=state.roof||state.upper;
+  LAYS.forEach(function(g){ var on=g.userData.lay.indexOf(state.layout)>=0; if(g.visible===on&&g.userData.set) return; g.userData.set=true; g.visible=on; g.traverse(function(o){ o.layers.set(on?0:1); }); });   /* the hidden layout is also moved off the layer the tape and the walk use */
+  Array.prototype.forEach.call(document.querySelectorAll('#lays button'),function(b){ b.setAttribute('aria-pressed',String(b.dataset.lay===state.layout)); });
+  layInfo();
+  cut.constant=state.cut>=20?1000:state.cut;
+  el.labels.checked=state.labels; el.dims.checked=state.dims;
+  G.dims.visible=state.dims&&state.mode==='orbit';
+  veil.visible=state.mode==='orbit'; veil.scale.y=Math.min(cutH(),8.35)+.03-GR; labelBox.classList.toggle('nodims',!state.dims);
+  el.cut.value=state.cut; el.cutv.textContent=state.cut>=8.25?'Off':ftin(state.cut);
+  Array.prototype.forEach.call(document.querySelectorAll('#views button'),function(b){ b.setAttribute('aria-pressed',String(state.mode==='orbit'&&b.dataset.view===state.view)); });
+  Array.prototype.forEach.call(document.querySelectorAll('#rooms button'),function(b){ b.setAttribute('aria-pressed',String(state.mode==='look'&&b.dataset.room===state.room)); });
+  el.pad.classList.toggle('on',state.mode==='look');
+  el.hint.textContent=state.measure ? 'Measuring: click a first point, then a second. Dragging still moves the view. Esc cancels a point.' : state.mode==='look' ? 'Drag to look around. Scroll, arrow keys or the pad to walk.' : 'Drag to orbit. Scroll or pinch to zoom. Right-drag or two fingers to move.';
+  el.tape.setAttribute('aria-pressed',String(state.measure)); canvas.classList.toggle('measuring',state.measure);
+  inLight.intensity=(state.mode==='look'&&!(ROOMS[state.room]||{}).out)?.36:0;
+  var fov=state.mode==='look'?68:40; if(camera.fov!==fov){ camera.fov=fov; camera.updateProjectionMatrix(); }
+}
+function setView(name){
+  var v=VIEWS[name]; state.view=name; state.room=null; state.roof=v.roof; state.upper=v.upper; state.cut=v.cut;
+  var g={t:new THREE.Vector3(v.t[0],v.t[1],v.t[2]),r:v.r,theta:v.theta,phi:v.phi};
+  if(state.mode!=='orbit'||reduce){ orbit.t.copy(g.t); orbit.r=g.r; orbit.theta=g.theta; orbit.phi=g.phi; goal=null; }
+  else{ var d=g.theta-orbit.theta; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; g.theta=orbit.theta+d;
+    goal={from:{t:orbit.t.clone(),r:orbit.r,theta:orbit.theta,phi:orbit.phi},to:g,t0:performance.now()}; }
+  state.mode='orbit'; apply();
+}
+function setRoom(name){
+  var r=(ROOMV[name]||{})[state.layout]||ROOMS[name]; state.mode='look'; state.room=name; state.roof=true; state.upper=true; state.cut=20; goal=null;
+  look.p.set(r.p[0],r.p[1],r.p[2]); look.yaw=r.yaw; look.pitch=-.04; apply();
+}
+document.getElementById('views').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) setView(b.dataset.view); });
+document.getElementById('rooms').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) setRoom(b.dataset.room); });
+function setLayout(k){ state.layout=k; if(state.mode==='look'&&ROOMV[state.room]) setRoom(state.room); else apply(); }
+document.getElementById('lays').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) setLayout(b.dataset.lay); });
+['labels','dims'].forEach(function(k){ el[k].addEventListener('change',function(){ state[k]=el[k].checked; apply(); }); });
+document.getElementById('c-glass').addEventListener('change',function(e){ state.glassOpen=e.target.checked; });
+el.cut.addEventListener('input',function(){ state.cut=parseFloat(el.cut.value); apply(); });
+
+/* ---------- measuring tape: click two points; points snap to nearby corners ---------- */
+var tape={a:null,list:[],ray:new THREE.Raycaster(),m:new THREE.Vector2(),down:null,
+  line:new THREE.LineBasicMaterial({color:0x20211C,depthTest:false,transparent:true}),
+  dot:new THREE.MeshBasicMaterial({color:0x20211C,depthTest:false,transparent:true}),
+  dotG:new THREE.SphereGeometry(.13,12,8)};
+function tapeLen(a,b){
+  var d=a.distanceTo(b), up=Math.abs(a.y-b.y), across=Math.hypot(a.x-b.x,a.z-b.z);
+  return {main:ftin(d), sub:(up>.08&&across>.08) ? ftin(across)+' across, '+ftin(up)+' up' : ''};
+}
+function tapeLabel(){ var e=document.createElement('div'); e.className='site-label tape'; var t=document.createElement('span'), s=document.createElement('span'); s.className='sz'; e.appendChild(t); e.appendChild(s); labelBox.appendChild(e);
+  var L={el:e,x:0,y:0,n:0,level:4,off:true,set:function(a,b){ var r=tapeLen(a,b); t.textContent=r.main; s.textContent=r.sub; s.style.display=r.sub?'':'none'; L.x=(a.x+b.x)/2; L.y=(a.y+b.y)/2; L.n=(a.z+b.z)/2; L.off=false; }};
+  labels.push(L); return L; }
+function tapeDot(p){ var m=new THREE.Mesh(tape.dotG,tape.dot); m.position.copy(p); m.renderOrder=999; G.tape.add(m); return m; }
+function tapeLine(a,b){ var l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),tape.line); l.renderOrder=998; G.tape.add(l); return l; }
+tape.liveLine=tapeLine(new THREE.Vector3(),new THREE.Vector3()); tape.liveLine.visible=false; tape.liveLine.frustumCulled=false;
+tape.liveDot=tapeDot(new THREE.Vector3()); tape.liveDot.visible=false;
+tape.liveLabel=tapeLabel();
+function tapePick(cx,cy){
+  var r=canvas.getBoundingClientRect(); tape.m.set(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1);
+  tape.ray.setFromCamera(tape.m,camera);
+  var list=[G.site,G.shell,G.interior]; if(G.upper.visible) list.push(G.upper); if(G.dormer.visible) list.push(G.dormer); if(G.roof.visible) list.push(G.roof);
+  var ch=cutH(), hits=tape.ray.intersectObjects(list,true), v=new THREE.Vector3();
+  for(var i=0;i<hits.length;i++){ var h=hits[i], o=h.object; if(!o.isMesh) continue;
+    var clipped=!!o.material.clippingPlanes; if(clipped&&h.point.y>ch+.001) continue;
+    var pos=o.geometry.attributes.position, best=null, bd=.45*.45;
+    for(var j=0;j<pos.count;j++){ v.fromBufferAttribute(pos,j).applyMatrix4(o.matrixWorld); if(clipped&&v.y>ch+.001) continue; var d=v.distanceToSquared(h.point); if(d<bd){ bd=d; best=v.clone(); } }
+    return best||h.point.clone();
+  }
+  return null;
+}
+function tapeCancel(){ tape.a=null; tape.liveLine.visible=false; tape.liveDot.visible=false; tape.liveLabel.off=true; }
+function tapeTap(cx,cy){
+  var p=tapePick(cx,cy); if(!p) return;
+  if(!tape.a){ tape.a=p; tape.liveDot.position.copy(p); tape.liveDot.visible=true; return; }
+  var L=tapeLabel(); L.set(tape.a,p);
+  tape.list.push({line:tapeLine(tape.a,p),d1:tapeDot(tape.a),d2:tapeDot(p),label:L});
+  tapeCancel();
+}
+function tapeMove(cx,cy){
+  if(!state.measure||!tape.a) return;
+  var p=tapePick(cx,cy); if(!p){ tape.liveLine.visible=false; tape.liveLabel.off=true; return; }
+  tape.liveLine.geometry.setFromPoints([tape.a,p]); tape.liveLine.visible=true; tape.liveLabel.set(tape.a,p);
+}
+function tapeClear(){
+  tape.list.forEach(function(t){ G.tape.remove(t.line); t.line.geometry.dispose(); G.tape.remove(t.d1); G.tape.remove(t.d2); t.label.el.remove(); var i=labels.indexOf(t.label); if(i>=0) labels.splice(i,1); });
+  tape.list=[]; tapeCancel();
+}
+el.tape.addEventListener('click',function(){ state.measure=!state.measure; if(!state.measure) tapeCancel(); apply(); });
+el.tapeClear.addEventListener('click',tapeClear);
+window.addEventListener('keydown',function(e){ if(e.key==='Escape') tapeCancel(); });
+canvas.addEventListener('pointerdown',function(e){ tape.down={id:e.pointerId,x:e.clientX,y:e.clientY,solo:Object.keys(pts).length===0}; });
+canvas.addEventListener('pointerup',function(e){ var d=tape.down; tape.down=null;
+  if(state.measure&&d&&d.solo&&d.id===e.pointerId&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<6) tapeTap(e.clientX,e.clientY); });
+canvas.addEventListener('pointermove',function(e){ if(e.pointerType==='mouse'&&e.buttons===0) tapeMove(e.clientX,e.clientY); });
+
+/* ---------- camera controls ---------- */
+var pts={}, pinch=null, keys={};
+function count(){ return Object.keys(pts).length; }
+function walk(d){ look.p.x+=Math.sin(look.yaw)*d; look.p.z-=Math.cos(look.yaw)*d; }
+function strafe(d){ look.p.x+=Math.cos(look.yaw)*d; look.p.z+=Math.sin(look.yaw)*d; }
+function pan(dx,dy){ var k=orbit.r*.0016, c=Math.cos(orbit.theta), s=Math.sin(orbit.theta);
+  orbit.t.x+=-c*dx*k - s*dy*k; orbit.t.z+= s*dx*k - c*dy*k; }
+canvas.addEventListener('pointerdown',function(e){ try{canvas.setPointerCapture(e.pointerId);}catch(err){} pts[e.pointerId]={x:e.clientX,y:e.clientY,alt:e.button===2||e.shiftKey}; pinch=null; goal=null; });
+canvas.addEventListener('pointermove',function(e){
+  var p=pts[e.pointerId]; if(!p) return;
+  var dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY;
+  if(count()===1){
+    if(state.mode==='orbit'){
+      if(p.alt) pan(dx,dy);
+      else{ orbit.theta-=dx*.006; orbit.phi=Math.min(1.52,Math.max(.02,orbit.phi-dy*.006)); }
+    }else{ look.yaw-=dx*.0045; look.pitch=Math.min(1.2,Math.max(-1.2,look.pitch+dy*.0045)); }
+  }else if(count()===2){
+    var ids=Object.keys(pts), a=pts[ids[0]], b=pts[ids[1]];
+    var dist=Math.hypot(a.x-b.x,a.y-b.y), mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    if(pinch){
+      if(state.mode==='orbit'){ orbit.r=Math.min(280,Math.max(6,orbit.r*pinch.d/Math.max(dist,1))); pan(mx-pinch.x,my-pinch.y); }
+      else walk((dist-pinch.d)*.05);
+    }
+    pinch={d:dist,x:mx,y:my};
+  }
+});
+function up(e){ delete pts[e.pointerId]; pinch=null; }
+canvas.addEventListener('pointerup',up); canvas.addEventListener('pointercancel',up);
+canvas.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+canvas.addEventListener('wheel',function(e){ e.preventDefault(); goal=null;
+  var dy=e.deltaMode===1?e.deltaY*30:e.deltaY;
+  if(state.mode==='orbit') orbit.r=Math.min(280,Math.max(6,orbit.r*Math.exp(dy*.0012))); else walk(-dy*.02);
+},{passive:false});
+var KEYMAP={ArrowUp:'f',KeyW:'f',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',ArrowRight:'r',KeyA:'sl',KeyD:'sr'};
+window.addEventListener('keydown',function(e){ if(state.mode!=='look') return; var t=e.target&&e.target.tagName; if(t==='INPUT'||t==='BUTTON') return; var k=KEYMAP[e.code]; if(k){ keys[k]=true; e.preventDefault(); } });
+window.addEventListener('keyup',function(e){ var k=KEYMAP[e.code]; if(k) keys[k]=false; });
+Array.prototype.forEach.call(el.pad.querySelectorAll('button'),function(b){
+  var k=b.dataset.k;
+  b.addEventListener('pointerdown',function(e){ e.preventDefault(); keys[k]=true; });
+  ['pointerup','pointerleave','pointercancel'].forEach(function(n){ b.addEventListener(n,function(){ keys[k]=false; }); });
+});
+
+/* ---------- render loop ---------- */
+var W=1,H=1,tmp=new THREE.Vector3(),lastT=performance.now(),ray=new THREE.Raycaster(),dir=new THREE.Vector3(),tick=0;
+function hidden(L){
+  dir.set(L.x,L.y,L.n).sub(camera.position); var d=dir.length(); if(d<1) return false; dir.divideScalar(d);
+  ray.set(camera.position,dir); ray.near=.3; ray.far=d-1.5;
+  var list=[G.shell,G.site]; if(G.roof.visible) list.push(G.roof); if(G.dormer.visible) list.push(G.dormer);
+  var ch=state.cut>=20?1000:state.cut, hits=ray.intersectObjects(list,true);
+  for(var i=0;i<hits.length;i++){ var m=hits[i].object.material; if(m===M.glass) continue; if(m.clippingPlanes&&hits[i].point.y>ch) continue; return true; }
+  return false;
+}
+/* walkthrough: plays through the kitchen and living room in the chosen layout, opening and closing the panoramic doors on the way */
+var TOUR=[
+  {room:'front',hold:5.5,pan:.45},            /* just inside the front door */
+  {room:'living',hold:6,pan:-.9},
+  {room:'arch',hold:5.5,pan:.3},              /* through the arch into the kitchen */
+  {room:'sink',hold:5,pan:.35},
+  {room:'kitchen',hold:4,pan:-.35},
+  {glass:true,hold:4.5,pan:-.3},              /* panoramic doors slide open */
+  {room:'patio',hold:5,pan:.2},
+  {glass:false,hold:4,pan:-.2},               /* and close again */
+  {view:'plan',hold:5},
+  {view:'first',hold:5.5,spin:.06}
+];
+var tour={on:false,i:0,t:0,ready:false,timer:0}, tourBtn=document.getElementById('b-tour'), glassBox=document.getElementById('c-glass');
+var fadeEl=document.createElement('div'); fadeEl.style.cssText='position:absolute;inset:0;background:#EDE8DF;opacity:0;transition:opacity .3s;pointer-events:none;z-index:5'; stage.appendChild(fadeEl);
+function tourStep(i){
+  var st=TOUR[i]; tour.i=i; tour.t=0; tour.ready=false;
+  function go(){ if(!tour.on) return;
+    if(st.view) setView(st.view); if(st.room) setRoom(st.room);
+    if('glass' in st){ state.glassOpen=st.glass; glassBox.checked=st.glass; }
+    fadeEl.style.opacity=0; tour.ready=true; }
+  if(st.view||st.room){ fadeEl.style.opacity=1; tour.timer=setTimeout(go,330); } else go();
+}
+function tourStop(){ if(!tour.on) return; tour.on=false; clearTimeout(tour.timer); fadeEl.style.opacity=0; tourBtn.textContent='Play walkthrough'; tourBtn.setAttribute('aria-pressed','false'); }
+function tourTick(dt){
+  if(!tour.on||!tour.ready) return;
+  var st=TOUR[tour.i]; tour.t+=dt;
+  if(!reduce){ if(state.mode==='look'&&st.pan) look.yaw+=st.pan/st.hold*dt; if(state.mode==='orbit'&&st.spin&&!goal) orbit.theta+=st.spin*dt; }
+  if(tour.t>=st.hold){ if(tour.i+1<TOUR.length) tourStep(tour.i+1); else { tourStop(); state.glassOpen=false; glassBox.checked=false; } }
+}
+tourBtn.addEventListener('click',function(){
+  if(tour.on){ tourStop(); return; }
+  tour.on=true; tourBtn.textContent='Stop walkthrough'; tourBtn.setAttribute('aria-pressed','true');
+  state.glassOpen=false; glassBox.checked=false; if(state.measure){ state.measure=false; tapeCancel(); }
+  tourStep(0);
+});
+canvas.addEventListener('pointerdown',tourStop);
+Array.prototype.forEach.call(document.querySelectorAll('[data-view],[data-room],[data-lay]'),function(b){ b.addEventListener('click',tourStop); });
+
+/* save the current view as a PNG: the 3D picture plus any labels and tape lengths showing */
+document.getElementById('b-save').addEventListener('click',function(){
+  renderer.render(scene,camera);
+  var out=document.createElement('canvas'); out.width=canvas.width; out.height=canvas.height;
+  var c=out.getContext('2d'); c.drawImage(canvas,0,0);
+  var cr=canvas.getBoundingClientRect(), k=canvas.width/cr.width;
+  labels.forEach(function(L){ var e=L.el; if(e.style.display==='none'||!e.offsetParent) return;
+    var r=e.getBoundingClientRect(), cs=getComputedStyle(e), x=(r.left-cr.left)*k, y=(r.top-cr.top)*k, w=r.width*k, h=r.height*k;
+    if(x+w<0||y+h<0||x>out.width||y>out.height) return;
+    if(cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'){ c.fillStyle=cs.backgroundColor; c.fillRect(x,y,w,h); }
+    var lines=[], sz=e.querySelector('.sz'), main=e.firstChild?e.firstChild.textContent:'';
+    lines.push({t:cs.textTransform==='uppercase'?main.toUpperCase():main,cs:cs});
+    if(sz&&sz.textContent&&getComputedStyle(sz).display!=='none') lines.push({t:sz.textContent,cs:getComputedStyle(sz)});
+    c.textAlign='center'; c.textBaseline='middle';
+    lines.forEach(function(l,i){ c.font=l.cs.fontWeight+' '+(parseFloat(l.cs.fontSize)*k)+'px '+l.cs.fontFamily; c.fillStyle=l.cs.color; c.fillText(l.t,x+w/2,y+h*(i+.5)/lines.length); });
+  });
+  var a=document.createElement('a'); a.download='brook-and-evan-kitchen-'+state.layout+'-'+(state.mode==='look'?state.room:state.view)+'.png'; a.href=out.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
+});
+function resize(){ W=Math.max(1,stage.clientWidth); H=Math.max(1,stage.clientHeight); renderer.setSize(W,H,false); camera.aspect=W/H; camera.updateProjectionMatrix(); }
+if(window.ResizeObserver) new ResizeObserver(resize).observe(stage); else window.addEventListener('resize',resize);
+resize();
+function frame(now){
+  var dt=Math.min(.05,(now-lastT)/1000); lastT=now;
+  tourTick(dt);
+  glassPanels.forEach(function(g){ var k=Math.min(1,dt*3.2), tz=state.glassOpen?g.userData.openZ:0, tx=state.glassOpen?g.userData.openX:0; g.position.z+=(tz-g.position.z)*k; g.position.x+=(tx-g.position.x)*k; });
+  if(goal){ var u=Math.min(1,(now-goal.t0)/650), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2, a=goal.from, b=goal.to;
+    orbit.t.lerpVectors(a.t,b.t,e); orbit.r=a.r+(b.r-a.r)*e; orbit.theta=a.theta+(b.theta-a.theta)*e; orbit.phi=a.phi+(b.phi-a.phi)*e; if(u>=1) goal=null; }
+  if(state.mode==='look'){
+    if(keys.f) walk(9*dt); if(keys.b) walk(-9*dt); if(keys.l) look.yaw-=1.6*dt; if(keys.r) look.yaw+=1.6*dt; if(keys.sl) strafe(-7*dt); if(keys.sr) strafe(7*dt);
+    camera.position.copy(look.p); var cp=Math.cos(look.pitch);
+    tmp.set(look.p.x+cp*Math.sin(look.yaw),look.p.y+Math.sin(look.pitch),look.p.z-cp*Math.cos(look.yaw)); camera.lookAt(tmp);
+  }else{
+    var sp=Math.sin(orbit.phi);
+    camera.position.set(orbit.t.x+orbit.r*sp*Math.sin(orbit.theta),orbit.t.y+orbit.r*Math.cos(orbit.phi),orbit.t.z+orbit.r*sp*Math.cos(orbit.theta)); camera.lookAt(orbit.t);
+  }
+  renderer.render(scene,camera);
+  var ch=state.cut>=20?1000:state.cut, show=state.labels&&state.mode==='orbit';
+  var see1=(!state.roof||ch<9)&&(!state.upper||ch<8.3), see2=state.upper&&(!state.roof||ch<16.6)&&ch>9.5;
+  for(var i=0;i<labels.length;i++){ var L=labels[i];
+    var ok=(L.lay&&L.lay.indexOf(state.layout)<0) ? false : L.level===4 ? !L.off : L.level===3 ? (state.mode==='orbit'&&state.dims) : (show&&(L.level===0||(L.level===1&&see1)||(L.level===2&&see2)));
+    if(ok&&L.level===0){ if(tick%8===0) L.occ=hidden(L); ok=!L.occ; }
+    if(ok){ tmp.set(L.x,L.y,L.n).project(camera); ok=tmp.z>-1&&tmp.z<1&&Math.abs(tmp.x)<1.02&&Math.abs(tmp.y)<1.02; }
+    L.el.style.display=ok?'':'none';
+    if(ok) L.el.style.transform='translate(-50%,-50%) translate('+((tmp.x*.5+.5)*W).toFixed(1)+'px,'+((-tmp.y*.5+.5)*H).toFixed(1)+'px)';
+  }
+  tick++;
+  requestAnimationFrame(frame);
+}
+apply(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
